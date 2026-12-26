@@ -1,6 +1,6 @@
-// Runs the world in headless Chrome and checks that it still holds together. About half a minute.
+// Runs the world in headless Chrome and checks that it still holds together. About 45 seconds.
 //   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot run town porch rides traffic crowd fares talk
-import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
 /** Go everywhere a visitor's feet can go. Anywhere that is closed to the crowd is a wall you can walk through, or a floor you can fall through. */
@@ -95,11 +95,12 @@ function fares() {
 
 /** The first library host is blocked for this one, so the world has to come up with the second. */
 function start() { return [!!globalThis.three170 && idora.app.ready, 'opens when the first library host does not answer']; }
-/** Nothing is used from three.js that js/three.js does not pass on, and the page asks for every module up front. */
-function files() {
+/** Nothing is used from three.js that js/three.js does not pass on, the page asks for every module up front, and the sources page has every source of the cards. */
+async function files() {
   const js = path.join(here, '../../public/idora-park/js'), read = f => fs.readFileSync(path.join(js, f), 'utf8'), L = fs.readdirSync(js).filter(f => f.endsWith('.js')), given = new Set(read('three.js').match(/\{([^}]*)\}/)[1].match(/\w+/g)), page = read('../index.html'), bad = [];
   for (const f of L) { for (const m of read(f).matchAll(/\bTHREE\.(\w+)/g)) if (!given.has(m[1])) bad.push(`${f} uses THREE.${m[1]}`); if (!page.includes(`"js/${f}"`)) bad.push(`index.html does not preload ${f}`); }
-  return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names`];
+  const { GUIDE, TOWN, PHOTOS, SRC } = await import(pathToFileURL(path.join(js, 'guide.js'))), list = read('../sources/index.html').replaceAll('&amp;', '&'), used = new Set([...Object.values(GUIDE), ...Object.values(TOWN), ...PHOTOS].flatMap(g => g.s || []).filter(k => SRC[k])); for (const k of used) if (!list.includes(`href="${SRC[k][1]}"`)) bad.push(`the sources page lacks ${SRC[k][0]}`);
+  return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
 }
 
 const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['fares', fares], ['talk', talk]];
@@ -107,6 +108,6 @@ const want = process.argv.slice(2), todo = JOBS.filter(j => !want.length || want
 const run = ([name, fn, ...args]) => new Promise(done => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idora-')), js = `(async()=>JSON.stringify(await (${fn})(${args.map(a => JSON.stringify(a)).join(',')})))()`, p = spawn(process.execPath, [path.join(here, 'shot.mjs'), dir, `http://localhost:${PORT}/index.html?q=light`, dir, '-', '960', '600'], { env: name === 'start' ? { ...process.env, BLOCK: '*cdn.jsdelivr.net*' } : process.env }); let out = '';
   p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d); p.on('close', () => { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); const line = out.split('\n').filter(l => l.startsWith('= [')).pop(), [ok, text] = line ? JSON.parse(line.slice(2)) : [false, 'no answer: ' + out.split('\n').filter(l => /EVAL|EXCEPTION|rror|NOT READY/.test(l) && !/favicon/.test(l)).slice(0, 2).join(' ')]; if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(8)}${text}`); done(); });
   p.stdin.end(JSON.stringify([{ eval: "document.querySelector('[data-go=gate]').click()", wait: 2000 }, { eval: js, wait: 10 }])); });
-if (!want.length || want.includes('files')) { const [ok, text] = files(); if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} files   ${text}`); }
+if (!want.length || want.includes('files')) { const [ok, text] = await files(); if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} files   ${text}`); }
 await new Promise(r => setTimeout(r, 500)); await Promise.all(Array.from({ length: SIDE }, async () => { while (todo.length) await run(todo.shift()); })); server.kill();
 console.log(`${failed ? failed + ' failed' : 'all good'} in ${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(failed ? 1 : 0);

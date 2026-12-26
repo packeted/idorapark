@@ -10,7 +10,6 @@ export const SRC = {
   arts: ['Idora Park history (KQED Arts)', 'https://www.kqed.org/arts/13910308'],
   ebx: ['East Bay Express, 2012', 'https://eastbayexpress.com/?p=53332'],
   rcdb: ['Roller Coaster DataBase', 'https://rcdb.com/5721.htm'],
-  race: ['Race Thru the Clouds (Roller Coaster DataBase)', 'https://rcdb.com/3041.htm'],
   midway: ['The midway rides, 1912 (Wikimedia Commons)', 'https://commons.wikimedia.org/wiki/File:Midway_Rides_at_Idora_Park_1912.png'],
   entrance: ['Telegraph Avenue entrance, 1912 (Wikimedia Commons)', 'https://commons.wikimedia.org/wiki/File:Telegraph_Avenue_Entrance_to_Idora_Park_Oakland,_1912.png'],
   crowds: ['Crowds at Idora Park, about 1912 (Wikimedia Commons)', 'https://commons.wikimedia.org/wiki/File:Crowds_at_Idora_Park_in_Oakland.png'],

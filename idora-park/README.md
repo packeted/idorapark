@@ -1,10 +1,10 @@
-# Idora Park, summer 1912: how the world is put together
+# Idora Park, Wednesday, July 17, 1912: how the world is put together
 
 The park is served at <https://bushrod.org/idora-park/>. It lives in two folders:
 
 - `public/idora-park/` is the whole thing: plain ES modules that Astro copies as they are, no build step. `boot.js` fetches
   three.js r170 from one public CDN, or from a second if that one fails or takes more than six seconds. New modules go in the
-  preload list in `index.html`, and new names from three.js in `js/three.js`.
+  preload list in `index.html`, and new names from three.js in `js/three.js`. `sources/` is the page that lists every source.
 - `idora-park/` (here) holds what visitors don't get: these notes, the tools, and a workbench.
 
 To run it, from the top of the repository:
@@ -26,8 +26,11 @@ sheet 293, 25% pixel (1490,1730), just south-east of the park; the park's middle
 - Looks: photographs and postcards of 1905-1915. Seven are reproduced in `public/idora-park/photos/`. Six are public
   domain. The seventh, `house.jpg` (5965 Shattuck), is from a private copy, photographer unknown; the site's owner agreed to
   its use here in December 2026.
-- Who lived at 5965 Shattuck: Oakland city directories of 1908-1921 (Internet Archive).
+- Who lived at 5965 Shattuck, and who kept which shop: Oakland city directories of 1908-1921 (Internet Archive).
+- What people talk about: the San Francisco Call of July 17, 1912, and a few histories. The notes in `lines.js` name them.
 - Every place has a card in `guide.js` that says what is documented about it and what is not, with its sources.
+- `public/idora-park/sources/index.html` lists them all for visitors. A new source belongs there too. The Library of Congress,
+  the California Digital Newspaper Collection and the Historical Marker Database turn scripts away, so check those links in a browser.
 
 ## Digitizing (idora-park/tools/)
 1. `grid.mjs`: pixel grid over a sheet, corners read by eye into `sheets.mjs`
@@ -35,6 +38,9 @@ sheet 293, 25% pixel (1490,1730), just south-east of the park; the park's middle
 3. `extract.mjs`: colour to material, footprints broken into rectangles
 4. `contact.mjs`: contact sheets; storeys and uses read by eye into `storeys.txt`
 5. `compile.mjs`: writes `public/idora-park/data/town.json`
+
+`305I` is the inset on sheet 305: blocks along Claremont Avenue that the surveyor moved to an empty corner of the sheet.
+`georef.mjs` puts them back where they belong.
 
 Street centre lines (`STREETS` in `world.js`) run midway between the surveyed block corners on either side, not
 along the names on the sheet. Grove Street north of 55th sits 40 ft west of its surveyed east side.
@@ -52,6 +58,13 @@ Judgements worth knowing about:
   27.3 ft and the photographer at the far curb. Measured: the street side and the south wall. Guessed: the colors, the
   back, the north side and the kinds of plants. The 1910 directory lists James L. Terkelsen at No. 5979, so the 1912 in the
   property records is too late. The cottage on the right is measured only where the photograph shows it.
+- **Shattuck Avenue Methodist Church.** Still standing. `church.js` follows the 1950 edition of the survey, because the one of
+  1911 draws the church twelve meters too deep. Its size and shape were solved from five pictures, the oldest from January 1908.
+- **Washington School, the Poirier farm, Holy Innocents' Chapel, Hickman's coal yard.** `school.js`, `farm.js`, `chapel.js`,
+  `coalyard.js`. The first lines of each file say what is measured, from what, and what is guessed.
+- **Shops.** `stores.js` has a table of 45 buildings with their shopfronts. A name goes over a door only if the 1910 directory lists
+  somebody at that house number. Otherwise the board says what the map says, or stays blank. Lettering and windows are typical.
+- **Conversations.** Every one is invented; the news in them isn't. No real person is given words they didn't say.
 - **Figure 8.** The course is the survey's. The heights of both laps are read off the 1910 panorama. The last turn is
   hidden there, so its shape is a guess. A row of low white boards and a dark, boat-like shape by its north loop in
   that photograph are unexplained and are not modelled.
@@ -80,18 +93,24 @@ Judgements worth knowing about:
 - `app.js` builds everything in steps (so the page keeps painting), then `world(dt)` moves it and `draw()` renders.
   Three quality tiers; `tuner.js` picks one, then trades picture size and tier against the frame time and climbs back.
 - `mat.js`, `tex.js`: one material for the whole world, with procedural texture layers. No image textures.
-- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 1,972 surveyed buildings, the rest filled in.
-  `LAND` in `landmarks.js` lists the buildings made by hand, `bungalow.js` among them. Such a house can add its own walls,
-  floors and steps, keep poles and fences off its walk, and swap in closer detail as the visitor comes near.
+- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 1,973 surveyed buildings, the rest filled in.
+  `LAND` in `landmarks.js` lists the 61 buildings made by hand by the position of their footprint, `bungalow.js` among them.
+  Each gets the frame of the surveyed footprint (street front toward +z) and is called twice, for close up and for far away.
+  Such a building can add its own walls, floors and steps, and keep poles, fences and trees off its walk. `T.towers` keeps the
+  town from putting a second windmill where a landmark has built one. Shop signs share one painted sheet (`fit.js`).
 - `views.js`: the camera behind each photograph. A view can also set the light: `day` (the sun's declination), `haze` (soft
-  shadows), `ex` (exposure) and `clear` (a stretch of street kept empty, through `KEEP` in `util.js`).
+  shadows) and `ex` (exposure). `clear` keeps a stretch of street empty (through `KEEP` in `util.js`), `room` the space in front of the lens.
 - `park*.js`, `rides*.js`, `slide.js`, `bandstand.js`, `portal.js`, `lamps.js`: the grounds. All twelve rides can be ridden.
 - `transit.js`, `cars.js`: streetcars and Key Route trains, stops, crossings. `player.js` lets a visitor ride or drive.
 - `fares.js`: people wait at the kerb, board when a car stops, pay, sit, and get off further on. They look before
   crossing, traffic stops for them, and a car waits a little for stragglers unless the visitor drives off early.
+- `talk.js`, `lines.js`: what people say. `talk.js` looks for two people near the visitor who fit one of the conversations in
+  `lines.js`, turns them to each other and puts each line over the speaker's head. The least heard comes first, then what
+  belongs to the place. Attendants call out, and the conductor announces the stops. `COMPANY` in `crowd.js` stands a pair of
+  people at each sight in town. The switch is under More, or C.
 - `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
 - `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
-- `sound.js`: everything is synthesized, including the band and the carousel organ.
+- `sound.js`: everything is synthesized, including the band and the carousel organ. The crowd is a murmur without words.
 - `ui.js`, `map.js`, `guide.js`, `tour.js`: tickets, map (the 1911 sheet itself), cards, photo wipes, three-minute tour.
   Cards for places in town are in `TOWN`, and the visitor can open one within 17 m of its `at` line.
 
@@ -105,9 +124,10 @@ depths. Apple's iPhone simulator can't, and drew everything in shade, so in that
 
 ## Checking changes
 `node idora-park/tools/check.mjs` runs the world in headless Chrome (it needs Google Chrome installed at its usual place on a Mac)
-and takes about half a minute. It looks for walls you can walk through and floors you can fall through, walks the visitor
+and takes about 45 seconds. It looks for walls you can walk through and floors you can fall through, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
-passengers for several simulated minutes.
+passengers for several simulated minutes. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
+the stops called.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
 `BENCH(n)` times frames, `PH(id)` lines up a photograph. `idora-park/tools/shot.mjs` drives either page in headless Chrome:
