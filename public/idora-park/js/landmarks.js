@@ -5,7 +5,9 @@ import { win, door } from './houses.js';
 import { slab, arch, tiles, hipTiles, boardFence, bench } from './kit.js';
 import { waterPoly } from './rides1.js';
 import { bungalow, cottage } from './bungalow.js';
+import { chapel } from './chapel.js';
 import { church } from './church.js';
+import { farmhouse, slabHouse, platform, autoHouse, cowShed } from './farm.js';
 import { washington } from './school.js';
 import { lerp, RNG } from './util.js';
 const PI = Math.PI;
@@ -94,7 +96,7 @@ function substation(g, h, D, S) {
   flat(g, x0, -z1, -x0, z1, 4.4); if (S) S.on(g, S.text('BAY CITIES HOME TELEPHONE CO.', 6.6, .42, { fg: '#4a3a2c', bg: '#e6ddc8', px: 44 }), -3.3, 3.55, 6.6, .42, z1 + .04); return { P, st: 'shop', base: 0, ridge: 5 };
 }
 /** Surveyed buildings that get their own model, by position. */
-export const LAND = { '38.75,-222': drugstore, '-294.99,-7.2': (g, h, D, S) => shelter(g, h, D, S), '-719.9,11.47': (g, h, D, S) => { g.push().rotY(PI / 2); const o = shelter(g, h, D, S); g.pop(); return o; }, '-184.57,-17.93': substation, '-297.83,-554.95': bungalow, '-294.98,-568.4': cottage, '-240.32,-934.85': church, '-190.42,-671.59': washington };
+export const LAND = { '38.75,-222': drugstore, '-294.99,-7.2': (g, h, D, S) => shelter(g, h, D, S), '-719.9,11.47': (g, h, D, S) => { g.push().rotY(PI / 2); const o = shelter(g, h, D, S); g.pop(); return o; }, '-184.57,-17.93': substation, '-297.83,-554.95': bungalow, '-294.98,-568.4': cottage, '-240.32,-934.85': church, '-190.42,-671.59': washington, '-297.13,-753.06': farmhouse, '-323.26,-714.96': slabHouse, '-318.26,-720.66': platform, '-323.77,-729.73': autoHouse, '-344.22,-712.95': cowShed, '-306.93,59.53': chapel };
 
 /** Rows of plank seats climbing away from the rail A-B, with the field on the right as you walk from A to B. */
 function stand(T, g, A, B, rows, roof) {

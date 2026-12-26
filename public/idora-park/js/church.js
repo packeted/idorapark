@@ -21,7 +21,7 @@ const SCHOOL = { w: 20.7, e: 34, s: 15.6, n: 24.4, up: .75, eave: 6.1 };
 const BODY = 0xdfd8c6, TRIM = 0xf5f0e3, DARK = 0x4a4642, EDGE = 0x3a3632, SASH = 0x35382f, OAK = 0x4d3627, P = [BODY, TRIM, 0x4a4338, DARK], BRICK = 0x77564d;
 
 /** Work on a wall from outside. x is then e on the south side, n on the east, -e on the north and -n on the west; z comes toward you. */
-const on = (g, side, at, fn) => { g.push(); side === 'S' ? g.move(0, 0, -at) : side === 'E' ? g.move(at, 0, 0).rotY(PI / 2) : side === 'N' ? g.move(0, 0, -at).rotY(PI) : g.move(at, 0, 0).rotY(-PI / 2); fn(); g.pop(); };
+export const on = (g, side, at, fn) => { g.push(); side === 'S' ? g.move(0, 0, -at) : side === 'E' ? g.move(at, 0, 0).rotY(PI / 2) : side === 'N' ? g.move(0, 0, -at).rotY(PI) : g.move(at, 0, 0).rotY(-PI / 2); fn(); g.pop(); };
 /** A flat piece of wall, corners anticlockwise. Its boards line up with every other piece. */
 export const flat = (g, p, ao, z = 0) => { const k = 1 / SIZE[g.lay], i = g.n; p.forEach((q, j) => g.vert(q[0], q[1], z, 0, 0, 1, q[0] * k, q[1] * k, ao ? ao[j] : g.ao)); for (let j = 2; j < p.length; j++) g.face(i, i + j - 1, i + j); };
 export const rect = (g, x0, y0, x1, y1, z = 0, ao) => flat(g, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], ao, z);
