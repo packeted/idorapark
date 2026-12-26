@@ -29,7 +29,7 @@ async function start(saved) {
   // The loop.
   let last = 0; const tuner = new Tuner(app);
   const frame = (now) => {
-    requestAnimationFrame(frame); const raw = now - last; last = now; if (raw <= 0) return; const dt = Math.min(.05, raw / 1000); if (ui.inside) player.update(dt); else title(dt); ui.update(dt); const all = player.jump === 2 || player.jump === 1; app.world(dt, all); if (all) app.post.snap = 3; if (sound.c) sound.update(dt); app.draw(all); if (ui.auto && !document.hidden) tuner.step(raw, dt);
+    requestAnimationFrame(frame); const raw = now - last; last = now; if (raw <= 0) return; const dt = Math.min(.05, raw / 1000); if (ui.inside) player.update(dt); else title(dt); ui.update(dt); const all = player.jump === 2 || player.jump === 1; app.world(dt, all); if (ui.inside) ui.talk.update(dt, ui.tour.on || !!ui.shot || !!ui.panel?.modal); if (all) app.post.snap = 3; if (sound.c) sound.update(dt); app.draw(all); if (ui.auto && !document.hidden) tuner.step(raw, dt);
   }; requestAnimationFrame((t) => { last = t; frame(t + .01); }); window.__ready = true;
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});

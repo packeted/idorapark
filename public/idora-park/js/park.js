@@ -31,7 +31,7 @@ export class Park {
   ringSolid(x, z, r, n = 22) { this.solid(Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * TAU) * r, z + Math.sin(i / n * TAU) * r])); }
   place(id, name, at, ev = 1) { this.places.push({ id, name, x: at[0], z: at[1], ev }); }
   /** Somebody serving behind a counter: a point and facing in the shop's own frame. */
-  seller(g, x, y, z) { const a = g.world([x, y, z]), b = g.world([x, y, z + 1]); this.sellers.push([...a, Math.atan2(b[0] - a[0], b[2] - a[2])]); }
+  seller(g, x, y, z, post) { const a = g.world([x, y, z]), b = g.world([x, y, z + 1]); this.sellers.push([...a, Math.atan2(b[0] - a[0], b[2] - a[2]), post]); }
   seat(x, y, z, ry, dy = .47, kind = 'bench') { this.seats.push({ x, y, z, ry, dy, kind }); }
   plant(sp, x, z, s = 1, y) { this.plants.push([sp, x, z, s, y]); }
   wxz(g, x, z) { const q = g.world([x, 0, z]); return [q[0], q[2]]; }
