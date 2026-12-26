@@ -53,7 +53,7 @@ body:not(.loading) #load { opacity: 0; }
 /* In the park */
 #ui { position: fixed; inset: 0; pointer-events: none; transition: opacity .3s; }
 #ui > * { pointer-events: auto; }
-#where { position: absolute; left: calc(var(--pad) + var(--sl)); bottom: calc(var(--pad) + var(--sb)); max-width: min(56vw, 640px); color: #fff; pointer-events: none; text-shadow: 0 1px 2px rgba(8, 30, 38, .8), 0 0 14px rgba(8, 30, 38, .5); transition: opacity .3s; }
+#where { position: absolute; left: calc(var(--pad) + var(--sl)); bottom: calc(var(--pad) + var(--sb)); max-width: min(calc(50vw - 165px), 640px); color: #fff; pointer-events: none; text-wrap: balance; text-shadow: 0 1px 2px rgba(8, 30, 38, .8), 0 0 14px rgba(8, 30, 38, .5); transition: opacity .3s; }
 #where .p { font: italic 600 clamp(15px, 2.3vmin, 21px)/1.25 var(--slant); text-transform: uppercase; }
 #where .t { font-size: 17px; line-height: 1.3; }
 #tools { position: absolute; top: calc(var(--pad) + var(--st)); right: calc(var(--pad) + var(--sr)); display: flex; gap: 2px; background: var(--card); border-radius: 4px; box-shadow: 0 3px 12px rgba(10, 35, 45, .28); }
