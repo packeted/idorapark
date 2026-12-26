@@ -1,5 +1,5 @@
 // Runs the world in headless Chrome and checks that it still holds together. About half a minute.
-//   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot town porch rides traffic crowd fares
+//   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot run town porch rides traffic crowd fares
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
@@ -26,6 +26,15 @@ function foot(part, of) {
   const A = idora.app, P = idora.player, N = A.nav, D = [0, 0], fail = [], g = A.park.places.find(p => p.id === 'gate'), T = [...A.park.places.filter(p => p.id !== 'shattuckgate').map(p => [p.id, p.x, p.z]), ...A.rides.list.map(R => [R.id + ' exit', ...R.exit])].filter((_, i) => i % of === part);
   for (const [id, x, z] of T) { P.release(); P.stand(g.x - 6, g.z, 0); P.then = null; P.black = 0; P.keys.clear(); P.keys.add('KeyW'); P.keys.add('ShiftLeft'); const f = N.field('w:' + id, x, z); let d = 1e9, best = 1e9, t = 0; for (; t < 150 && best > 1.6; t += 1 / 40) { N.dir(f, P.x, P.z, D); P.yaw = Math.atan2(-D[0], -D[1]); P.update(1 / 40); d = Math.hypot(P.x - f.x, P.z - f.z); best = Math.min(best, d); if (P.y !== P.y) break; } if (!(best <= 1.6)) fail.push(`${id} (${best.toFixed(1)} m short at ${P.x.toFixed(0)},${P.z.toFixed(0)})`); }
   P.keys.clear(); return [!fail.length, `${T.length - fail.length} of ${T.length} places reached${fail.length ? '; not ' + fail.join(', ') : ''}`];
+}
+/** Running: the switch, the Q key and Shift, how fast it is, and that people get out of the way. */
+function pace() {
+  const A = idora.app, P = idora.player, N = A.nav, C = A.crowd, D = [0, 0], bad = [], b = document.querySelector('#pace'), key = (type, k, code) => dispatchEvent(new KeyboardEvent(type, { key: k, code })), g = A.park.places.find(p => p.id === 'gate');
+  const go = () => { P.release(); P.stand(-275, -420, 0); P.then = null; P.black = 0; P.keys.add('KeyW'); for (let i = 0; i < 120; i++) P.update(1 / 60); const v = Math.hypot(P.vx, P.vz); P.keys.delete('KeyW'); return v; }, want = (what, on) => { const v = go(); if (b.hidden || b.getAttribute('aria-pressed') !== String(on) || Math.abs(v - (on ? 7.5 : 2.5)) > .1) bad.push(`${what}: ${v.toFixed(1)} m/s, switch ${b.getAttribute('aria-pressed')}${b.hidden ? ', hidden' : ''}`); return v; };
+  if (P.runT) b.click(); want('at first', false); b.click(); const fast = want('after a tap', true); key('keydown', 'q', 'KeyQ'); key('keyup', 'q', 'KeyQ'); want('after Q', false); key('keydown', 'Shift', 'ShiftLeft'); if (Math.abs(go() - 7.5) > .1) bad.push('Shift does not run'); key('keyup', 'Shift', 'ShiftLeft'); want('after Shift', false);
+  P.toggleFly(); if (!b.hidden) bad.push('the switch shows in the air'); P.release(); P.stand(g.x - 6, g.z, 0); P.then = null; P.black = 0; P.keys.clear(); const through = new Set(), by = new Set();
+  for (const id of ['theatre', 'rink', 'mgr', 'bandstand', 'fig8']) { const p = A.park.places.find(q => q.id === id); if (!p) continue; P.stand(g.x - 6, g.z, 0); P.keys.add('KeyW'); P.keys.add('ShiftLeft'); const f = N.field('w:' + id, p.x, p.z); let best = 1e9; for (let t = 0; t < 60 && best > 2; t += 1 / 40) { N.dir(f, P.x, P.z, D); P.yaw = Math.atan2(-D[0], -D[1]); P.update(1 / 40); A.world(1 / 40); A.transit.events.length = 0; best = Math.min(best, Math.hypot(P.x - f.x, P.z - f.z)); for (const L of [C.strollers, C.watch]) for (const q of L) { if (!q.on) continue; const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < 1.6) by.add(q); if (d < .3) through.add(q); } } }
+  P.keys.clear(); if (through.size > 3) bad.push(`ran through ${through.size} people`); return [!bad.length, bad.join('; ') || `${(fast / 2.5).toFixed(0)} times walking pace with the switch, Q or Shift; passed ${by.size} people close by, ran into ${through.size}`];
 }
 /** Out in the neighborhood: walk straight at houses, wagons and automobiles, and lean on every pole and fence. None may let the visitor in. */
 function town() {
@@ -75,7 +84,7 @@ function files() {
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names`];
 }
 
-const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['fares', fares]];
+const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['fares', fares]];
 const want = process.argv.slice(2), todo = JOBS.filter(j => !want.length || want.includes(j[0])), server = spawn(process.execPath, [path.join(here, 'serve.mjs'), PORT], { stdio: 'ignore' }), t0 = Date.now(); let failed = 0;
 const run = ([name, fn, ...args]) => new Promise(done => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idora-')), js = `(async()=>JSON.stringify(await (${fn})(${args.map(a => JSON.stringify(a)).join(',')})))()`, p = spawn(process.execPath, [path.join(here, 'shot.mjs'), dir, `http://localhost:${PORT}/index.html?q=light`, dir, '-', '960', '600'], { env: name === 'start' ? { ...process.env, BLOCK: '*cdn.jsdelivr.net*' } : process.env }); let out = '';
   p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d); p.on('close', () => { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); const line = out.split('\n').filter(l => l.startsWith('= [')).pop(), [ok, text] = line ? JSON.parse(line.slice(2)) : [false, 'no answer: ' + out.split('\n').filter(l => /EVAL|EXCEPTION|rror|NOT READY/.test(l) && !/favicon/.test(l)).slice(0, 2).join(' ')]; if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(8)}${text}`); done(); });

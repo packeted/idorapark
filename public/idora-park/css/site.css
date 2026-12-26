@@ -67,7 +67,7 @@ body:not(.loading) #load { opacity: 0; }
 .offer:hover { background: var(--rose); }
 .offer.minor { min-height: 44px; font: 17px/1.1 var(--read); letter-spacing: 0; }
 .offer.minor kbd { width: 32px; height: 32px; background: var(--aqua); color: var(--ink); font-size: 20px; }
-#note { position: absolute; left: 50%; top: calc(var(--pad) + 70px + var(--st)); transform: translateX(-50%); width: max-content; max-width: min(92vw, 560px); padding: 10px 18px; background: var(--card); border-radius: 4px; box-shadow: 0 3px 12px rgba(10, 35, 45, .28); text-align: center; font-size: 18px; line-height: 1.35; transition: opacity .35s; }
+#note { position: absolute; left: 50%; top: calc(var(--pad) + 70px + var(--st)); transform: translateX(-50%); width: max-content; max-width: min(92vw, 560px); padding: 10px 18px; background: var(--card); border-radius: 4px; box-shadow: 0 3px 12px rgba(10, 35, 45, .28); text-align: center; text-wrap: balance; font-size: 18px; line-height: 1.35; transition: opacity .35s; }
 #note.off { opacity: 0; pointer-events: none; }
 
 /* Story card */
@@ -157,9 +157,13 @@ label.tick input { width: 22px; height: 22px; accent-color: var(--red); }
 #tourBar button { pointer-events: auto; flex: none; }
 #stick { position: absolute; left: calc(22px + var(--sl)); bottom: calc(26px + var(--sb)); width: 124px; height: 124px; border-radius: 50%; background: rgba(255, 253, 249, .26); box-shadow: inset 0 0 0 2px rgba(255, 253, 249, .75); touch-action: none; }
 #stick span { position: absolute; left: 36px; top: 36px; width: 52px; height: 52px; border-radius: 50%; background: var(--card); box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+#pace { position: absolute; right: calc(var(--pad) + var(--sr)); bottom: calc(var(--pad) + var(--sb)); display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 18px 6px 6px; background: var(--card); border-radius: 4px; box-shadow: 0 3px 12px rgba(10, 35, 45, .3); font-size: 17px; line-height: 1.1; touch-action: none; user-select: none; -webkit-user-select: none; }
+#pace kbd { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 4px; background: var(--aqua); color: var(--ink); font: 400 20px/1 var(--big); } #pace svg { width: 27px; height: 27px; margin: 0 -4px 0 -2px; fill: none; stroke: var(--red); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#pace:hover { background: var(--rose); } #pace[aria-pressed="true"] { background: var(--aqua-deep); color: #fff; } #pace[aria-pressed="true"] svg { stroke: #fff; }
+body.touch #pace { right: calc(26px + var(--sr)); bottom: calc(46px + var(--sb)); width: 76px; height: 76px; flex-direction: column; justify-content: center; gap: 2px; padding: 0; border-radius: 50%; font-size: 15px; } body.touch #pace kbd { display: none; } body.touch #pace svg { margin: 0; }
 body.touch #where { top: calc(var(--pad) + var(--st)); bottom: auto; max-width: calc(100vw - 236px); }
 body.touch .offer kbd { display: none; } body.touch .offer { padding-left: 18px; }
-body.quiet #where, body.quiet #tools, body.quiet #offers, body.quiet #stick, body.quiet #desk, body.quiet #race, body.quiet #note { opacity: 0; pointer-events: none; visibility: hidden; }
+body.quiet #where, body.quiet #tools, body.quiet #offers, body.quiet #stick, body.quiet #pace, body.quiet #desk, body.quiet #race, body.quiet #note { opacity: 0; pointer-events: none; visibility: hidden; }
 
 @media (max-width: 760px) {
   body { font-size: 17px; } .ticket { width: 100%; min-height: 68px; } .tickets { gap: 10px; padding: 0 14px 16px; } .ticket b { font-size: 25px; } .ticket i { font-size: 15px; }
@@ -172,5 +176,5 @@ body.quiet #where, body.quiet #tools, body.quiet #offers, body.quiet #stick, bod
   body.touch #offers { bottom: calc(164px + var(--sb)); } body.race #offers, body.touch.race #offers { bottom: calc(104px + var(--sb)); } body.desk #offers, body.touch.desk #offers { bottom: calc(262px + var(--sb)); right: calc(var(--pad) + var(--sr)); left: auto; transform: none; align-items: flex-end; }
   #photoBar .row { flex-wrap: wrap; } #photoBar .row input { flex-basis: 100%; order: -1; }
 }
-@media (max-height: 520px) { h1 { font-size: 64px; } .head { padding-top: 10px; } .head p { font-size: 16px; margin-top: 6px; } .ticket { min-height: 58px; } .ticket b { font-size: 21px; } .ticket i { font-size: 14px; } .tickets { padding-bottom: 8px; gap: 8px; } .caption { height: 40px; } #border { border-bottom-width: calc(40px + var(--sb)); } #stick { width: 104px; height: 104px; } #stick span { left: 28px; top: 28px; width: 48px; height: 48px; } #story { max-height: calc(100vh - 24px); } }
+@media (max-height: 520px) { h1 { font-size: 64px; } .head { padding-top: 10px; } .head p { font-size: 16px; margin-top: 6px; } .ticket { min-height: 58px; } .ticket b { font-size: 21px; } .ticket i { font-size: 14px; } .tickets { padding-bottom: 8px; gap: 8px; } .caption { height: 40px; } #border { border-bottom-width: calc(40px + var(--sb)); } #stick { width: 104px; height: 104px; } #stick span { left: 28px; top: 28px; width: 48px; height: 48px; } body.touch #pace { bottom: calc(38px + var(--sb)); width: 68px; height: 68px; } #story { max-height: calc(100vh - 24px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
