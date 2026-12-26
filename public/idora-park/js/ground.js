@@ -62,8 +62,9 @@ void ground(vec3 P){vec2 p=P.xz,dx=dFdx(p),dy=dFdy(p);float n1=gfb(p*.55),n2=gfb
    if(walk>.001){S w=sg(${L.WALK},vec2(s,d-1.35),vec2(dFdx(s),dFdx(d)),vec2(dFdy(s),dFdy(d)));w.a*=.92+.16*gnz(floor(vec2(s,d-1.35)/1.2)+3.);float cr=smoothstep(.018,.0,abs(gnz(p*.8+2.)-.5)-.0)*step(.75,hs(floor(p*.25)));w.a*=1.-.35*cr;w.a=mix(w.a,w.a*vec3(.72,.68,.62),smoothstep(.55,.8,n1)*.5);a=mixS(a,w,walk);}
    gs=a;gAO=mix(1.,.75,smoothstep(.12,.0,d-.155));}}
  else if(vK<2.5){ // yards and vacant lots
+  // green: lawn, blue: dug soil, red: trodden bare (the same channel marks the streets, with higher values)
   vec4 m=texture2D(mT,(p-mTr.xy)*mTr.zw);float e=(n1-.5)*.5+(n3-.5)*.25;float lawn=smoothstep(.42,.58,m.g+e*.9*step(.02,m.g)),soil=smoothstep(.42,.58,m.b+e*.9*step(.02,m.b));
-  S a=SG(${L.DRY});a.a*=vec3(.96,.86,.74);float bare=smoothstep(.56,.66,n1*.6+n2*.5);a.a*=mix(vec3(1.),vec3(.88,.97,.80),smoothstep(.4,.7,gfb(p*.03)));if(bare>.01)a=mixS(a,SG(${L.DIRT}),bare);if(lawn>.01){S b=SG(${L.LAWN});b.a*=mix(vec3(.88,.80,.66),vec3(1.22,.96,.78),n2);a=mixS(a,b,lawn);}if(soil>.01){S b=SG(${L.SOIL});a=mixS(a,b,soil);}gs=a;}
+  S a=SG(${L.DRY});a.a*=vec3(.96,.86,.74);float bare=max(smoothstep(.56,.66,n1*.6+n2*.5),smoothstep(.42,.58,m.r*1.6+e*.9)*step(.1,m.r)*step(m.r,.47));a.a*=mix(vec3(1.),vec3(.88,.97,.80),smoothstep(.4,.7,gfb(p*.03)));if(bare>.01)a=mixS(a,SG(${L.DIRT}),bare);if(lawn>.01){S b=SG(${L.LAWN});b.a*=mix(vec3(.88,.80,.66),vec3(1.22,.96,.78),n2);a=mixS(a,b,lawn);}if(soil>.01){S b=SG(${L.SOIL});a=mixS(a,b,soil);}gs=a;}
  else { // the park floor
   vec4 m=texture2D(mP,(p-mPr.xy)*mPr.zw);float e=(gnz(p*4.)-.5)*.35+(n3-.5)*.25;float lawn=smoothstep(.40,.60,m.r+e*step(.01,m.r)*step(m.r,.99)),pav=smoothstep(.47,.53,m.g+e*.08*step(.01,m.g)*step(m.g,.99)),bed=smoothstep(.40,.60,m.b+e*.6*step(.01,m.b)*step(m.b,.99));
   S a=SG(${L.PARKWALK});float ed=smoothstep(.35,.75,n1*.6+n2*.6);a.a*=mix(vec3(1.05,1.02,.97),vec3(.84,.80,.74),ed*.55);float scuff=smoothstep(.55,.75,gfb(p*.9+9.));if(scuff>.01)a=mixS(a,SG(${L.DIRT}),scuff*.55);
