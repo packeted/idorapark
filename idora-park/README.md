@@ -1,0 +1,123 @@
+# Idora Park, summer 1912: how the world is put together
+
+The park is served at <https://bushrod.org/idora-park/>. It lives in two folders:
+
+- `public/idora-park/` is the whole thing: plain ES modules that Astro copies as they are, no build step. `boot.js` fetches
+  three.js r170 from one public CDN, or from a second if that one fails or takes more than six seconds. New modules go in the
+  preload list in `index.html`, and new names from three.js in `js/three.js`.
+- `idora-park/` (here) holds what visitors don't get: these notes, the tools, and a workbench.
+
+To run it, from the top of the repository:
+
+    node idora-park/tools/serve.mjs          # http://localhost:8123/
+
+`npm run dev` has it too, but only at `/idora-park/index.html`: Astro's dev server doesn't look for an index file in
+`public/`. The built site does, so `/idora-park/` works there and in `npm run preview`.
+
+File names below are in `public/idora-park/js/` unless they say otherwise.
+
+World units are metres. x = east on the survey sheet, z = south, y = up. The origin is
+sheet 293, 25% pixel (1490,1730), just south-east of the park; the park's middle is about (-142,-203).
+`S(px,py)` in `kit.js` turns sheet 293 pixels into world metres. True north is 8 degrees clockwise of -z.
+
+## Sources
+- Buildings, blocks, tracks, creek, ground levels: Sanborn Fire Insurance Map, Oakland, vol. 3, 1911
+  (Library of Congress, item sanborn00727_007), sheets 256-258, 274-277, 291-295, 302-306, 311.
+- Looks: photographs and postcards of 1905-1915. Seven are reproduced in `public/idora-park/photos/`. Six are public
+  domain. The seventh, `house.jpg` (5965 Shattuck), is from a private copy, photographer unknown; the site's owner agreed to
+  its use here in December 2026.
+- Who lived at 5965 Shattuck: Oakland city directories of 1908-1921 (Internet Archive).
+- Every place has a card in `guide.js` that says what is documented about it and what is not, with its sources.
+
+## Digitizing (idora-park/tools/)
+1. `grid.mjs`: pixel grid over a sheet, corners read by eye into `sheets.mjs`
+2. `georef.mjs`: one similarity transform per sheet, solved together (rms 0.27 to 1.23 m)
+3. `extract.mjs`: colour to material, footprints broken into rectangles
+4. `contact.mjs`: contact sheets; storeys and uses read by eye into `storeys.txt`
+5. `compile.mjs`: writes `public/idora-park/data/town.json`
+
+Street centre lines (`STREETS` in `world.js`) run midway between the surveyed block corners on either side, not
+along the names on the sheet. Grove Street north of 55th sits 40 ft west of its surveyed east side.
+
+## Evidence levels used in the world
+surveyed (on the 1911 sheets), photographed (looks taken from a period picture), conjectural (filled in).
+Conjectural blocks carry `guess:1` in town.json.
+
+Judgements worth knowing about:
+- **Photographs.** `idora-park/workbench/dev/solve.js` finds the camera behind five of the photographs from points measured in both
+  picture and survey (rms 5 px for the midway view, 7.5 px for the panorama). `views.js` holds the results.
+- **5965 Shattuck Avenue.** The one house built from its own photograph, in `bungalow.js`. About 130 shingle courses, the
+  corners, the roof and the porch uprights were solved together with the camera and held to the outline on sheet 274, where the
+  house is still No. 5979-5981. Nothing told the fit how deep a course is, and it came out at five inches. It puts the front at
+  27.3 ft and the photographer at the far curb. Measured: the street side and the south wall. Guessed: the colors, the
+  back, the north side and the kinds of plants. The 1910 directory lists James L. Terkelsen at No. 5979, so the 1912 in the
+  property records is too late. The cottage on the right is measured only where the photograph shows it.
+- **Figure 8.** The course is the survey's. The heights of both laps are read off the 1910 panorama. The last turn is
+  hidden there, so its shape is a guess. A row of low white boards and a dark, boat-like shape by its north loop in
+  that photograph are unexplained and are not modelled.
+- **Lamp posts.** The spiked star lamps by the amphitheatre gate, the white lantern and ball-topped post north of the
+  theatre and the reflector lamps beside the sideshow are placed from photographs. The other star lamps copy the 1912
+  form, but stand where no photograph looks, so their places are guesses.
+- **Shooting the Rapids.** The front is measured from the c.1912 crowd photograph. The channel inside is imagined.
+- **Skating rink.** Built to the survey: the promenade stands on posts and is open underneath, and the north wing ends in
+  a soft-drinks counter with rounded corners. The survey says the posts are 5 ft high. Here the west side stands about
+  2.4 m up, because the ground falls away there. It also seems to draw a wall along the wing's south side; that stretch
+  is left open, since there is no other way on to the skating floor. The bar and benches are guesses.
+- **Social Whirl.** Name, round shape and height are the survey's. The entrance, the spinning floor and its padded rim
+  are guesses.
+- **Race-course infield.** No source shows how people reached the flying swing and the balloon inside the track. Here
+  they walk beneath the station platform.
+- **Theatre.** The survey says wood frame, a postcard shows brick. Brick is modelled and the card says so.
+- **Streetcars.** Bodies follow Oakland car 352 (St. Louis Car Co., 1911), which survives at the Western Railway
+  Museum. The red comes from a tinted postcard. Double track the length of Shattuck, stop positions and headways are
+  assumptions.
+- **Key Route.** East of Telegraph the line leaves 55th Street and crosses block 5264 on its own right of way, as
+  sheet 305 shows, before joining Claremont Avenue.
+- **People.** The survey and photographs say nothing about who was let in. The About page says what is recorded about
+  the swimming pool's color bar and that the mixed crowd here is not evidence.
+
+## How it runs
+- `app.js` builds everything in steps (so the page keeps painting), then `world(dt)` moves it and `draw()` renders.
+  Three quality tiers; `tuner.js` picks one, then trades picture size and tier against the frame time and climbs back.
+- `mat.js`, `tex.js`: one material for the whole world, with procedural texture layers. No image textures.
+- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 1,972 surveyed buildings, the rest filled in.
+  `LAND` in `landmarks.js` lists the buildings made by hand, `bungalow.js` among them. Such a house can add its own walls,
+  floors and steps, keep poles and fences off its walk, and swap in closer detail as the visitor comes near.
+- `views.js`: the camera behind each photograph. A view can also set the light: `day` (the sun's declination), `haze` (soft
+  shadows), `ex` (exposure) and `clear` (a stretch of street kept empty, through `KEEP` in `util.js`).
+- `park*.js`, `rides*.js`, `slide.js`, `bandstand.js`, `portal.js`, `lamps.js`: the grounds. All twelve rides can be ridden.
+- `transit.js`, `cars.js`: streetcars and Key Route trains, stops, crossings. `player.js` lets a visitor ride or drive.
+- `fares.js`: people wait at the kerb, board when a car stops, pay, sit, and get off further on. They look before
+  crossing, traffic stops for them, and a car waits a little for stragglers unless the visitor drives off early.
+- `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
+- `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
+- `sound.js`: everything is synthesized, including the band and the carousel organ.
+- `ui.js`, `map.js`, `guide.js`, `tour.js`: tickets, map (the 1911 sheet itself), cards, photo wipes, three-minute tour.
+  Cards for places in town are in `TOWN`, and the visitor can open one within 17 m of its `at` line.
+
+- Walls (`P.solid`, `P.bar`) can be given a height range, so a rail stops people on a platform but not those beneath it.
+  The crowd keeps to the walking map in `nav.js`; the visitor is tested against the walls themselves.
+
+## Phones
+A phone starts on the `light` tier but gets more dots to the inch than a big screen (`resize()` in `app.js`), and the frame
+clock lowers that if it can't keep up. `COMPARES` in `mat.js` asks the graphics chip once whether it can compare shadow
+depths. Apple's iPhone simulator can't, and drew everything in shade, so in that case the shader does the comparing.
+
+## Checking changes
+`node idora-park/tools/check.mjs` runs the world in headless Chrome (it needs Google Chrome installed at its usual place on a Mac)
+and takes about half a minute. It looks for walls you can walk through and floors you can fall through, walks the visitor
+to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
+passengers for several simulated minutes.
+
+`dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
+`BENCH(n)` times frames, `PH(id)` lines up a photograph. `idora-park/tools/shot.mjs` drives either page in headless Chrome:
+
+    echo '[{"eval":"V(14.5,3.5,1.66,-196,-14,2.6,-180)","wait":300,"shot":"gate"}]' |
+      node idora-park/tools/shot.mjs /tmp/profile http://localhost:8123/dev.html idora-park/shots - 1600 900
+
+`TOUCH=1` emulates a phone, `AUDIO=1` lets sound start without a click, `BLOCK='*cdn.jsdelivr.net*'` makes requests fail
+and `HANG=` with the same pattern leaves them unanswered. Add `?q=light|good|best` to fix the tier.
+
+## Putting it online
+It goes out with the rest of the site: a push to `main` builds and deploys everything. `idora.bushrod.org` only sends people
+here (`workers/idora-redirect/`). `public/idora-park/img/share.jpg` is the picture shown when someone shares the link.

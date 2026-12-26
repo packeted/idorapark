@@ -1,0 +1,13 @@
+// The parts of three.js this world uses. boot.js fetches the library first, because it may come from either of two places.
+export const {
+  BackSide, BufferAttribute, BufferGeometry, Camera, CanvasTexture, CatmullRomCurve3, Color, CustomBlending,
+  Data3DTexture, DataUtils, DepthTexture, DirectionalLight, DoubleSide, DynamicDrawUsage, Euler,
+  Float32BufferAttribute, FloatType, Fog, FrontSide, HalfFloatType, InstancedBufferAttribute,
+  InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, InterleavedBufferAttribute, LessEqualCompare,
+  LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshDepthMaterial,
+  MeshStandardMaterial, NearestFilter, NoColorSpace, NoToneMapping, Object3D, OneFactor, OneMinusSrcAlphaFactor,
+  PCFShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Points, Quaternion, RGBADepthPacking, RGBAFormat,
+  RepeatWrapping, SRGBColorSpace, Scene, ShaderChunk, ShaderMaterial, ShapeUtils, SphereGeometry, StaticDrawUsage,
+  UnsignedByteType, UnsignedIntType, Vector2, Vector3, Vector4, WebGLArrayRenderTarget, WebGLRenderTarget,
+  WebGLRenderer
+} = globalThis.three170;

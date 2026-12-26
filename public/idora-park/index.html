@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idora Park, 1912 | bushrod.org</title>
+<meta name="description" content="Walk through Oakland’s Idora Park as it was around 1912. Ride the rides, drive the Shattuck Avenue streetcar, and compare the view with photographs of the day.">
+<link rel="canonical" href="https://bushrod.org/idora-park/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#fffdf9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="bushrod.org">
+<meta property="og:title" content="Idora Park, 1912 | bushrod.org">
+<meta property="og:description" content="Walk through Oakland’s Idora Park as it was around 1912. Ride the rides, drive the Shattuck Avenue streetcar, and compare the view with photographs of the day.">
+<meta property="og:url" content="https://bushrod.org/idora-park/">
+<meta property="og:image" content="https://bushrod.org/idora-park/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A red streetcar and a waiting crowd outside the arched gate of Idora Park, drawn in 3D.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Josefin+Sans:ital,wght@1,600&family=League+Gothic&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="js/boot.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/animals.js">
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/bandstand.js">
+<link rel="modulepreload" href="js/bungalow.js">
+<link rel="modulepreload" href="js/cars.js">
+<link rel="modulepreload" href="js/crowd.js">
+<link rel="modulepreload" href="js/fares.js">
+<link rel="modulepreload" href="js/fit.js">
+<link rel="modulepreload" href="js/forms.js">
+<link rel="modulepreload" href="js/geo.js">
+<link rel="modulepreload" href="js/ground.js">
+<link rel="modulepreload" href="js/guide.js">
+<link rel="modulepreload" href="js/horses.js">
+<link rel="modulepreload" href="js/houses.js">
+<link rel="modulepreload" href="js/kit.js">
+<link rel="modulepreload" href="js/lamps.js">
+<link rel="modulepreload" href="js/landmarks.js">
+<link rel="modulepreload" href="js/map.js">
+<link rel="modulepreload" href="js/mat.js">
+<link rel="modulepreload" href="js/nav.js">
+<link rel="modulepreload" href="js/park.js">
+<link rel="modulepreload" href="js/park1.js">
+<link rel="modulepreload" href="js/park2.js">
+<link rel="modulepreload" href="js/park3.js">
+<link rel="modulepreload" href="js/people.js">
+<link rel="modulepreload" href="js/player.js">
+<link rel="modulepreload" href="js/portal.js">
+<link rel="modulepreload" href="js/post.js">
+<link rel="modulepreload" href="js/rides.js">
+<link rel="modulepreload" href="js/rides1.js">
+<link rel="modulepreload" href="js/rides2.js">
+<link rel="modulepreload" href="js/sky.js">
+<link rel="modulepreload" href="js/slide.js">
+<link rel="modulepreload" href="js/sound.js">
+<link rel="modulepreload" href="js/suburb.js">
+<link rel="modulepreload" href="js/tex.js">
+<link rel="modulepreload" href="js/three.js">
+<link rel="modulepreload" href="js/tour.js">
+<link rel="modulepreload" href="js/town.js">
+<link rel="modulepreload" href="js/traffic.js">
+<link rel="modulepreload" href="js/transit.js">
+<link rel="modulepreload" href="js/trees.js">
+<link rel="modulepreload" href="js/tuner.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/views.js">
+<link rel="modulepreload" href="js/world.js">
+</head>
+<body class="loading">
+<canvas id="world" tabindex="0" role="application" aria-label="Idora Park in 1912. Arrow keys walk and turn, M opens the map."></canvas>
+<div id="border" aria-hidden="true"></div>
+<main id="title">
+  <div class="head">
+    <h1>Idora Park</h1>
+    <p>Oakland’s amusement park, its rides, its streetcars and the streets around it, rebuilt from a 1911 survey and photographs of the day.</p>
+  </div>
+  <div class="tickets" id="tickets" hidden>
+    <button class="ticket rose" data-go="gate"><span class="stub">10¢</span><span class="face"><b>Walk in at the gate</b><i>Telegraph Avenue, 2:30 in the afternoon</i></span></button>
+    <button class="ticket aqua" data-go="car"><span class="stub">5¢</span><span class="face"><b>Board the Shattuck car</b><i>Ride along, or take the controller</i></span></button>
+    <button class="ticket leaf" data-go="tour"><span class="stub">Free</span><span class="face"><b>See the sights</b><i>A three-minute tour, morning to night</i></span></button>
+  </div>
+  <div class="caption"><span class="place">Idora Park, Oakland, Calif.</span><span id="load" role="status"><span id="loadText">Unrolling the 1911 survey</span><span class="bar"><span id="loadBar"></span></span></span></div>
+</main>
+<div id="ui" hidden></div>
+<noscript><p class="stop">This world is drawn live in your browser and needs JavaScript.</p></noscript>
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>

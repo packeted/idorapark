@@ -1,0 +1,136 @@
+// Ground: roadways, curbs, sidewalks, yards, the park floor, grass you can walk through, and the far hills and bay.
+import * as THREE from './three.js';
+import { G, lit, L, SIZE, TERR } from './mat.js';
+import { RAISE, WALK, NEAR, STREETS, SEA, far, toEN, lot, lotGrain } from './world.js';
+import { LAT } from './suburb.js';
+import { clamp, lerp, smooth, RNG, polyArea, inPoly, segDist, polyDist, vnoise, hash2 } from './util.js';
+export const TM = [-1050, -1050, 1700, 1700], PM = [-280, -352, 330, 330];   // mask rectangles: x, z, width, depth
+export class Mask {
+  constructor(rect, size) { this.r = rect; this.s = size; const c = this.c = document.createElement('canvas'); c.width = c.height = size; const g = this.g = c.getContext('2d', { willReadFrequently: false }); g.fillStyle = '#000'; g.fillRect(0, 0, size, size); g.setTransform(size / rect[2], 0, 0, size / rect[3], -rect[0] * size / rect[2], -rect[1] * size / rect[3]); g.globalCompositeOperation = 'lighter'; g.lineJoin = g.lineCap = 'round'; }
+  poly(p, col, erase) { const g = this.g; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); this.op(col, erase); g.fill(); return this; }
+  line(p, w, col, erase, closed) { const g = this.g; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); if (closed) g.closePath(); this.op(col, erase); g.lineWidth = w; g.stroke(); return this; }
+  disc(x, z, r, col, erase) { const g = this.g; g.beginPath(); g.arc(x, z, r, 0, 7); this.op(col, erase); g.fill(); return this; }
+  op(col, erase) { const g = this.g; g.globalCompositeOperation = erase ? 'source-over' : 'lighter'; g.fillStyle = g.strokeStyle = col; }
+  tex() { const t = new THREE.CanvasTexture(this.c); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; return t; }
+}
+/** Offset outlines with round corners: one point list per distance, all the same length. */
+export function rings(p, dists, seg = 5) {
+  const n = p.length, out = dists.map(() => []), key = [];
+  for (let i = 0; i < n; i++) {
+    const a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), n1 = [(b[1] - a[1]) / l1, -(b[0] - a[0]) / l1], n2 = [(c[1] - b[1]) / l2, -(c[0] - b[0]) / l2], cr = n1[0] * n2[1] - n1[1] * n2[0];
+    if (cr > .06) { const a0 = Math.atan2(n1[1], n1[0]); let da = Math.atan2(n2[1], n2[0]) - a0; if (da < 0) da += Math.PI * 2; const k = Math.max(1, Math.round(seg * da / 1.57)); for (let j = 0; j <= k; j++) { const t = a0 + da * j / k; dists.forEach((d, q) => out[q].push([b[0] + Math.cos(t) * d, b[1] + Math.sin(t) * d])); key.push(j === k ? i : -1); } }
+    else { let m = [n1[0] + n2[0], n1[1] + n2[1]]; const ml = Math.hypot(...m) || 1; m = [m[0] / ml, m[1] / ml]; const k = 1 / Math.max(.35, m[0] * n1[0] + m[1] * n1[1]); dists.forEach((d, q) => out[q].push([b[0] + m[0] * d * k, b[1] + m[1] * d * k])); key.push(i); }
+  }
+  return { r: out, key };
+}
+class GM { // plain mesh: position, kind + ring coordinates
+  constructor() { this.p = []; this.a = []; this.i = []; this.nn = []; } get n() { return this.p.length / 3; }
+  v(x, y, z, k, d, s, e = 0, nx = 0, ny = 1, nz = 0) { this.p.push(x, y, z); this.a.push(k, d, s, e); this.nn.push(nx, ny, nz); return this.p.length / 3 - 1; }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nn, 3)); g.setAttribute('aG', new THREE.Float32BufferAttribute(this.a, 4)); g.setIndex(this.i); g.computeBoundingSphere(); return g; }
+}
+/** Fill a polygon, split finely enough to follow the slope. */
+function fill(m, poly, H, kind, e, maxLen = 24) {
+  const pts = poly.map(q => q.slice()), T = THREE.ShapeUtils.triangulateShape(pts.map(q => new THREE.Vector2(q[0], q[1])), []); const mids = new Map(); let tris = T.map(t => t.slice()), go = true, guard = 0;
+  const mp = (a, b) => { const A = pts[a], B = pts[b]; if (Math.hypot(A[0] - B[0], A[1] - B[1]) <= (kind === 2 ? lotGrain(A, B, maxLen) : maxLen)) return -1; const k = a < b ? a + ',' + b : b + ',' + a; let i = mids.get(k); if (i === undefined) { i = pts.length; pts.push([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]); mids.set(k, i); } return i; };
+  while (go && guard++ < 13) { go = false; const o = []; for (const [a, b, c] of tris) { const x = mp(a, b), y = mp(b, c), z = mp(c, a); if (x < 0 && y < 0 && z < 0) { o.push([a, b, c]); continue; } go = true; if (x >= 0 && y >= 0 && z >= 0) o.push([a, x, z], [x, b, y], [z, y, c], [x, y, z]); else if (x >= 0 && y >= 0) o.push([x, b, y], [a, x, y], [a, y, c]); else if (y >= 0 && z >= 0) o.push([y, c, z], [a, b, y], [a, y, z]); else if (x >= 0 && z >= 0) o.push([a, x, z], [x, b, c], [x, c, z]); else if (x >= 0) o.push([a, x, c], [x, b, c]); else if (y >= 0) o.push([a, b, y], [a, y, c]); else o.push([a, b, z], [z, b, c]); } tris = o; }
+  const b0 = m.n; for (const q of pts) m.v(q[0], H(q[0], q[1]), q[1], kind, 0, 0, e); for (const [a, b, c] of tris) { const A = pts[a], B = pts[b], C = pts[c], s = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); s > 0 ? m.i.push(b0 + a, b0 + c, b0 + b) : m.i.push(b0 + a, b0 + b, b0 + c); }
+}
+export const GROUND_FRAG = /* glsl */`
+flat varying float vK; varying vec4 vG; uniform sampler2D mT; uniform sampler2D mP; uniform vec4 mTr; uniform vec4 mPr; uniform sampler2DArray tA; uniform sampler2DArray tB; uniform float uSize[35]; uniform float uWet; uniform float uLamp;
+struct S{vec3 a;vec2 n;float r;};
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float gnz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+float gfb(vec2 p){return gnz(p)*.5+gnz(p*2.03+7.1)*.27+gnz(p*4.1+3.3)*.15+gnz(p*8.3)*.08;}
+S sg(int k,vec2 p,vec2 dx,vec2 dy){float z=1./uSize[k];float K=float(k);float b=smoothstep(.42,.58,gnz(p*.21+K*3.7)*.7+gnz(p*1.3)*.3);vec2 u=p*z,q=u*.83+vec2(.37,.71);
+ vec4 a=textureGrad(tA,vec3(u,K),dx*z,dy*z),c=textureGrad(tA,vec3(q,K),dx*z*.83,dy*z*.83),n=textureGrad(tB,vec3(u,K),dx*z,dy*z),m=textureGrad(tB,vec3(q,K),dx*z*.83,dy*z*.83);
+ S s;s.a=pow(mix(a.rgb,c.rgb,b),vec3(2.2));vec4 t=mix(n,m,b);s.n=t.xy*2.-1.;s.r=t.z;return s;}
+S mixS(S a,S b,float k){a.a=mix(a.a,b.a,k);a.n=mix(a.n,b.n,k);a.r=mix(a.r,b.r,k);return a;}
+S gs; float gAO;
+void ground(vec3 P){vec2 p=P.xz,dx=dFdx(p),dy=dFdy(p);float n1=gfb(p*.55),n2=gfb(p*.09+4.),n3=gnz(p*6.5);float dist=length(P-cameraPosition);gAO=1.;
+ #define SG(l) sg(l,p,dx,dy)
+ if(vK<.5){ // roadway: packed macadam on the avenues, dirt on the side streets
+  vec4 m=texture2D(mT,(p-mTr.xy)*mTr.zw);float r=m.r*2.;float mac=step(1.,r);float c=1.-(mac>.5?r-1.:r);float hw=mac>.5?11.:7.;float d=c*hw;
+  S a=SG(${L.DIRT});if(mac>.5||n2>.55){S b=SG(${L.MACADAM});a=mixS(a,b,mac>.5?smoothstep(.30,.50,n1+.18*n2+.12):smoothstep(.5,.62,n1)*.6);}
+  float ruts=0.;for(int i=0;i<2;i++){float o=mac>.5?(i==0?3.4:5.9):(i==0?1.2:2.7);ruts+=smoothstep(.36,.0,abs(d-o+.35*(n1-.5)*2.-.15));}
+  a.a*=mix(vec3(1.),vec3(.80,.77,.72),ruts*.55);a.a=mix(a.a,a.a*vec3(1.16,1.12,1.04),smoothstep(.45,.8,n2)*.5);a.r=mix(a.r,a.r*.86,ruts*.5);
+  float oil=smoothstep(.62,.85,gfb(p*.31+20.))*mac;a.a*=1.-.28*oil; // oiled against the dust
+  float dung=smoothstep(.985,.993,hs(floor(p*1.6)))*smoothstep(.30,.12,length(fract(p*1.6)-.5+.15*(n3-.5)));a.a=mix(a.a,vec3(.085,.062,.030)*(.7+.6*n3),dung*step(dist,90.)*.9);gs=a;}
+ else if(vK<1.5){ // sidewalk zone; vG.y metres from the curb, vG.z along, vG.w 1 = paved to the building line
+  float d=vG.y,s=vG.z;float full=vG.w;float e=(gnz(p*3.1)-.5)*.16+(n3-.5)*.05;float walk=max(full*smoothstep(.10,.12,d),smoothstep(1.32,1.36,d+e*.35)*smoothstep(3.25,3.21,d+e*.35));
+  if(d<.155){S a=SG(${L.CONC});a.a*=.80+.1*n1;gs=a;}
+  else{S a=SG(${L.DIRT});float gr=smoothstep(.46,.60,n1*.7+n2*.45);if(gr>.01){S b=SG(${L.DRY});S g2=SG(${L.LAWN});b=mixS(b,g2,smoothstep(.45,.62,gfb(p*.05+2.)));a=mixS(a,b,gr);}
+   if(walk>.001){S w=sg(${L.WALK},vec2(s,d-1.35),vec2(dFdx(s),dFdx(d)),vec2(dFdy(s),dFdy(d)));w.a*=.92+.16*gnz(floor(vec2(s,d-1.35)/1.2)+3.);float cr=smoothstep(.018,.0,abs(gnz(p*.8+2.)-.5)-.0)*step(.75,hs(floor(p*.25)));w.a*=1.-.35*cr;w.a=mix(w.a,w.a*vec3(.72,.68,.62),smoothstep(.55,.8,n1)*.5);a=mixS(a,w,walk);}
+   gs=a;gAO=mix(1.,.75,smoothstep(.12,.0,d-.155));}}
+ else if(vK<2.5){ // yards and vacant lots
+  vec4 m=texture2D(mT,(p-mTr.xy)*mTr.zw);float e=(n1-.5)*.5+(n3-.5)*.25;float lawn=smoothstep(.42,.58,m.g+e*.9*step(.02,m.g)),soil=smoothstep(.42,.58,m.b+e*.9*step(.02,m.b));
+  S a=SG(${L.DRY});a.a*=vec3(.96,.86,.74);float bare=smoothstep(.56,.66,n1*.6+n2*.5);a.a*=mix(vec3(1.),vec3(.88,.97,.80),smoothstep(.4,.7,gfb(p*.03)));if(bare>.01)a=mixS(a,SG(${L.DIRT}),bare);if(lawn>.01){S b=SG(${L.LAWN});b.a*=mix(vec3(.88,.80,.66),vec3(1.22,.96,.78),n2);a=mixS(a,b,lawn);}if(soil>.01){S b=SG(${L.SOIL});a=mixS(a,b,soil);}gs=a;}
+ else { // the park floor
+  vec4 m=texture2D(mP,(p-mPr.xy)*mPr.zw);float e=(gnz(p*4.)-.5)*.35+(n3-.5)*.25;float lawn=smoothstep(.40,.60,m.r+e*step(.01,m.r)*step(m.r,.99)),pav=smoothstep(.47,.53,m.g+e*.08*step(.01,m.g)*step(m.g,.99)),bed=smoothstep(.40,.60,m.b+e*.6*step(.01,m.b)*step(m.b,.99));
+  S a=SG(${L.PARKWALK});float ed=smoothstep(.35,.75,n1*.6+n2*.6);a.a*=mix(vec3(1.05,1.02,.97),vec3(.84,.80,.74),ed*.55);float scuff=smoothstep(.55,.75,gfb(p*.9+9.));if(scuff>.01)a=mixS(a,SG(${L.DIRT}),scuff*.55);
+  if(pav>.01){S b=SG(${L.CONC});b.a*=vec3(1.02,.99,.93)*(.92+.14*n2);vec2 j=abs(fract(p/1.83)-.5);float jl=smoothstep(.489,.4935,max(j.x,j.y));b.a*=1.-.45*jl;b.a*=.96+.08*hs(floor(p/1.83+.5));a=mixS(a,b,pav);}
+  if(lawn>.01){S b=SG(${L.LAWN});b.a*=mix(vec3(.92,.84,.70),vec3(1.20,.96,.80),n2);float worn=smoothstep(.62,.80,gfb(p*.4+31.));b.a=mix(b.a,b.a*vec3(1.5,1.2,.9),worn*.35);a=mixS(a,b,lawn);}
+  if(bed>.01)a=mixS(a,SG(${L.SOIL}),bed);gs=a;}
+ float mac_=.88+.24*gfb(p*.018+1.);gs.a*=mac_;gs.a*=1.-.35*uWet;gs.r=mix(gs.r,gs.r*.45,uWet);
+}`;
+export class Ground {
+  constructor(scene, W, seedHouses) {
+    this.W = W; this.town = new Mask(TM, 4096); this.park = new Mask(PM, 4096); const T = this.town;
+    // distance ramps down the middle of each street
+    const ramp = (p, hw, lo) => { const n = 22; for (let i = 0; i < n; i++) { const v = Math.round(lo + 126 * i / (n - 1)); T.line(p, 2 * hw * (1 - i / n), `rgb(${v},0,0)`, true); } };
+    for (const k of ['s54', 's56', 's57', 's58', 's59', 's60', 'claremont']) ramp(STREETS[k].p, 7, 1); for (const l of [[[-529, 330], [-515, -80], [-532, -340], [-545, -600], [-556, -1000]], [[-1000, -160], [-543, -155], [-288, -169]], [[-444, -340], [-455, -590]], [[-363, -455], [-372, -600]], [[10, -470], [8, -730], [-10, -1000]], [[246, -400], [238, -640], [235, -860]], [[354, -480], [351, -620]], [[436, -440], [436, -520]], [[-1000, -755], [-551, -753], [-282, -766]], [[-1000, -672], [-282, -685]], [[-555, -834], [-281, -848]], [[-558, -916], [-280, -929]], [[-1000, 232], [-519, 220], [-282, 225]], [[60, 90], [140, -210]], [[219, 9], [452, 196]], [[80, 168], [330, 364]], [[287, -109], [500, -106]], [[346, 98], [500, -106]], [[-928, 36], [-912, 330]]]) ramp(l, 6.5, 1);
+    for (const k of ['s55', 'grove', 'shattuck', 'telegraph']) ramp(STREETS[k].p, STREETS[k].w / 2, 128);
+    // road surface
+    const near = new GM(), H = (x, z) => W.terr(x, z), N = 60, M = 58; const x0 = NEAR[0], z0 = NEAR[1], w = NEAR[2] - x0, d = NEAR[3] - z0; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const x = x0 + w * i / N, z = z0 + d * j / M; near.v(x, H(x, z) - lot(x, z), z, 0, 0, 0); } for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; near.i.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
+    this.raised = near;
+    const shops = W.houses.filter(h => 'STRNLDEIV'.includes(h.k) && h.s - [-h.r[0][0], -h.r[0][1], h.r[0][2], h.r[0][3]][h.f ?? 3] < 3.5);
+    for (const b of W.blocks) this.block(near, b, shops); this.mat = this.material(); this.near = near;
+  }
+  block(m, b, shops) {
+    const H = this.W.terr.bind(this.W), D = [0, 1.1, WALK - .15, WALK, WALK + .02, WALK + .5], { r, key } = rings(b.p, D), n = r[0].length; let run = 0; const full0 = b.id === 'park' ? 1 : 0;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, a = r[0][i], c = r[0][j], l = Math.hypot(c[0] - a[0], c[1] - a[1]), lo = Math.hypot(r[3][j][0] - r[3][i][0], r[3][j][1] - r[3][i][1]), k = Math.max(1, Math.ceil(Math.max(l, lo) / 12)); if (lo < 1e-3) continue;
+      for (let q = 0; q < k; q++) {
+        const t0 = q / k, t1 = (q + 1) / k, P = (e, t) => [lerp(r[e][i][0], r[e][j][0], t), lerp(r[e][i][1], r[e][j][1], t)], mx = P(1, (t0 + t1) / 2); let full = full0; if (!full) for (const s of shops) if (Math.abs(s.x - mx[0]) < 16 && Math.abs(s.z - mx[1]) < 16 && Math.hypot(s.x - mx[0], s.z - mx[1]) < 15) { full = 1; break; }
+        const s0 = run + lo * t0, s1 = run + lo * t1, top = (e, t, y, kd = 1, dd) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], kd, dd ?? WALK - D[e], t === t0 ? s0 : s1, full); };
+        for (let e = 0; e < 3; e++) { const A = top(e, t0, RAISE), B = top(e, t1, RAISE), C = top(e + 1, t1, RAISE), F = top(e + 1, t0, RAISE); m.i.push(A, B, C, A, C, F); }
+        const nx = (P(3, t1)[1] - P(3, t0)[1]) / lo * k, nz = -(P(3, t1)[0] - P(3, t0)[0]) / lo * k, side = (e, t, y) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], 1, .05, t === t0 ? s0 : s1, full, nx, 0, nz); }; { const A = side(3, t0, RAISE), B = side(3, t1, RAISE), C = side(4, t1, -.03), F = side(4, t0, -.03); m.i.push(A, B, C, A, C, F); }
+        { const A = top(4, t0, .012, 1, .05), B = top(4, t1, .012, 1, .05), C = top(5, t1, .006, 1, .05), F = top(5, t0, .006, 1, .05); m.i.push(A, B, C, A, C, F); }
+      } run += lo;
+    }
+    fill(m, b.p, (x, z) => H(x, z) + RAISE, b.id === 'park' ? 3 : 2, 0);
+  }
+  material() {
+    const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }); this.uT = { value: null }; this.uP = { value: null };
+    const inv = (r) => ({ value: new THREE.Vector4(r[0], r[1], 1 / r[2], 1 / r[3]) }); this.uni = { mT: this.uT, mP: this.uP, mTr: inv(TM), mPr: inv(PM) };
+    return lit(m, 'ground', { uniforms: this.uni, vPars: 'attribute vec4 aG; flat varying float vK; varying vec4 vG;', vBegin: 'vK=aG.x; vG=aG;', fPars: GROUND_FRAG.replace('uSize[35]', `uSize[${SIZE.length}]`),
+      fMap: 'ground(vWPos); diffuseColor.rgb=gs.a;', fRough: 'float roughnessFactor=clamp(gs.r,.08,1.); float metalnessFactor=0.;', fNormal: `{ vec3 T_=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),B_=normalize((viewMatrix*vec4(0.,0.,-1.,0.)).xyz); normal=normalize(normal+(T_*gs.n.x+B_*gs.n.y)*(vK>.5&&abs(normal.y)<0.?0.:1.)); }`, fAO: 'reflectedLight.indirectDiffuse*=gAO;' });
+  }
+  finish(scene) { this.uT.value = this.town.tex(); this.uP.value = this.park.tex(); const me = this.mesh = new THREE.Mesh(this.near.geo(), this.mat); me.receiveShadow = true; me.castShadow = false; me.matrixAutoUpdate = false; scene.add(me); this.near = null; return this; }
+  /** Grass that follows the camera and grows only where the masks say so. */
+  grass(scene, count = 42000, R = 30) {
+    const blades = 4, vp = [], ix = [], rnd = RNG(77); for (let b = 0; b < blades; b++) { const a = rnd() * 6.28, ox = (rnd() - .5) * .10, oz = (rnd() - .5) * .10, l = .7 + rnd() * .5, lean = .25 + rnd() * .5, w = .0042 + rnd() * .003, b0 = vp.length / 4; for (let s = 0; s < 4; s++) { const t = s / 3; for (const k of s < 3 ? [-1, 1] : [0]) vp.push(ox + Math.cos(a) * k * w * (1 - t * .6) - Math.sin(a) * lean * t * t * .09, t * l, oz + Math.sin(a) * k * w * (1 - t * .6) + Math.cos(a) * lean * t * t * .09, a); } ix.push(b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2, b0 + 2, b0 + 3, b0 + 4, b0 + 3, b0 + 5, b0 + 4, b0 + 4, b0 + 5, b0 + 6); }
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(vp.length / 4 * 3), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(vp.length / 4 * 3).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('aV', new THREE.Float32BufferAttribute(vp, 4)); g.setIndex(ix);
+    const o = new Float32Array(count * 4), n = Math.ceil(Math.sqrt(count)); for (let i = 0; i < count; i++) { o[i * 4] = ((i % n) + rnd()) / n; o[i * 4 + 1] = (Math.floor(i / n) + rnd()) / n; o[i * 4 + 2] = rnd(); o[i * 4 + 3] = rnd() * 6.283; } g.setAttribute('aO', new THREE.InstancedBufferAttribute(o, 4)); g.instanceCount = count;
+    const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .75 }); this.uR = { value: R }; this.uCam = { value: new THREE.Vector3() };
+    lit(m, 'grass', { back: .55, uniforms: { ...this.uni, gR: this.uR, gC: this.uCam }, vPars: `attribute vec4 aV; attribute vec4 aO; uniform float gR; uniform vec3 gC; uniform sampler2D mT; uniform sampler2D mP; uniform vec4 mTr; uniform vec4 mPr; uniform float uTime; uniform vec4 uWind; varying vec3 vT; ${TERR}`,
+      vBegin: `vec2 c0=(aO.xy-.5)*2.*gR; vec2 w0=gC.xz+mod(c0-gC.xz+gR,2.*gR)-gR; float ds=length(w0-gC.xz); vec2 pt=(w0-mPr.xy)*mPr.zw,tt=(w0-mTr.xy)*mTr.zw; vec4 p4=vec4(0.); float lawn=0.,dry=0.;
+       if(pt.x>0.&&pt.y>0.&&pt.x<1.&&pt.y<1.){p4=textureLod(mP,pt,0.);lawn=p4.r*(1.-p4.b);} vec4 t4=textureLod(mT,tt,0.); lawn=max(lawn,t4.g*(1.-t4.b)); dry=step(t4.r,.002)*step(lawn,.1)*step(p4.g+p4.r+p4.b,.01)*(1.-t4.b);
+       float n0=fract(sin(dot(floor(w0*.7),vec2(12.9,78.2)))*43758.5); float k=step(.55,lawn)+dry*uWind.w*step(.45,n0)*step(aO.z,.55); float fade=smoothstep(gR,gR*.62,ds); float hgt=(lawn>.5?mix(.045,.085,aO.z):mix(.12,.38,aO.z*aO.z))*fade*step(.01,k);
+       float cs=cos(aO.w),sn=sin(aO.w); vec2 q=mat2(cs,sn,-sn,cs)*aV.xz*(lawn>.5?1.:1.9)*step(.01,k); float gu=sin(w0.x*.35+w0.y*.21-uTime*1.7*uWind.z)*.5+sin(w0.x*1.1-uTime*3.1)*.25; q+=uWind.xy*gu*.10*aV.y*aV.y*(lawn>.5?.4:1.4);
+       float wy=terr(w0)+${RAISE.toFixed(2)}; transformed=vec3(w0.x+q.x,wy+aV.y*hgt,w0.y+q.y); if(hgt<=0.) transformed=vec3(0.,-1e4,0.); float tn=fract(aO.z*7.3); vT=lawn>.5?mix(vec3(.050,.090,.020),vec3(.125,.160,.040),tn)*mix(.42,1.25,aV.y):mix(vec3(.24,.18,.075),vec3(.40,.32,.15),tn)*mix(.5,1.15,aV.y);`, vNormal: 'objectNormal=normalize(vec3(sin(aO.w)*.35,1.,cos(aO.w)*.35));',
+      fPars: 'varying vec3 vT;', fMap: 'diffuseColor.rgb=vT;', fPhys: 'material.specularColor*=.35;' });
+    const me = this.grassMesh = new THREE.Mesh(g, m); me.frustumCulled = false; me.receiveShadow = true; me.castShadow = false; scene.add(me); return me;
+  }
+}
+/** Hills, bay and the rest of the city out to the horizon. */
+export function farLand(scene, W) {
+  const S = 220, R = 88, p = [], ix = [], nr = []; const rad = (j) => 560 * Math.pow(62, j / R); const Y = (x, z) => { const inside = Math.min(x - NEAR[0], NEAR[2] - x, z - NEAR[1], NEAR[3] - z); return W.terr(x, z) - (inside > -4 ? 6 : 0) - .3; };
+  for (let j = 0; j <= R; j++) for (let i = 0; i < S; i++) { const a = i / S * Math.PI * 2, r = rad(j), x = -205 + Math.cos(a) * r, z = -245 + Math.sin(a) * r; p.push(x, Math.max(Y(x, z), SEA), z); }
+  for (let j = 0; j < R; j++) for (let i = 0; i < S; i++) { const a = j * S + i, b = j * S + (i + 1) % S; ix.push(a, b, a + S, b, b + S, a + S); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.MeshStandardMaterial({ roughness: .95 });
+  lit(m, 'far', { fPars: `float hf(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nf(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hf(i),hf(i+vec2(1,0)),f.x),mix(hf(i+vec2(0,1)),hf(i+vec2(1,1)),f.x),f.y);}float ff(vec2 p){return nf(p)*.5+nf(p*2.1+3.)*.27+nf(p*4.3+7.)*.15+nf(p*8.9)*.08;} float wat;`,
+    fMap: `vec2 q=vWPos.xz; float y=vWPos.y; float n=ff(q*.0021),n2=ff(q*.011),n3=ff(q*.05); wat=1.-smoothstep(${(SEA + .15).toFixed(2)},${(SEA + 1.2).toFixed(2)},y); vec3 gold=mix(vec3(.36,.27,.12),vec3(.46,.37,.19),n2),brush=mix(vec3(.050,.066,.030),vec3(.085,.098,.044),n3); float sl=1.-normalize(vNormal).y; float wood=smoothstep(.47,.60,n*.6+n2*.4+.10*smoothstep(30.,200.,y)); vec3 hill=mix(gold,brush,wood);
+     vec2 lt=vec2(q.x+${LAT.su.toFixed(4)}*q.y-(${LAT.U0.toFixed(2)}),q.y+${LAT.sv.toFixed(4)}*q.x-(${LAT.V0.toFixed(2)})),lp=vec2(${LAT.PU.toFixed(2)},${LAT.PV.toFixed(2)}),st=abs(fract(lt/lp+.5)-.5)*lp; float rd=min(st.x,st.y),aw=.35+fwidth(q.x)+fwidth(q.y),road=(1.-smoothstep(5.5-aw,5.5+aw,rd))*clamp(9./(aw*2.+7.),0.,1.),walk=smoothstep(6.6-aw*.5,6.6+aw*.5,rd)*(1.-smoothstep(8.4-aw*.5,8.4+aw*.5,rd))*clamp(1.6/(aw+.8),0.,1.); vec3 town=mix(mix(vec3(.17,.17,.075),vec3(.30,.25,.13),n3),brush*1.3,smoothstep(.45,.65,n2)); town=mix(town,vec3(.36,.32,.26),road*.85); town=mix(town,vec3(.52,.50,.45),walk*.7); float ur=1.-smoothstep(55.,120.,y); diffuseColor.rgb=mix(hill,town,ur*(1.-smoothstep(5000.,9000.,length(q)))); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.13,.095),smoothstep(${(SEA + 3).toFixed(1)},${(SEA + 1).toFixed(1)},y)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.030,.036),wat);`,
+    fRough: 'float roughnessFactor=mix(.96,.22,wat); float metalnessFactor=0.;', fNormal: `if(wat>.5) normal=normalize((viewMatrix*vec4(normalize(vec3((nf(vWPos.xz*.02+uTime*.05)-.5)*.10,1.,(nf(vWPos.zx*.023-uTime*.04)-.5)*.10)),0.)).xyz);` });
+  const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.matrixAutoUpdate = false; scene.add(me); return me;
+}

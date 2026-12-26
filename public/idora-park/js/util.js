@@ -1,0 +1,52 @@
+// Small shared helpers: random numbers, noise, 2D polygons.
+export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+export const TAU = Math.PI * 2, DEG = Math.PI / 180, FT = 0.3048;
+
+/** Seeded generator: rng() in [0,1), plus a few shapes that come up all the time. */
+export function RNG(seed) {
+  let s = (typeof seed === 'string' ? [...seed].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) : seed * 2654435761) >>> 0 || 1;
+  const f = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  f.range = (a, b) => a + (b - a) * f(); f.int = (a, b) => Math.floor(a + (b - a + 1) * f()); f.pick = (a) => a[Math.floor(f() * a.length)];
+  f.chance = (p) => f() < p; f.gauss = () => (f() + f() + f() + f() - 2) * 1.0; f.sign = () => f() < .5 ? -1 : 1;
+  return f;
+}
+export const hash2 = (x, y) => { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+export const vnoise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(hash2(i, j), hash2(i + 1, j), a), lerp(hash2(i, j + 1), hash2(i + 1, j + 1), a), b); };
+
+/** A stretch of street [x0, z0, x1, z1] kept empty while the world is held up against a photograph taken across it. */
+export const KEEP = { box: null, out(x, z) { const b = this.box; return !!b && x > b[0] && z > b[1] && x < b[2] && z < b[3]; } };
+/** Lamps outside the park that light what is round them after dark, metres: { x, y, z, top nothing above this is lit, r reach, c colour }. Only one near the visitor is lit at a time. */
+export const LANTERNS = [];
+
+// ---- polygons: arrays of [x, z] ----
+export const polyArea = (p) => { let a = 0; for (let i = 0, n = p.length; i < n; i++) { const q = p[(i + 1) % n]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; };
+export const polyCenter = (p) => { let x = 0, z = 0; for (const q of p) { x += q[0]; z += q[1]; } return [x / p.length, z / p.length]; };
+export const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+export const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+export const polyDist = (x, z, p, closed = true) => { let d = 1e9; for (let i = 0; i < p.length - (closed ? 0 : 1); i++) d = Math.min(d, segDist(x, z, p[i], p[(i + 1) % p.length])); return d; };
+/** Move every edge outward by d (inward if negative), mitred, mitres capped. */
+export function offsetPoly(p, d) {
+  const s = polyArea(p) > 0 ? 1 : -1, n = p.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n];
+    let e1 = [b[0] - a[0], b[1] - a[1]], e2 = [c[0] - b[0], c[1] - b[1]]; const l1 = Math.hypot(...e1) || 1, l2 = Math.hypot(...e2) || 1;
+    const n1 = [e1[1] / l1 * s, -e1[0] / l1 * s], n2 = [e2[1] / l2 * s, -e2[0] / l2 * s];
+    let m = [n1[0] + n2[0], n1[1] + n2[1]]; const ml = Math.hypot(...m) || 1; m = [m[0] / ml, m[1] / ml]; const k = Math.min(2.2, 1 / Math.max(.3, m[0] * n1[0] + m[1] * n1[1]));
+    out.push([b[0] + m[0] * d * k, b[1] + m[1] * d * k]);
+  }
+  return out;
+}
+/** Points along a polyline at equal spacing, with direction. */
+export function walkLine(pts, step, fn, closed = false) {
+  const P = closed ? [...pts, pts[0]] : pts; let carry = 0, dist = 0;
+  for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (l < 1e-6) continue; let t = carry; while (t <= l) { fn(a[0] + dx * t / l, a[1] + dz * t / l, dx / l, dz / l, dist + t); t += step; } carry = t - l; dist += l; }
+  return dist;
+}
+/** Smooth centripetal-free Catmull-Rom through points (any dimension). */
+export function spline(P, per = 8, closed = false) {
+  const n = P.length, out = [], g = (i) => closed ? P[(i + n) % n] : P[clamp(i, 0, n - 1)];
+  for (let i = 0; i < (closed ? n : n - 1); i++) { const a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); for (let k = 0; k < per; k++) { const t = k / per, t2 = t * t, t3 = t2 * t; out.push(b.map((_, q) => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t3))); } }
+  if (!closed) out.push(P[n - 1].slice()); return out;
+}
