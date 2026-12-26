@@ -18,7 +18,7 @@ vec3 atmos(vec3 d,vec3 s){vec3 o=vec3(0,RE+60.,0);float t=raySph(o,d,RA);float g
  return L+ms*.022;}
 `;
 const DIRV = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-/** The sun's height over the equator, in degrees: early July, and what the winter photographs need instead. */
+/** The sun's height over the equator, in degrees: the middle of July, and what the winter photographs need instead. */
 export const SUMMER = 21.6;
 export class Sky {
   constructor(renderer, scene) {

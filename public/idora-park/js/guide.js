@@ -8,7 +8,7 @@ export const SRC = {
   lw: ['Idora Park (LocalWiki Oakland)', 'https://localwiki.org/oakland/Idora_Park'],
   kqed: ['Bay Curious: Idora Park (KQED)', 'https://www.kqed.org/news/11925112'],
   arts: ['Idora Park history (KQED Arts)', 'https://www.kqed.org/arts/13910308'],
-  ebx: ['East Bay Express, 2012', 'https://eastbayexpress.com/?oid=3260140'],
+  ebx: ['East Bay Express, 2012', 'https://eastbayexpress.com/?p=53332'],
   rcdb: ['Roller Coaster DataBase', 'https://rcdb.com/5721.htm'],
   race: ['Race Thru the Clouds (Roller Coaster DataBase)', 'https://rcdb.com/3041.htm'],
   midway: ['The midway rides, 1912 (Wikimedia Commons)', 'https://commons.wikimedia.org/wiki/File:Midway_Rides_at_Idora_Park_1912.png'],
