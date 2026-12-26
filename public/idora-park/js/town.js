@@ -6,6 +6,7 @@ import { Geo } from './geo.js';
 import { RAISE, WALK, STREETS } from './world.js';
 import { building, frame, wallFrame, win, door, gable, steps, shopfront } from './houses.js';
 import { LAND, landmarks } from './landmarks.js';
+import { fronts } from './stores.js';
 import { RNG, clamp, lerp, offsetPoly, inPoly, segDist, walkLine } from './util.js';
 export const STEELC = [.045, .04, .035];
 /** Fixed-spacing resample of a street centre line with headings. */
@@ -74,7 +75,7 @@ export class Town {
     const free = (x, z, m) => { for (const k of this.keep) if (Math.hypot(x - k[0], z - k[1]) < k[2]) return false; for (const c of this.colliders) { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const u = dx * c.c + dz * c.s, v = -dx * c.s + dz * c.c, q = c.r; if (u > q[0] - m && u < q[2] + m && v > q[1] - m && v < q[3] + m) return false; } return true; };
     for (const b of this.W.blocks) { if (b.id === 'park' || b.id === 'bushrod' || Math.hypot(b.c[0] + 205, b.c[1] + 245) > 900) continue; const A = (b.bb[2] - b.bb[0]) * (b.bb[3] - b.bb[1]), n = Math.min(60, A / 420); let row = r.pick(['plum', 'walnut', 'acacia', 'euc', 'pepper', 'cypress']); for (let i = 0; i < n; i++) { if (r.chance(.3)) row = r.pick(['plum', 'plum', 'walnut', 'acacia', 'euc', 'pepper', 'cypress', 'magnolia', 'shrub', 'shrub', 'rose']); const x = r.range(b.bb[0] + 3, b.bb[2] - 3), z = r.range(b.bb[1] + 3, b.bb[3] - 3); if (!inPoly(x, z, b.p) || !free(x, z, 3.2)) continue; T.add(row, x, z, r.range(.5, .95)); } }
     const B = this.W.blocks.find(b => b.id === 'bushrod'); if (B) for (let i = 0; i < 90; i++) { const x = r.range(B.bb[0] + 5, B.bb[2] - 5), z = r.range(B.bb[1] + 5, B.bb[3] - 5), e = Math.min(x - B.bb[0], B.bb[2] - x, z - B.bb[1], B.bb[3] - z); if (e > 16 && r.chance(.75) || !inPoly(x, z, B.p) || Math.hypot(x + 190, z + 670) < 46 || Math.hypot(x + 156, z + 668) < 46) continue; T.add(r.pick(['euc', 'cypress', 'euc', 'pepper']), x, z, r.range(.6, .95)); }
-    T.list = T.list.filter((t, i) => i < own || this.open(t.x, t.z)); }
+    const F = fronts(this.W.houses); T.list = T.list.filter((t, i) => i < own || this.open(t.x, t.z) && !F.some(([a, b]) => segDist(t.x, t.z, a, b) < 4.8)); }   // no tree hides a shopfront
   /** Whether a photograph leaves this spot free for a tree or a pole. A pole that a photograph does show goes on the list `known`: place and height. */
   open(x, z) { return !this.clear.some(k => Math.hypot(x - k[0], z - k[1]) < k[2]); }
   /** Windmill tank towers marked on the survey, except the ones a landmark has built from a photograph (`towers`). */

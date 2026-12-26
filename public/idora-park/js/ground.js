@@ -3,6 +3,7 @@ import * as THREE from './three.js';
 import { G, lit, L, SIZE, TERR } from './mat.js';
 import { RAISE, WALK, NEAR, STREETS, SEA, far, toEN, lot, lotGrain } from './world.js';
 import { LAT } from './suburb.js';
+import { SHOPS, fronts } from './stores.js';
 import { clamp, lerp, smooth, RNG, polyArea, inPoly, segDist, polyDist, vnoise, hash2 } from './util.js';
 export const TM = [-1050, -1050, 1700, 1700], PM = [-280, -352, 330, 330];   // mask rectangles: x, z, width, depth
 export class Mask {
@@ -83,15 +84,15 @@ export class Ground {
     // road surface
     const near = new GM(), H = (x, z) => W.terr(x, z), N = 60, M = 58; const x0 = NEAR[0], z0 = NEAR[1], w = NEAR[2] - x0, d = NEAR[3] - z0; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const x = x0 + w * i / N, z = z0 + d * j / M; near.v(x, H(x, z) - lot(x, z), z, 0, 0, 0); } for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; near.i.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
     this.raised = near;
-    const shops = W.houses.filter(h => 'STRNLDEIV'.includes(h.k) && h.s - [-h.r[0][0], -h.r[0][1], h.r[0][2], h.r[0][3]][h.f ?? 3] < 3.5);
-    for (const b of W.blocks) this.block(near, b, shops); this.mat = this.material(); this.near = near;
+    const lines = fronts(W.houses), shops = W.houses.filter(h => 'STRNLDEIV'.includes(h.k) && !SHOPS[h.x + ',' + h.z] && h.s - [-h.r[0][0], -h.r[0][1], h.r[0][2], h.r[0][3]][h.f ?? 3] < 3.5);
+    for (const b of W.blocks) this.block(near, b, shops, lines); this.mat = this.material(); this.near = near;
   }
-  block(m, b, shops) {
+  block(m, b, shops, lines) {
     const H = this.W.terr.bind(this.W), D = [0, 1.1, WALK - .15, WALK, WALK + .02, WALK + .5], { r, key } = rings(b.p, D), n = r[0].length; let run = 0; const full0 = b.id === 'park' ? 1 : 0;
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, a = r[0][i], c = r[0][j], l = Math.hypot(c[0] - a[0], c[1] - a[1]), lo = Math.hypot(r[3][j][0] - r[3][i][0], r[3][j][1] - r[3][i][1]), k = Math.max(1, Math.ceil(Math.max(l, lo) / 12)); if (lo < 1e-3) continue;
       for (let q = 0; q < k; q++) {
-        const t0 = q / k, t1 = (q + 1) / k, P = (e, t) => [lerp(r[e][i][0], r[e][j][0], t), lerp(r[e][i][1], r[e][j][1], t)], mx = P(1, (t0 + t1) / 2); let full = full0; if (!full) for (const s of shops) if (Math.abs(s.x - mx[0]) < 16 && Math.abs(s.z - mx[1]) < 16 && Math.hypot(s.x - mx[0], s.z - mx[1]) < 15) { full = 1; break; }
+        const t0 = q / k, t1 = (q + 1) / k, P = (e, t) => [lerp(r[e][i][0], r[e][j][0], t), lerp(r[e][i][1], r[e][j][1], t)], mx = P(1, (t0 + t1) / 2); let full = full0; if (!full) for (const s of shops) if (Math.abs(s.x - mx[0]) < 16 && Math.abs(s.z - mx[1]) < 16 && Math.hypot(s.x - mx[0], s.z - mx[1]) < 15) { full = 1; break; } if (!full) for (const [A, B] of lines) if (Math.abs(A[0] - mx[0]) < 60 && Math.abs(A[1] - mx[1]) < 60 && segDist(...mx, A, B) < 7.2) { full = 1; break; }
         const s0 = run + lo * t0, s1 = run + lo * t1, top = (e, t, y, kd = 1, dd) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], kd, dd ?? WALK - D[e], t === t0 ? s0 : s1, full); };
         for (let e = 0; e < 3; e++) { const A = top(e, t0, RAISE), B = top(e, t1, RAISE), C = top(e + 1, t1, RAISE), F = top(e + 1, t0, RAISE); m.i.push(A, B, C, A, C, F); }
         const nx = (P(3, t1)[1] - P(3, t0)[1]) / lo * k, nz = -(P(3, t1)[0] - P(3, t0)[0]) / lo * k, side = (e, t, y) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], 1, .05, t === t0 ? s0 : s1, full, nx, 0, nz); }; { const A = side(3, t0, RAISE), B = side(3, t1, RAISE), C = side(4, t1, -.03), F = side(4, t0, -.03); m.i.push(A, B, C, A, C, F); }

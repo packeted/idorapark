@@ -3,8 +3,12 @@ import * as THREE from './three.js';
 import { G, lit } from './mat.js';
 /** Sign painter's shop: everything lettered shares one sheet. */
 export class Signs {
-  constructor(size = 4096) { this.s = size; const c = this.c = document.createElement('canvas'); c.width = c.height = size; this.g = c.getContext('2d'); this.x = 4; this.y = 4; this.row = 0; this.cache = new Map(); this.p = []; this.n = []; this.u = []; this.e = []; this.i = []; }
-  slot(w, h) { w = Math.ceil(w); h = Math.ceil(h); if (this.x + w + 4 > this.s) { this.x = 4; this.y += this.row + 4; this.row = 0; } if (this.y + h > this.s) { console.warn('sign sheet full'); return [4, 4, w, h]; } const r = [this.x, this.y, w, h]; this.x += w + 4; this.row = Math.max(this.row, h); return r; }
+  constructor(size = 4096) { this.s = size; const c = this.c = document.createElement('canvas'); c.width = c.height = size; this.g = c.getContext('2d'); this.y = 4; this.rows = []; this.cache = new Map(); this.p = []; this.n = []; this.u = []; this.e = []; this.i = []; }
+  /** Room for one sign: on the open shelf whose height fits it best, or on a new shelf below. */
+  slot(w, h) {
+    w = Math.ceil(w); h = Math.ceil(h); let b = null, any = null; for (const q of this.rows) { if (q.h < h || q.x + w + 4 > this.s) continue; any ||= q; if (q.h - h <= Math.max(6, h * .3) && (!b || q.h < b.h)) b = q; }
+    if (!b && this.y + h + 4 <= this.s) { b = { x: 4, y: this.y, h }; this.y += h + 4; this.rows.push(b); } b ||= any; if (!b) { console.warn('sign sheet full'); return [4, 4, w, h]; } const r = [b.x, b.y, w, h]; b.x += w + 4; return r;
+  }
   /** Paint once; returns uv rect. draw(ctx, w, h) in pixels. */
   art(key, w, h, draw) { let r = this.cache.get(key); if (!r) { const [x, y, W, H] = this.slot(w, h), g = this.g; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.translate(x, y); draw(g, W, H); g.restore(); r = [x / this.s, 1 - (y + H) / this.s, (x + W) / this.s, 1 - y / this.s]; this.cache.set(key, r); } return r; }
   text(txt, w, h, o = {}) {

@@ -10,6 +10,8 @@ import { church } from './church.js';
 import { farmhouse, slabHouse, platform, autoHouse, cowShed } from './farm.js';
 import { washington } from './school.js';
 import { lerp, RNG } from './util.js';
+import { stores, SHOPS, apron } from './stores.js';
+import { coalyard, hayRange } from './coalyard.js';
 const PI = Math.PI;
 /** Walk an outline clockwise from above, with the wall plane at z=0 and the outside toward +z. */
 const sides = (g, p, fn) => { for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; g.push().move(a[0], 0, a[1]).rotY(-Math.atan2(b[1] - a[1], b[0] - a[0])); fn(Math.hypot(b[0] - a[0], b[1] - a[1]), i); g.pop(); } };
@@ -17,7 +19,8 @@ const wall = (g, lay, col, l, y0, y1) => g.mat(lay, col).quad([0, y0, 0], [l, y0
 const flat = (g, x0, z0, x1, z1, y) => g.mat(L.TARROOF, 0xffffff).quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]);
 
 /** The flats and drugstore opposite the gateway, from the right-hand side of the 1912 photograph. Footprint and bays are the survey's. */
-function drugstore(g, h, D, S) {
+function drugstore(g, h, D, S, { T: town, gy, wp }) {
+  apron(g, [-6.5, 5.3], [6.5, 5.3], { gy, wp, T: town, base: 0 });
   const W = 6.5, F = 5.3, T = 12, ST = 0xdacdb2, CL = 0xe6ddc8, TR = 0x5e564a, P = [ST, TR, 0x43352a, 0xffffff], STONE = [L.CAST, 0xb9b3a6];
   // plain clapboard sides and back
   sides(g, [[W, F], [W, -7.5], [3, -7.5], [3, -3.9], [-1.8, -3.9], [-1.8, -5.7], [-3.3, -5.7], [-3.3, -7.5], [-W, -7.5], [-W, F]], (l, i) => {
@@ -58,7 +61,8 @@ function drugstore(g, h, D, S) {
   sides(g, [[0, -3.4], [0, 0], [2.3, 0], [2.3, -3.4], [0, -3.4]], (l, i) => { if (i === 1) slab(g, [[0, 13.1], [l, 13.1]], l, 3.6, { t: .25, m: [L.STUCCO, ST], holes: [...[.5, 1.15, 1.8].map(x => arch(x, 11.35, .46, .95)), arch(.78, 8.2, .52, 1.95), arch(1.52, 8.2, .52, 1.95), arch(.78, 5.0, .52, 1.55), arch(1.52, 5.0, .52, 1.55)] }); else wall(g, L.STUCCO, ST, l, i === 3 ? 11 : 3.6, 13.1); });
   g.mat(L.WINDOW, 0xd8d0bc); g.glow = 120; g.seed = 91; g.quad([.1, 4.9, -.2], [2.2, 4.9, -.2], [2.2, 10.6, -.2], [.1, 10.6, -.2], [0, 0, 1, 1]); g.mat(L.PAINT, 0x3a3029).quad([.1, 11.2, -.24], [2.2, 11.2, -.24], [2.2, 12.9, -.24], [.1, 12.9, -.24]);
   hipTiles(g, 0, -3.4, 2.3, 0, 13.05, 2.0, .55); g.mat(L.PAINT, TR).box(.35, 4.8, 0, 1.95, 4.95, .22, 'k'); g.pop();
-  if (S) S.on(g, S.text('DRUGS', 3.4, .58, { bg: '#8f8a7c', fg: '#f8f4e6', px: 60, spread: 1.6 }), 6.15, 3.9, 3.4, .58, 1.06);
+  if (S) { S.on(g, S.text('DRUGS', 3.4, .58, { bg: '#8f8a7c', fg: '#f8f4e6', px: 60, spread: 1.6 }), 6.15, 3.9, 3.4, .58, 1.06);   // the board is in the photograph; the names on the glass are those of the 1910 directory at 5724 and 5728
+    for (const [t, x, w, n] of [['A. L. YOUNG  ·  DRUGGIST', 7.6, 3.95, '5724'], ['G. A. HIDEN & CO.  ·  GROCERS', 1.2, 3.2, '5728']]) { S.on(g, S.text(t, w, .34, { fg: '#ecd08a', shade: '#1c1610', px: 72 }), x, 2.76, w, .34, -.225, .3); S.on(g, S.text(n, .42, .15, { fg: '#f2dca0', shade: '#1c1610', px: 40 }), x + w / 2 - .21, 3.12, .42, .15, -.225); } }
   g.pop();
   // billboards on the vacant frontage to the south; the third shows a bottle and lettering too small to read
   g.push().move(W + .15, 0, F - .5); g.mat(L.TIMBER, 0x8a7a66); for (let i = 0; i <= 7; i++) { const x = i * 2.0; g.beam([x, -.6, -.12], [x, i > 3 ? 7.0 : 3.4, -.12], .14, .14); g.beam([x, -.4, -2.2], [x, i > 3 ? 5.2 : 2.6, -.2], .1, .12); }
@@ -96,7 +100,8 @@ function substation(g, h, D, S) {
   flat(g, x0, -z1, -x0, z1, 4.4); if (S) S.on(g, S.text('BAY CITIES HOME TELEPHONE CO.', 6.6, .42, { fg: '#4a3a2c', bg: '#e6ddc8', px: 44 }), -3.3, 3.55, 6.6, .42, z1 + .04); return { P, st: 'shop', base: 0, ridge: 5 };
 }
 /** Surveyed buildings that get their own model, by position. */
-export const LAND = { '38.75,-222': drugstore, '-294.99,-7.2': (g, h, D, S) => shelter(g, h, D, S), '-719.9,11.47': (g, h, D, S) => { g.push().rotY(PI / 2); const o = shelter(g, h, D, S); g.pop(); return o; }, '-184.57,-17.93': substation, '-297.83,-554.95': bungalow, '-294.98,-568.4': cottage, '-240.32,-934.85': church, '-190.42,-671.59': washington, '-297.13,-753.06': farmhouse, '-323.26,-714.96': slabHouse, '-318.26,-720.66': platform, '-323.77,-729.73': autoHouse, '-344.22,-712.95': cowShed, '-306.93,59.53': chapel };
+export const LAND = { '38.75,-222': drugstore, '-294.99,-7.2': (g, h, D, S) => shelter(g, h, D, S), '-719.9,11.47': (g, h, D, S) => { g.push().rotY(PI / 2); const o = shelter(g, h, D, S); g.pop(); return o; }, '-184.57,-17.93': substation, '-297.83,-554.95': bungalow, '-294.98,-568.4': cottage, '-240.32,-934.85': church, '-190.42,-671.59': washington, '-297.13,-753.06': farmhouse, '-323.26,-714.96': slabHouse, '-318.26,-720.66': platform, '-323.77,-729.73': autoHouse, '-344.22,-712.95': cowShed, '-306.93,59.53': chapel, '-33.23,225.57': coalyard, '-30.01,214.27': hayRange };
+for (const k in SHOPS) LAND[k] ??= stores;
 
 /** Rows of plank seats climbing away from the rail A-B, with the field on the right as you walk from A to B. */
 function stand(T, g, A, B, rows, roof) {
