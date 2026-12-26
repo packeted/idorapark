@@ -37,4 +37,7 @@ console.log('sheet  scale%   rot°    corners  rms(m)  worst');
 for (const s of ids){ const t=R.T[s]; let sum=0,n=0,w=['',0]; for (const k in SHEETS[s].pts) if(k in cidx){ const p=apply(t,SHEETS[s].pts[k]),c=R.C[k],e=Math.hypot(p[0]-c[0],p[1]-c[1]); sum+=e*e;n++; if(e>w[1])w=[k,e]; }
   console.log(s.padEnd(6),(Math.hypot(t.a,t.b)/PX*100).toFixed(2).padStart(6),(Math.atan2(t.b,t.a)*180/Math.PI).toFixed(2).padStart(8),String(n).padStart(6),Math.sqrt(sum/n).toFixed(2).padStart(9),'  '+w[0]+' '+w[1].toFixed(2)); }
 for (const L of LINES){ const p=apply(R.T[L.a.sheet],SHEETS[L.a.sheet].pts[L.a.p]); const [q,r]=L.on.p.map(z=>apply(R.T[L.on.sheet],z)); const d=[r[0]-q[0],r[1]-q[1]],l=Math.hypot(...d); console.log('line',L.a.p,'off by',(((p[0]-q[0])*d[1]-(p[1]-q[1])*d[0])/l).toFixed(2),'m'); }
+// The lower right corner of sheet 305, inside the heavy line, is an inset: the rest of block 5254 at the same scale and
+// direction, slid by (947, -587) px. Found by laying the one house that both drawings show over itself.
+{ const t=R.T['305']; R.T['305I']={a:t.a,b:t.b,tx:t.tx-t.a*947-t.b*587,ty:t.ty-t.b*947+t.a*587}; }
 fs.writeFileSync(process.argv[2]||'/dev/stdout',JSON.stringify(R));

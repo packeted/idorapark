@@ -13,16 +13,19 @@ const ROI = {
   '275S':[60,1000,1590,1870], '275N':[60,150,1600,676], 276:[90,120,1610,1800], 277:[60,130,1580,1900],
   291:[60,60,1420,1840], 292:[60,120,1360,1840], 293:[60,1400,1300,1880], 294:[62,120,1600,1920],
   295:[190,60,1530,1905], 302:[30,240,1540,1660], 303:[60,100,1560,1420], 304:[70,40,1500,1700],
-  305:[180,100,1580,1920], 306:[30,60,1530,1770], 311:[130,230,1590,1760] };
+  305:[180,100,1580,1920], '305I':[790,900,1580,1905], 306:[30,60,1530,1770], 311:[130,230,1590,1760] };
 const SKIP = { // drawn by hand elsewhere: ball park stands, the park itself, sheet ink that is not a building
   291:[[395,95,940,650]], 293:[[0,0,1700,1392]], 305:[[1000,1130,1090,1920]], 277:[[940,165,1185,320]] };
+// the inset on sheet 305: left out of the main drawing, read by itself under its own key
+const INSET = [[1286,930],[1609,930],[1609,1949],[780,1949]], OUT = { 305:INSET }, ONLY = { '305I':INSET };
+const inPoly = (p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c;}return c;};
 const out = [];
 const inBox = (b,x,y)=>x>=b[0]&&y>=b[1]&&x<b[2]&&y<b[3];
 for (const sheet of Object.keys(ROI)) {
-  const im = readBMP(`${dir}/${sheet.replace(/[NS]$/,'')}.bmp`), {w,h,rgb} = im, roi = ROI[sheet], N=w*h;
+  const im = readBMP(`${dir}/${sheet.replace(/[NSI]$/,'')}.bmp`), {w,h,rgb} = im, roi = ROI[sheet], N=w*h;
   const mat = new Uint8Array(N), lum = new Uint8Array(N);
   for (let i=0;i<N;i++){ const r=rgb[i*3],g=rgb[i*3+1],b=rgb[i*3+2]; lum[i]=(r*3+g*5+b)/9; const x=i%w,y=(i/w)|0;
-    if(!inBox(roi,x,y)||(SKIP[sheet]||[]).some(s=>inBox(s,x,y))) continue;
+    if(!inBox(roi,x,y)||(SKIP[sheet]||[]).some(s=>inBox(s,x,y))||(OUT[sheet]&&inPoly(OUT[sheet],x,y))||(ONLY[sheet]&&!inPoly(ONLY[sheet],x,y))) continue;
     if (r>78 && r-g>20 && b>g*0.82) mat[i]=2;            // brick, pink
     else if (r>78 && r-g>18 && b<r*0.62) mat[i]=3;       // fireproof, brown
     else if (r>70 && b<r*0.62 && g>r*0.8) mat[i]=1; }    // frame, yellow
