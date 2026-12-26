@@ -9,6 +9,8 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), KIND = { m: 'man', w: 
 const NEAR = 6.5, SHOUT = 11, LOST = 13;
 /** Seconds a line stays up when nobody can be heard saying it: time to read it at an easy pace. */
 const reading = (s) => 1.1 + s.length * .056;
+/** The numbered streets as they are spoken. */
+const spoken = (s) => s.replace(/^(5|6)(\d)\w\w/, (_, t, n) => n === '0' ? 'Sixtieth' : (t === '5' ? 'Fifty-' : 'Sixty-') + ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][n]);
 /** Head height above the feet, hat included. */
 const top = (f) => 1.84 * f.s + .1;
 
@@ -54,7 +56,7 @@ export class Talk {
   }
   card(k, f, text, far) { const e = k.e, r = document.createRange(); e.style.width = ''; e.textContent = text; r.selectNodeContents(e); e.style.width = Math.ceil(r.getBoundingClientRect().width) + 25 + 'px'; k.w = e.offsetWidth; k.h = e.offsetHeight; k.f = f; k.want = 1; k.far = far; }
   /** The conductor calls the stop the car is coming to, whoever else is talking. */
-  stops(dt) { const { p, app } = this, k = this.cards[2]; if (k.want && ((this.calling -= dt) <= 0 || p.car !== k.f.c)) k.want = 0; const c = p.car, s = c && c.k === 's' && !c.skip ? c.next : null; if (!s || s === this.called) return; const d = s.s - c.s; if (d > 62 || d < 6 || c.v < 1) return; const f = app.crowd.carfolk.find(f => f.c === c && f.crew === 1); this.called = s; if (!f) return; const text = STREETS[s.name] || s.name + '!'; this.calling = reading(text) + .6; this.card(k, f, text, SHOUT + 4); k.keep = 1; }
+  stops(dt) { const { p, app } = this, k = this.cards[2]; if (k.want && ((this.calling -= dt) <= 0 || p.car !== k.f.c)) k.want = 0; const c = p.car, s = c && c.k === 's' && !c.skip ? c.next : null; if (!s || s === this.called) return; const d = s.s - c.s; if (d > 62 || d < 6 || c.v < 1) return; const f = app.crowd.carfolk.find(f => f.c === c && f.crew === 1); this.called = s; if (!f) return; const text = STREETS[s.name] || spoken(s.name) + '!'; this.calling = reading(text) + .6; this.card(k, f, text, SHOUT + 4); k.keep = 1; }
   /** Everything about the talk for this frame. Comes after the crowd has moved and before the picture is drawn. */
   update(dt, quiet) {
     this.t += dt; const { p, app } = this, c = this.cur, talk = (p.mode === 'walk' || p.mode === 'car' || p.mode === 'drive') && !quiet;
