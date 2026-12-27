@@ -113,6 +113,17 @@ Judgements worth knowing about:
   and both cards give the same height, 15 and 16 m. That they are live oaks is my guess. An older card has strings of bells over
   the street and a pale building across from the gate. The photograph has no bells and the survey no such building, so both are left out.
   Guesses: the folding iron gates, ticket booths and turnstiles, and all that is inside the wings.
+- **The shops across from the gate.** `drugstore.js`. Outlines, heights and numbers from the survey. The flats with their two shops, the billboards
+  and the iron shop stand at the right of the entrance photograph of 1912, and with its camera (`tools/gatecam.mjs`) every edge was read off
+  the picture; the model falls within half a point of it. The shops stood about 20 inches higher above the avenue than the plain slope of the
+  world has it, so there is made ground under them (`shelf()` in `world.js`). In front was a strip of cement along the walls, then weeds and
+  bare earth down to the roadway, no curb. The tree and the palm that hide the house to the north are in the picture too. The 1912 directory lists
+  the White Diamond Water Company in the iron shop and, as far as its scanned text shows, nobody in the drugstore and the grocery. Puffed Rice and Yosemite, a San Francisco
+  lager, can be read on the boards. Guesses: the letters a street tree hides on the sign maker's board, the bottle poster, everything small on
+  the boards (left as strokes), the colors, the backs. Something white between the two buildings could not be made out and is left out.
+- **The street trees on Telegraph.** `avenue` in `trees.js`, after the one in front of the gate in the same photograph: big pointed leaves hanging in
+  two rows along the twigs, a bare trunk up to eleven feet, fine gray bark. The kind of tree is not known. The sky that day was white and nobody
+  casts a shadow, so the photographer's view of the gate has thin cloud (`haze` in `views.js`).
 - **The ground between the buildings.** `grounds.js`. The wall on Telegraph Avenue, the round lawns and the bears' pen follow the drawing of
   1910, which is free-hand, so they may be ten metres out. The steps behind the gate are on a postcard. The old wooden band stand
   is on another that doesn't say where it stood; no. 26 on the survey has its size and is open on all sides. The cave at no. 25

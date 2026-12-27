@@ -1,7 +1,7 @@
 // Ground: roadways, curbs, sidewalks, yards, the park floor, grass you can walk through, and the far hills and bay.
 import * as THREE from './three.js';
 import { G, lit, L, SIZE, TERR } from './mat.js';
-import { RAISE, WALK, WIDE, NEAR, STREETS, LANES, SEA, far, toEN, lot, lotGrain } from './world.js';
+import { RAISE, WALK, WIDE, NEAR, STREETS, LANES, SEA, far, toEN, lot, lotGrain, shelfAt } from './world.js';
 import { LAT } from './suburb.js';
 import { SHOPS, fronts } from './stores.js';
 import { squares } from './geo.js';
@@ -63,13 +63,13 @@ void ground(vec3 P){vec2 p=P.xz,dx=dFdx(p),dy=dFdy(p);float n1=gfb(p*.55),n2=gfb
   float oil=smoothstep(.62,.85,gfb(p*.31+20.))*mac;a.a*=1.-.28*oil; // oiled against the dust
   float wild=smoothstep(.0032,.0006,m.r)*smoothstep(.30,.46,n1*.5+n2*.4);if(wild>.01){S b=SG(${L.DRY});b.a*=vec3(.96,.86,.74)*mix(vec3(1.),vec3(.88,.97,.80),smoothstep(.4,.7,gfb(p*.03)));a=mixS(a,b,wild);} // past the last streets: open land
   float dung=smoothstep(.985,.993,hs(floor(p*1.6)))*smoothstep(.30,.12,length(fract(p*1.6)-.5+.15*(n3-.5)))*(1.-wild);a.a=mix(a.a,vec3(.085,.062,.030)*(.7+.6*n3),dung*step(dist,90.)*.9);gs=a;}
- else if(vK<1.5){ // sidewalk zone; vG.y metres from the curb, vG.z along, vG.w 1 = paved to the building line, 2 = in front of the park, as photographed: a plank on edge for a curb, bare earth, cement from there to the wall
-  float d=vG.y,s=vG.z;float full=vG.w;float e=(gnz(p*3.1)-.5)*.16+(n3-.5)*.05;bool pk=full>1.5;float walk=pk?smoothstep(1.27,1.31,d+e*.25):max(full*smoothstep(.10,.12,d),smoothstep(1.32,1.36,d+e*.35)*smoothstep(3.25,3.21,d+e*.35));
+ else if(vK<1.5){ // sidewalk zone; vG.y metres from the curb, vG.z along, vG.w 1 = paved to the building line, 2 = in front of the park, as photographed: a plank on edge for a curb, bare earth, cement from there to the wall; 3 = across from it: cement along the shops, a strip of weeds, no curb; 4 = neither walk nor curb
+  float d=vG.y,s=vG.z;float full=vG.w;float e=(gnz(p*3.1)-.5)*.16+(n3-.5)*.05;bool raw=full>2.5,pk=full>1.5&&!raw;float walk=raw?(full<3.5?smoothstep(1.24,1.28,d+e*.3):0.):pk?smoothstep(1.27,1.31,d+e*.25):max(full*smoothstep(.10,.12,d),smoothstep(1.32,1.36,d+e*.35)*smoothstep(3.25,3.21,d+e*.35));
   if(d<-.5)gs=SG(${L.DIRT}); // no gutter of stone there either
-  else if(d<(pk?.07:.155)){S a;if(pk){vec2 u=vec2(s,d+P.y);a=sg(${L.TIMBER},u,dFdx(u),dFdy(u));a.a*=vec3(.62,.57,.50)*(.85+.3*n1);}else{a=SG(${L.CONC});a.a*=.80+.1*n1;}gs=a;}
-  else{S a=SG(${L.DIRT});float gr=smoothstep(.46,.60,n1*.7+n2*.45)*(pk?smoothstep(.52,.66,n3*.4+n1*.6):1.);if(gr>.01){S b=SG(${L.DRY});S g2=SG(${L.LAWN});b=mixS(b,g2,smoothstep(.45,.62,gfb(p*.05+2.)));a=mixS(a,b,gr);}
+  else if(!raw&&d<(pk?.07:.155)){S a;if(pk){vec2 u=vec2(s,d+P.y);a=sg(${L.TIMBER},u,dFdx(u),dFdy(u));a.a*=vec3(.62,.57,.50)*(.85+.3*n1);}else{a=SG(${L.CONC});a.a*=.80+.1*n1;}gs=a;}
+  else{S a=SG(${L.DIRT});float gr=raw?smoothstep(.30,.46,n1*.7+n2*.35-.22*smoothstep(.7,.0,d)):smoothstep(.46,.60,n1*.7+n2*.45)*(pk?smoothstep(.52,.66,n3*.4+n1*.6):1.);if(gr>.01){S b=SG(${L.DRY});S g2=SG(${L.LAWN});b=mixS(b,g2,smoothstep(.45,.62,gfb(p*.05+2.)));a=mixS(a,b,gr);}
    if(walk>.001){S w=sg(${L.WALK},vec2(s,d-1.35),vec2(dFdx(s),dFdx(d)),vec2(dFdy(s),dFdy(d)));w.a*=.92+.16*gnz(floor(vec2(s,d-1.35)/1.2)+3.);float cr=smoothstep(.018,.0,abs(gnz(p*.8+2.)-.5)-.0)*step(.75,hs(floor(p*.25)));w.a*=1.-.35*cr;w.a=mix(w.a,w.a*vec3(.72,.68,.62),smoothstep(.55,.8,n1)*.5);a=mixS(a,w,walk);}
-   gs=a;gAO=mix(1.,.75,smoothstep(.12,.0,d-.155));}}
+   gs=a;gAO=raw?1.:mix(1.,.75,smoothstep(.12,.0,d-.155));}}
  else if(vK<2.5){ // yards and vacant lots
   // green: lawn, blue: dug soil, red: trodden bare (the same channel marks the streets, with higher values)
   vec4 m=texture2D(mT,(p-mTr.xy)*mTr.zw);float e=(n1-.5)*.5+(n3-.5)*.25;float lawn=smoothstep(.42,.58,m.g+e*.9*step(.02,m.g)),soil=smoothstep(.42,.58,m.b+e*.9*step(.02,m.b));
@@ -106,16 +106,17 @@ export class Ground {
   block(m, b, shops, lines) {
     const H = this.W.terr.bind(this.W), D = [0, 1.1, WALK - .15, WALK, WALK + .02, WALK + .5], { r, key } = rings(b.p, D), n = r[0].length; let run = 0; const full0 = b.id === 'park' ? 1 : 0, rail = b.p.some((p, i) => { const q = b.p[(i + 1) % b.p.length]; for (let t = 0; t <= 1; t += .02) if (this.W.onTrack(lerp(p[0], q[0], t), lerp(p[1], q[1], t), WALK + 2)) return true; return false; });
     for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n, a = r[0][i], c = r[0][j], l = Math.hypot(c[0] - a[0], c[1] - a[1]), lo = Math.hypot(r[3][j][0] - r[3][i][0], r[3][j][1] - r[3][i][1]), tight = this.W.near(b).some(o => polyDist(...a, o.p) < WALK * 3 || polyDist(...c, o.p) < WALK * 3), k = Math.max(1, Math.ceil(Math.max(l, lo) / (tight ? 1.2 : 12))); if (lo < 1e-3) continue; /* no sidewalk where the next lot begins without a street; where two walks run together each keeps to its own side, and one lies a hair higher where they touch */
+      const j = (i + 1) % n, a = r[0][i], c = r[0][j], l = Math.hypot(c[0] - a[0], c[1] - a[1]), lo = Math.hypot(r[3][j][0] - r[3][i][0], r[3][j][1] - r[3][i][1]), tight = this.W.near(b).some(o => polyDist(...a, o.p) < WALK * 3 || polyDist(...c, o.p) < WALK * 3), over = Math.max(a[0], c[0]) > 0 && Math.min(a[0], c[0]) < 70 && Math.min(a[1], c[1]) < -120 && Math.max(a[1], c[1]) > -250 && b.id !== 'park', k = Math.max(1, Math.ceil(Math.max(l, lo) / (tight ? 1.2 : over ? 2.5 : 12))); if (lo < 1e-3) continue; /* no sidewalk where the next lot begins without a street; where two walks run together each keeps to its own side, and one lies a hair higher where they touch */
       for (let q = 0; q < k; q++) {
         const t0 = q / k, t1 = (q + 1) / k, P = (e, t) => [lerp(r[e][i][0], r[e][j][0], t), lerp(r[e][i][1], r[e][j][1], t)], mx = P(1, (t0 + t1) / 2); const plank = b.lot && key[i] === b.wide; let full = plank ? 2 : full0; if (!full) for (const s of shops) if (Math.abs(s.x - mx[0]) < 16 && Math.abs(s.z - mx[1]) < 16 && Math.hypot(s.x - mx[0], s.z - mx[1]) < 15) { full = 1; break; } if (!full) for (const [A, B] of lines) if (Math.abs(A[0] - mx[0]) < 60 && Math.abs(A[1] - mx[1]) < 60 && segDist(...mx, A, B) < 7.2) { full = 1; break; }
+        if (over) { const [u, v] = shelfAt(...mx); if (v < 0 && v > -2.2 && u > -20.6 && u < 96) full = u < 19 ? 3 : 4; } const raw = full > 2; /* across from the gate, after the photograph of the entrance and the postcard down the avenue: cement along the shops and a little beyond, then weeds and earth as far as the saloon */
         const mid = (e, f) => { const u = P(e, (t0 + t1) / 2), w = P(f, (t0 + t1) / 2); return [(u[0] + w[0]) / 2, (u[1] + w[1]) / 2]; }, off = (e, f, pad) => tight && this.W.beside(b, ...mid(e, f), pad), up = (e) => { const o = tight && this.W.beside(b, ...mid(e, e + 1), WALK); return o && o.id > b.id ? .02 : 0; };
         const s0 = run + lo * t0, s1 = run + lo * t1, top = (e, t, y, kd = 1, dd) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], kd, dd ?? WALK - D[e], t === t0 ? s0 : s1, full); };
-        const cut = rail ? [0, 1, 2].find(e => this.W.onTrack(...mid(e, e + 1), (D[e + 1] - D[e]) / 2 + 1.75)) ?? 9 : 9; /* no walk under a railroad's ties */ for (let e = 0; e < Math.min(3, cut); e++) { if (off(e, e + 1, Math.max(0, (D[e] + D[e + 1]) / 2 - .3))) continue; const y = RAISE + up(e), A = top(e, t0, y), B = top(e, t1, y), C = top(e + 1, t1, y), F = top(e + 1, t0, y); m.i.push(A, B, C, A, C, F); }
+        const cut = rail ? [0, 1, 2].find(e => this.W.onTrack(...mid(e, e + 1), (D[e + 1] - D[e]) / 2 + 1.75)) ?? 9 : 9; /* no walk under a railroad's ties */ for (let e = 0; e < Math.min(3, cut); e++) { if (off(e, e + 1, Math.max(0, (D[e] + D[e + 1]) / 2 - .3))) continue; const y = RAISE + up(e), A = top(e, t0, y), B = top(e, t1, y), Y = raw && e === 2 ? -.02 : y, C = top(e + 1, t1, Y), F = top(e + 1, t0, Y); m.i.push(A, B, C, A, C, F); }
         if (plank) { const U = b.lot[b.wide], V = b.lot[(b.wide + 1) % b.lot.length], at = (t) => { const x = lerp(U[0], V[0], t), z = lerp(U[1], V[1], t); return m.v(x, H(x, z) + RAISE, z, 1, WALK + WIDE, t === t0 ? s0 : s1, full); }, A = at(t0), B = at(t1), C = top(0, t1, RAISE), F = top(0, t0, RAISE); m.i.push(A, B, C, A, C, F); } /* the rest of the wide walk, up to the lots */
         if (cut === 9 && off(3, 4, WALK - .02)) continue;
-        const nx = (P(3, t1)[1] - P(3, t0)[1]) / lo * k, nz = -(P(3, t1)[0] - P(3, t0)[0]) / lo * k, side = (e, t, y, d = .05) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], 1, d, t === t0 ? s0 : s1, full, nx, 0, nz); }; if (cut < 9) { const A = side(cut, t0, RAISE, .3), B = side(cut, t1, RAISE, .3), C = side(cut, t1, -.03, .3), F = side(cut, t0, -.03, .3); m.i.push(A, B, C, A, C, F); continue; } { const A = side(3, t0, RAISE), B = side(3, t1, RAISE), C = side(4, t1, -.03), F = side(4, t0, -.03); m.i.push(A, B, C, A, C, F); }
-        { const w = plank ? -1 : .05, A = top(4, t0, .012, 1, w), B = top(4, t1, .012, 1, w), C = top(5, t1, .006, 1, w), F = top(5, t0, .006, 1, w); m.i.push(A, B, C, A, C, F); }
+        const nx = (P(3, t1)[1] - P(3, t0)[1]) / lo * k, nz = -(P(3, t1)[0] - P(3, t0)[0]) / lo * k, side = (e, t, y, d = .05) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], 1, d, t === t0 ? s0 : s1, full, nx, 0, nz); }; if (cut < 9) { const A = side(cut, t0, RAISE, .3), B = side(cut, t1, RAISE, .3), C = side(cut, t1, -.03, .3), F = side(cut, t0, -.03, .3); m.i.push(A, B, C, A, C, F); continue; } { if (!raw) { const A = side(3, t0, RAISE), B = side(3, t1, RAISE), C = side(4, t1, -.03), F = side(4, t0, -.03); m.i.push(A, B, C, A, C, F); } }
+        { const w = plank || raw ? -1 : .05, A = top(4, t0, .012, 1, w), B = top(4, t1, .012, 1, w), C = top(5, t1, .006, 1, w), F = top(5, t0, .006, 1, w); m.i.push(A, B, C, A, C, F); }
       } run += lo;
     }
     fill(m, b.lot || b.p, (x, z) => H(x, z) + RAISE, b.id === 'park' ? 3 : 2, 0);

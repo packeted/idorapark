@@ -70,6 +70,16 @@ export const FOUND = [
 /** Small corrections to the first plan. OUTLINE: corners of a block, [corner, x, z]: the slanting side of 5254 was drawn a yard too far in, so that four sheds stood out into the street.
  *  NUDGE: a building pushed back behind its lot line, by [along, across] in its own directions. */
 export const OUTLINE = { 5254: [[2, 32.29, 185.23], [3, -89.43, 300.25]] }, NUDGE = { '39.28,-524.11': [.95, 0] };
+/** Buildings of the first plan that stand elsewhere, or are larger, than it has them: what replaces their fields (outlines in their own directions, in metres from the old middle).
+ *  Across Telegraph Avenue from the gate the plan had been read 5.5 m too far north and 1.8 m too far back from the street, and the painters' iron works and the shed behind the flats without their
+ *  grey iron borders. The survey's outline of the flats laid into the entrance photograph of 1912 fits it to a third of a pixel at the place given here, with the front on the street line (tools/gatecam.mjs).
+ *  The two cottages behind the flats and the water tower between them stand on the same piece of the sheet, so they move with it. TMOVE: a tower, from and to. */
+export const REDO = {
+  '38.75,-222': { r: [[-8.25, -1.53, 2.55, 11.97], [2.55, -1.03, 4.22, 4.23], [2.55, 8.12, 4.22, 12.47], [4.22, -1.03, 6.02, 3], [4.22, 8.4, 6.02, 12.47]], d: ['0000', '0000', '0000', '0110', '0110'] },
+  '49.05,-233.75': { r: [[-15.61, -1.06, 13.69, 11.6]], d: null },
+  '51.61,-224.5': { a: .231, m: 'iron', r: [[-4.3, 3.9, 1.9, 7.4]], d: null },
+  '58.77,-217.16': { r: [[-5.15, .72, -.75, 9.92]] }, '67.48,-215.33': { r: [[-4.95, 1.12, -.55, 9.72]] },
+}, TMOVE = [[74.66, -218.66, 70.59, -214.25]];
 /** Houses that stand in the photograph of 1912 but not yet on the survey of April 1911. Places and outlines after the edition of 1950, in world metres, x east and z south from the middle of the house.
  *  gone = the surveyed house whose place they took. The cottage (the second) is in no survey: its place and size come from the photograph alone. */
 export const LATER = [

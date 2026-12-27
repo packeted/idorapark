@@ -158,7 +158,7 @@ export class World {
  *  away over the last few feet and that house's path dropping a step to the pavement. In the frame of the house: u metres north of its middle, d metres in
  *  from the lot line. LOTGL is the same shape for the shaders. */
 export function lot(x, z) {
-  const a = x + 297.83, b = z + 554.95; if (a < -26 || a > 16.5 || b < -38 || b > 34) return bank(x, z) - dip(x, z); const u = -.04299 * a - .99908 * b, d = 13.85 + .04825 * u - .99908 * a + .04299 * b; if (d <= 0) return 0;
+  const a = x + 297.83, b = z + 554.95; if (a < -26 || a > 16.5 || b < -38 || b > 34) return bank(x, z) + shelf(x, z) - dip(x, z); const u = -.04299 * a - .99908 * b, d = 13.85 + .04825 * u - .99908 * a + .04299 * b; if (d <= 0) return 0;
   const cut = (1 - smooth(.8, 1.15, d)) * (1 - smooth(0, .2, Math.abs(u + 1.16) - .5 - .7 * clamp(1 - d / .66)));
   return (.19 * smooth(0, .85, d) + .235 * smooth(-.2, 5.2, d)) * smooth(-31, -19, u) * (1 - smooth(20, 33, u)) * (1 - smooth(25, 38, d)) * (1 - cut);
 }
@@ -167,6 +167,14 @@ export function lot(x, z) {
 export function bank(x, z) {
   if (x < -266 || x > -184 || z < -416 || z > -336) return 0; const a = x + 264.61 - .0054 * (z + 338.32), b = -.0758 * (x + 264.61) - .99713 * (z + 338.32); if (a <= 0 || b <= 0) return 0;
   return (1.2 + .3 * smooth(10, 32, a)) * smooth(0, 2.5, b) * smooth(0, 13 - 10.4 * smooth(4, 16, b), a) * (1 - .5 * smooth(36, 50, a) - .5 * smooth(52, 76, a)) * (1 - smooth(56, 74, b));
+}
+/** Across Telegraph Avenue from the gate the shops stand on made ground: level from the iron shop to the billboards, a foot and more above the natural slope. The walk falls with it to the poles at the edge of the road.
+ *  Measured in the photograph of the entrance: the foot of the shops is 1.20 m above the walk at the gate, the foot of the pole .70 m. a metres south of the middle of the flats, b metres in from the lot line. */
+export const SHELF = { x: 29.525, z: -218.805, ax: -.2274, az: .9738 };
+export function shelfAt(x, z) { const p = x - SHELF.x, q = z - SHELF.z; return [SHELF.ax * p + SHELF.az * q, SHELF.az * p - SHELF.ax * q]; }
+export function shelf(x, z) {
+  if (x < 14 || x > 66 || z < -262 || z > -172) return 0; const [a, b] = shelfAt(x, z); if (b <= -WALK || b >= 24) return 0;
+  return Math.min(.41, .35 + .0085 * a) * smooth(-35, -21, a) * (1 - smooth(14, 34, a)) * (b < 0 ? 1 + b / WALK : 1 - b / 24);
 }
 /** In front of the park the walk of Telegraph Avenue was wider than elsewhere. The photograph of 1912, taken there, has the curb in line with the front of the gate, five and a third metres out from the lots.
  *  The block's outline `p` moves out by the difference, so that the curb and all that goes by it follow: poles, trees, stops, wheels. `lot` stays the surveyed line and `wide` is the side it is about. */
@@ -186,7 +194,9 @@ export const LOTGL = `float dip(vec2 p){if(p.x<-62.||p.x>-4.||p.y<-216.||p.y>-14
 return smoothstep(-1.2,0.,u)*max(0.,.5285-.01522*u+.00766*v)*(1.-(v>0.?smoothstep(14.,30.,v):smoothstep(13.,28.,-v)));}
 float bank(vec2 p){if(p.x<-266.||p.x>-184.||p.y<-416.||p.y>-336.)return 0.;float a=p.x+264.61-.0054*(p.y+338.32),b=-.0758*(p.x+264.61)-.99713*(p.y+338.32);if(a<=0.||b<=0.)return 0.;
 return (1.2+.3*smoothstep(10.,32.,a))*smoothstep(0.,2.5,b)*smoothstep(0.,13.-10.4*smoothstep(4.,16.,b),a)*(1.-.5*smoothstep(36.,50.,a)-.5*smoothstep(52.,76.,a))*(1.-smoothstep(56.,74.,b));}
-float lot(vec2 p){float a=p.x+297.83,b=p.y+554.95;if(a<-26.||a>16.5||b<-38.||b>34.)return bank(p)-dip(p);float u=-.04299*a-.99908*b,d=13.85+.04825*u-.99908*a+.04299*b;if(d<=0.)return 0.;
+float shelf(vec2 p){if(p.x<14.||p.x>66.||p.y<-262.||p.y>-172.)return 0.;vec2 q=p-vec2(29.525,-218.805);float a=-.2274*q.x+.9738*q.y,b=.9738*q.x+.2274*q.y;if(b<=-3.66||b>=24.)return 0.;
+return min(.41,.35+.0085*a)*smoothstep(-35.,-21.,a)*(1.-smoothstep(14.,34.,a))*(b<0.?1.+b/3.66:1.-b/24.);}
+float lot(vec2 p){float a=p.x+297.83,b=p.y+554.95;if(a<-26.||a>16.5||b<-38.||b>34.)return bank(p)+shelf(p)-dip(p);float u=-.04299*a-.99908*b,d=13.85+.04825*u-.99908*a+.04299*b;if(d<=0.)return 0.;
 float cut=(1.-smoothstep(.8,1.15,d))*(1.-smoothstep(0.,.2,abs(u+1.16)-.5-.7*clamp(1.-d/.66,0.,1.)));
 return (.19*smoothstep(0.,.85,d)+.235*smoothstep(-.2,5.2,d))*smoothstep(-31.,-19.,u)*(1.-smoothstep(20.,33.,u))*(1.-smoothstep(25.,38.,d))*(1.-cut);}
 `;
@@ -195,6 +205,7 @@ export function lotGrain(p, q, most) {
   if (Math.max(p[0], q[0]) > -62 && Math.min(p[0], q[0]) < -4 && Math.max(p[1], q[1]) > -216 && Math.min(p[1], q[1]) < -146) { /* the hollow behind the gate */
     const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5)); let m = most; for (let i = 0; i <= n; i++) { const x = lerp(p[0], q[0], i / n), z = lerp(p[1], q[1], i / n), u = (x - GATE.x) * GATE.dx + (z - GATE.z) * GATE.dz; if (x > -62 && x < -4 && z > -216 && z < -146) m = Math.min(m, u > -1.8 && u < .6 ? .45 : 5); } return m;
   }
+  if (Math.max(p[0], q[0]) > 14 && Math.min(p[0], q[0]) < 66 && Math.max(p[1], q[1]) > -262 && Math.min(p[1], q[1]) < -172) return Math.min(most, 5); /* the made ground across from the gate */
   if (Math.max(p[0], q[0]) > -266 && Math.min(p[0], q[0]) < -184 && Math.max(p[1], q[1]) > -416 && Math.min(p[1], q[1]) < -336) { /* the bank at 58th Street and Shattuck Avenue */
     const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5)); let m = most; for (let i = 0; i <= n; i++) { const x = lerp(p[0], q[0], i / n), z = lerp(p[1], q[1], i / n); if (x < -266 || x > -184 || z < -416 || z > -336) continue; const a = x + 264.61, b = -.0758 * a - .99713 * (z + 338.32); m = Math.min(m, a > 78 || b > 76 ? most : b < 3.2 || a < 4 ? .9 : a < 14 ? 2.5 : 7); } return m;
   }

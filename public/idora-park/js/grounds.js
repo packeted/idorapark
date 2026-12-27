@@ -8,7 +8,7 @@
 // from the top of the stairs. The trees by the station and the rink come from three more cards whose cameras were solved on the survey.
 import { L } from './mat.js';
 import { vec } from './geo.js';
-import { S, edge, walls, arch, slab, tiles, hipTiles, over, globe, groundBench } from './kit.js';
+import { S, edge, walls, arch, slab, tiles, hipTiles, over, globe, groundBench, TILES } from './kit.js';
 import { bulbs, sign } from './park1.js';
 import { rocks } from './park2.js';
 import { bayTree } from './portal.js';
@@ -28,8 +28,6 @@ const BUFF = 0xe9d6bf, NE = [27.03, -341.38], SE = [-45.16, -36.2];
 export const street = (z) => [lerp(NE[0], SE[0], (z - NE[1]) / (SE[1] - NE[1])), z];
 /** A point d metres behind that wall. */
 const behind = (z, d) => { const p = street(z); return [p[0] - UZ[0] * d, p[1] - UZ[1] * d]; };
-/** The tiles of the gate and of the wall beside it are a dull brick red on the postcard, much darker than the plaster. */
-export const TILES = 0xa8c2e6;
 /** The two runs of it: from 56th Street to the gate's corner pavilion, and from the gate's north room to the arcade. */
 export const RUNS = [[SE, street(S(0, 992.6)[1])], [street(S(0, 801.3)[1]), street(S(0, 446)[1])]];
 export function streetWall(P) {

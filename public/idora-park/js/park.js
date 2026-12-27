@@ -46,7 +46,7 @@ export class Park {
   /** The same for somebody who has work to do there (pennies.js). */
   keep(g, x, z, post, kind) { const a = g.world([x, 0, z]), b = g.world([x, 0, z + 1]); (this.keepers ||= []).push({ at: a, ry: Math.atan2(b[0] - a[0], b[2] - a[2]), post, kind }); }
   seat(x, y, z, ry, dy = .47, kind = 'bench', chair) { this.seats.push({ x, y, z, ry, dy, kind, chair }); }
-  plant(sp, x, z, s = 1, y, sy) { this.plants.push([sp, x, z, s, y, sy]); }
+  plant(sp, x, z, s = 1, y, sy, r) { this.plants.push([sp, x, z, s, y, sy, r]); }
   wxz(g, x, z) { const q = g.world([x, 0, z]); return [q[0], q[2]]; }
   inside(p, x, z, pad = 0) { return inPoly(x, z, p) && polyDist(x, z, p) > pad; }
   hang(a, b) { A.lanterns(this, a, b, .32, Math.max(4, Math.round(Math.hypot(a[0] - b[0], a[2] - b[2]) / .62)), { s: .95 }); }
@@ -60,7 +60,7 @@ export class Park {
   }
   finish(trees) {
     for (const [n, g] of this.groups) { if (!g.n) continue; const m = new THREE.Mesh(g.build(), this.mat); m.name = n; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; this.scene.add(m); this.meshes.push(m); } this.tris = this.meshes.reduce((s, m) => s + m.geometry.index.count / 3, 0); this.groups.clear();
-    for (const [sp, x, z, s, y, sy] of this.plants) trees.add(sp, x, z, s, { y, sy }); this.cloth = new Flags(this.scene, this.flags);
+    for (const [sp, x, z, s, y, sy, r] of this.plants) trees.add(sp, x, z, s, { y, sy, r }); this.cloth = new Flags(this.scene, this.flags);
   }
 }
 export const box = (p) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of p) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return [a, b, c, d]; };

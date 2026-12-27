@@ -3,10 +3,10 @@
 // solved together on the plan of the 1911 survey (83 points, most of them within three pixels). Where the two differ the photograph counts. Neither shows the side
 // toward the park: there the outline and the depth of the roofs are the survey's, the doors, windows and seats are mine.
 import { L } from './mat.js';
-import { S, edge, slab, arch, tiles, over, globe, bench } from './kit.js';
+import { S, edge, slab, arch, tiles, over, globe, bench, TILES } from './kit.js';
 import { win, door } from './houses.js';
 import { WHITE, CREAM, bulbs, sign, litWord } from './park1.js';
-import { atGate, guard, TILES } from './grounds.js';
+import { atGate, guard } from './grounds.js';
 import { lerp, smooth } from './util.js';
 const PI = Math.PI, STEELC = [.05, .05, .05];
 /** Rough-cast in dusty pink, smooth cement at the foot, weathered copings, brown timber under the tiles. */
@@ -193,7 +193,7 @@ function curbside(P, g, y0, H, stop) {
     // the rain pipe from the end of the eaves
     g.mat(L.CAST, 0x57504a).rod([.46, H(.46, .26) - .1, .26], [.46, 3.62, .26], .048, .048, 9, false); g.rod([.46, 3.60, .26], [.96, 3.78, .74], .048, .048, 8, false); g.mat(L.CAST, 0x4c4641); for (const y of [1.3, 2.7]) g.cbox(.46, y, .22, .15, .05, .16);
     // the tree in its guard
-    { const x = -4.18, z = -.42, y = H(x, z), p = atGate(x, z); P.plant('avenue', p[0], p[1], 1); guard(g, x, y, z); }
+    { const x = -4.18, z = -.42, y = H(x, z), p = atGate(x, z); P.plant('avenue', p[0], p[1], 1, undefined, undefined, 1.571); guard(g, x, y, z); }
     // a box with a hipped lid about the trolley pole, what for I do not know
     { const x = -8.6, z = -.24, y = H(x, z); g.push().move(x, y, z); g.mat(L.PLANK, 0x7d7566).box(-.175, .89, -.175, .175, 1.72, .175); g.mat(L.PLANK, 0x6a6356); for (let s = 0; s < 4; s++) { g.push().rotY(s * PI / 2); g.tri([-.24, 1.72, .24], [.24, 1.72, .24], [0, 1.96, 0]); g.pop(); } g.quad([-.24, 1.72, -.24], [.24, 1.72, -.24], [.24, 1.72, .24], [-.24, 1.72, .24]); g.pop(); P.ringSolid(...atGate(x, z), .24, 8); }
     // wooden poles: a thick one with two crossarms by the porch, and north of the gate a pair joined at the top
