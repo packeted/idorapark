@@ -113,6 +113,8 @@ Judgements worth knowing about:
 - `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
 - `sound.js`: synthesizes everything but the voices, the band and the carousel organ included. The crowd is a murmur mixed from
   the recorded lines, too many at once to follow.
+- `carsound.js`: the streetcars, worked out from their machinery: gears, motors, wheels, rail joints, air pump, brakes, gong and bell. In the
+  workbench `CARS()` draws a car's arrival and departure as a picture of its sound.
 - `voices.js`, `spoken.js`, `voices/`: the recordings. One file for each conversation, attendant and the conductor, fetched when it is
   about to be needed; `spoken.js` says where each line begins. The voice sets the pace of a conversation. With the sound off, or
   without a recording, the captions stay up for as long as they take to read.

@@ -1,5 +1,5 @@
 // Runs the world in headless Chrome and checks that it still holds together. About 45 seconds.
-//   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot run town porch rides traffic crowd fares talk voices
+//   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot run town porch rides traffic crowd fares talk voices cars
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
@@ -104,6 +104,17 @@ async function voices(bad) {
   if (heard.length < 5 || silent) bad.push(`${heard.length} lines heard, ${silent} silent`); if (both) bad.push('two people spoke at once'); if (peak > 1 || peak < .08) bad.push(`loudest at ${peak.toFixed(2)}`);
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 5).join('; ') : `${n} lines in ${Object.keys(SPOKEN).length} recordings, ${Math.round(sec / 60)} minutes, ${(kb / 1024).toFixed(1)} MB; ${talks} conversations overheard line by line, loudest at ${peak.toFixed(2)}`];
 }
+/** Listen to one streetcar that stops at the park and leaves again: the signals in their order, the pump, a growl whose pitch follows the speed, and no wheel that clicks while the car stands. */
+async function cars() {
+  const { CarSound } = await import('/js/carsound.js'), T = idora.app.transit, L = T.lanes['shattuck+'], st = L.stops.find(q => q.name === 'Idora Park'), k = L.cars.find(c => !c.lead), sec = 48, c = new OfflineAudioContext(1, sec * 24000, 24000), S = new CarSound(c, c.destination, 1), log = [], V = [], bad = []; for (const _ of S.make());
+  const shot = S.shot.bind(S), q = L.tk.at(st.s, {}), eye = { x: q.p[0] - q.t[2] * 5, y: q.p[1] + 1.6, z: q.p[2] + q.t[0] * 5 }; S.shot = (n, to, v, r, at = 0) => { log.push([n, c.currentTime + at]); shot(n, to, v, r, at); }; Object.assign(k, { s: st.s - 110, v: 8.6, next: null, hold: 0, air: .665, dist: 0 }); c.listener.setPosition(eye.x, eye.y, eye.z); let time = 0;
+  for (let i = 1; i < sec * 20; i++) c.suspend(i / 20).then(() => { T.update(.05, time += .05, { position: eye }); S.update(.05, [k], eye, null, T); V.push([k.v, k.hold]); c.resume(); }); const d = (await c.startRendering()).getChannelData(0);
+  const t0 = V.findIndex(v => v[1] > 0) / 20, t1 = V.findIndex((v, i) => i / 20 > t0 + 1 && v[0] > .05) / 20, at = (n, a, b) => log.filter(l => l[0] === n && l[1] > a && l[1] < b).length, level = (a, b) => { let e = 0; for (let i = a * 24000 | 0; i < b * 24000; i++) e += d[i] * d[i]; return 10 * Math.log10(e / (b - a) / 24000 + 1e-12); };
+  if (at('bell', 0, t0) !== 1) bad.push('no single bell before the stop'); if (at('bell', t1 - 3, t1) !== 2) bad.push('no two bells before it leaves'); if (at('gong', t1 - 2, t1) !== 2) bad.push('the motorman does not answer'); if (at('sigh', t1 - 1.5, t1 + .3) !== 1) bad.push('the brakes do not let go'); if (at('joint', t0 + .3, t1)) bad.push('wheels click while it stands'); if (at('joint', 0, t0) < 40) bad.push('no rail joints');
+  const run = level(3, 6), pump = level(t0 + 2, t0 + 6), off = []; if (pump < -48) bad.push('no air pump'); if (run < -62 || run > -30) bad.push(`passing at ${run.toFixed(0)} dB`); let top = 0; for (const x of d) top = Math.max(top, Math.abs(x)); if (top > .9) bad.push(`loudest at ${top.toFixed(2)}`);
+  for (const a of [t1 + 5, t1 + 8, t1 + 11]) { const v = V[Math.round((a + .25) * 20)][0], want = 69 * v / 2.633 * (1 - v / 343); let best = 0, f0 = 0; for (let f = want * .8; f < want * 1.25; f += .5) { let x = 0, y = 0; for (let i = 0; i < 12000; i++) { const s = d[(a * 24000 | 0) + i] * (.5 - .5 * Math.cos(6.2832 * i / 12000)), w = 6.283185 * f * i / 24000; x += s * Math.cos(w); y += s * Math.sin(w); } if (x * x + y * y > best) { best = x * x + y * y; f0 = f; } } off.push(`${f0.toFixed(0)} Hz at ${v.toFixed(1)} m/s`); if (Math.abs(f0 / want - 1) > .06) bad.push(`growls at ${f0.toFixed(0)} instead of ${want.toFixed(0)} Hz`); }
+  return [!bad.length, bad.join('; ') || `one bell, ${(t1 - t0).toFixed(0)} s at the stop with the pump running, two bells, gong, brakes; growl ${off.join(', ')}; loudest at ${top.toFixed(2)}`];
+}
 /** Seven simulated minutes at the stops: people wait, board, ride and get off again. */
 function fares() {
   const A = idora.app, F = A.fares, T = A.transit; let bad = 0, on = 0, off = 0, hold = 0; const was = new Map(), held = new Map(); T.me = null; A.crowd.solidMe = false; A.cam.position.set(-286, A.W.terr(-286, -196) + 1.7, -196); for (let i = 0; i < 12600; i++) { A.hour = 14.5; A.world(1 / 30); T.events.length = 0; for (const f of F.list) { const m = was.get(f); if (m !== f.m) { if (m === 2) on++; if (m === 6) off++; was.set(f, f.m); } if (!isFinite(f.x + f.z)) bad++; } for (const c of T.cars) if (c.k === 's') { const t = c.v < .02 ? (held.get(c) || 0) + 1 / 30 : 0; held.set(c, t); hold = Math.max(hold, t); } }
@@ -120,7 +131,7 @@ async function files() {
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
 }
 
-const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['fares', fares], ['talk', talk], ['voices', voices]];
+const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['fares', fares], ['talk', talk], ['voices', voices]];
 const want = process.argv.slice(2), todo = JOBS.filter(j => !want.length || want.includes(j[0])); for (const j of todo) if (j[0] === 'voices') j.push(await recorded());
 const server = spawn(process.execPath, [path.join(here, 'serve.mjs'), PORT], { stdio: 'ignore' }), t0 = Date.now(); let failed = 0;
 const run = ([name, fn, ...args]) => new Promise(done => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idora-')), js = `(async()=>JSON.stringify(await (${fn})(${args.map(a => JSON.stringify(a)).join(',')})))()`, p = spawn(process.execPath, [path.join(here, 'shot.mjs'), dir, `http://localhost:${PORT}/index.html?q=light`, dir, '-', '960', '600'], { env: { ...process.env, ...(name === 'start' ? { BLOCK: '*cdn.jsdelivr.net*' } : name === 'voices' ? { AUDIO: '1' } : {}) } }); let out = '';
