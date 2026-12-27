@@ -13,6 +13,7 @@ import { lerp, RNG } from './util.js';
 import { stores, SHOPS, apron } from './stores.js';
 import { glasshouse } from './yards.js';
 import { coalyard, hayRange } from './coalyard.js';
+import { vacant, grace, emmanuel, friends, peralta } from './parish.js';
 const PI = Math.PI;
 /** Walk an outline clockwise from above, with the wall plane at z=0 and the outside toward +z. */
 const sides = (g, p, fn) => { for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; g.push().move(a[0], 0, a[1]).rotY(-Math.atan2(b[1] - a[1], b[0] - a[0])); fn(Math.hypot(b[0] - a[0], b[1] - a[1]), i); g.pop(); } };
@@ -111,6 +112,7 @@ export const LAND = { '38.75,-222': drugstore, '-294.99,-7.2': (g, h, D, S) => s
 for (const k in SHOPS) LAND[k] ??= stores;
 /** Florists' greenhouses on the first set of sheets, which gives no heights for them. */
 const florist = (g, h, D, S, { gy }) => { const q = frame(h).R[0]; g.push().move(0, gy(0, 0), 0); glasshouse(g, q, 3.3, D); g.pop(); return { P: [0xe6e2d4, 0xf1efe4, 0x5a6a52, 0], st: 'shed', base: 0, ridge: 4, solid: [q] }; };
+for (const [k, f] of [['-1185.08,-846.91', vacant], ['-656.76,-764.42', grace], ['58.46,580.51', emmanuel], ['-728.12,350.85', friends], ['332.22,-1007.62', peralta]]) LAND[k] = f;
 for (const k of ['361.36,166.66', '367.31,158.92', '374.74,151.16', '-33.35,351.84', '-34.06,340.28']) LAND[k] = florist;
 
 /** Rows of plank seats climbing away from the rail A-B, with the field on the right as you walk from A to B. */

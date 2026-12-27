@@ -27,13 +27,13 @@ export const flat = (g, p, ao, z = 0) => { const k = 1 / SIZE[g.lay], i = g.n; p
 export const rect = (g, x0, y0, x1, y1, z = 0, ao) => flat(g, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], ao, z);
 const white = (g) => g.mat(L.PAINT, TRIM);
 /** A pointed arch from its left springing over the top to the right one. */
-const ogive = (cx, y, a, rise, n = 7) => { const R = (a * a + rise * rise) / (2 * a), t = Math.atan2(rise, a - R), l = Array.from({ length: n + 1 }, (_, i) => { const q = PI + (t - PI) * i / n; return [cx - a + R + R * Math.cos(q), y + R * Math.sin(q)]; }); return [...l, ...l.slice(0, -1).reverse().map(p => [2 * cx - p[0], p[1]])]; };
+export const ogive = (cx, y, a, rise, n = 7) => { const R = (a * a + rise * rise) / (2 * a), t = Math.atan2(rise, a - R), l = Array.from({ length: n + 1 }, (_, i) => { const q = PI + (t - PI) * i / n; return [cx - a + R + R * Math.cos(q), y + R * Math.sin(q)]; }); return [...l, ...l.slice(0, -1).reverse().map(p => [2 * cx - p[0], p[1]])]; };
 /** The same with straight legs down to y0. */
 const lancet = (cx, y0, spring, a, rise, n) => [[cx - a, y0], ...ogive(cx, spring, a, rise, n), [cx + a, y0]];
 /** The casing between two outlines, standing out from z0 to z1. */
 export const casing = (g, I, O, z0, z1) => { for (let j = 0; j < I.length - 1; j++) { const a = I[j], b = I[j + 1], c = O[j], d = O[j + 1]; g.quad([...c, z1], [...a, z1], [...b, z1], [...d, z1]); g.quad([...c, z0], [...c, z1], [...d, z1], [...d, z0]); g.quad([...a, z1], [...a, z0], [...b, z0], [...b, z1]); } };
 /** Glass of any outline: the pane shader wants to know where in the window each corner is. */
-const pane = (g, p, z, seed, lit) => { const X = p.map(q => q[0]), Y = p.map(q => q[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0, h = Math.max(...Y) - y0, i = g.n; g.mat(L.WINDOW, 0x6a6a60); g.glow = lit; g.seed = seed; for (const q of p) g.vert(q[0], q[1], z, 0, 0, 1, (q[0] - x0) / w, (q[1] - y0) / h * .5); for (let j = 2; j < p.length; j++) g.face(i, i + j - 1, i + j); g.glow = 0; };
+export const pane = (g, p, z, seed, lit) => { const X = p.map(q => q[0]), Y = p.map(q => q[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0, h = Math.max(...Y) - y0, i = g.n; g.mat(L.WINDOW, 0x6a6a60); g.glow = lit; g.seed = seed; for (const q of p) g.vert(q[0], q[1], z, 0, 0, 1, (q[0] - x0) / w, (q[1] - y0) / h * .5); for (let j = 2; j < p.length; j++) g.face(i, i + j - 1, i + j); g.glow = 0; };
 
 /** Brick base, white board on top of it, boards above. */
 function wall(g, x0, x1, top, D, ends = [0, 0]) {
