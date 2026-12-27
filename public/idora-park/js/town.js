@@ -26,7 +26,7 @@ function split(h) {
 }
 export class Town {
   constructor(scene, W, ground, mat, fit) {
-    Object.assign(this, { scene, W, mat, fit, ground }); this.colliders = []; this.fences = []; this.posts = []; this.trees = []; this.keep = []; this.floors = []; this.clear = []; this.known = []; this.mills = []; this.towers = []; this.close = []; this.blocks = new Map(); this.queue = null; this.detailR = 150; this.rnd = RNG(1911); const by = new Map(); for (const h of W.houses) { split(h); if (!by.has(h.b)) by.set(h.b, []); by.get(h.b).push(h); }
+    Object.assign(this, { scene, W, mat, fit, ground }); this.colliders = []; this.fences = []; this.posts = W.posts = []; this.trees = []; this.keep = []; this.floors = []; this.clear = []; this.known = []; this.mills = []; this.towers = []; this.close = []; this.blocks = new Map(); this.queue = null; this.detailR = 150; this.rnd = RNG(1911); const by = new Map(); for (const h of W.houses) { split(h); if (!by.has(h.b)) by.set(h.b, []); by.get(h.b).push(h); }
     for (const b of W.blocks) { const hs = by.get(b.id) || []; this.blocks.set(b.id, { b, hs, far: null, near: null, st: 0 }); }
     this.H = (x, z) => W.terr(x, z) + RAISE;
   }

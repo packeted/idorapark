@@ -30,10 +30,15 @@ class GM { // plain mesh: position, kind + ring coordinates
   v(x, y, z, k, d, s, e = 0, nx = 0, ny = 1, nz = 0) { this.p.push(x, y, z); this.a.push(k, d, s, e); this.nn.push(nx, ny, nz); return this.p.length / 3 - 1; }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nn, 3)); g.setAttribute('aG', new THREE.Float32BufferAttribute(this.a, 4)); g.setIndex(this.i); g.computeBoundingSphere(); return g; }
 }
+/** What is left of a convex piece outside a convex polygon. */
+function without(t, poly) {
+  const out = [], s = polyArea(poly) > 0 ? 1 : -1; let rest = t; for (let i = 0; i < poly.length && rest.length > 2; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], side = (p) => s * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])), o = [], r = []; rest.forEach((p, k) => { const q = rest[(k + 1) % rest.length], f = side(p), g = side(q); (f < 0 ? o : r).push(p); if ((f < 0) !== (g < 0)) { const u = f / (f - g), m = [lerp(p[0], q[0], u), lerp(p[1], q[1], u)]; o.push(m); r.push(m); } }); if (o.length > 2) out.push(o); rest = r; }
+  return out;
+}
 /** Fill a polygon, split finely enough to follow the slope. */
 function fill(m, poly, H, kind, e, maxLen = 24) {
   const pts = poly.map(q => q.slice()), T = THREE.ShapeUtils.triangulateShape(pts.map(q => new THREE.Vector2(q[0], q[1])), []); const mids = new Map(); let tris = T.map(t => t.slice()), go = true, guard = 0;
-  const mp = (a, b) => { const A = pts[a], B = pts[b]; if (Math.hypot(A[0] - B[0], A[1] - B[1]) <= (kind === 2 ? lotGrain(A, B, maxLen) : maxLen)) return -1; const k = a < b ? a + ',' + b : b + ',' + a; let i = mids.get(k); if (i === undefined) { i = pts.length; pts.push([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]); mids.set(k, i); } return i; };
+  const mp = (a, b) => { const A = pts[a], B = pts[b]; if (Math.hypot(A[0] - B[0], A[1] - B[1]) <= (kind >= 2 ? lotGrain(A, B, maxLen) : maxLen)) return -1; const k = a < b ? a + ',' + b : b + ',' + a; let i = mids.get(k); if (i === undefined) { i = pts.length; pts.push([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]); mids.set(k, i); } return i; };
   while (go && guard++ < 13) { go = false; const o = []; for (const [a, b, c] of tris) { const x = mp(a, b), y = mp(b, c), z = mp(c, a); if (x < 0 && y < 0 && z < 0) { o.push([a, b, c]); continue; } go = true; if (x >= 0 && y >= 0 && z >= 0) o.push([a, x, z], [x, b, y], [z, y, c], [x, y, z]); else if (x >= 0 && y >= 0) o.push([x, b, y], [a, x, y], [a, y, c]); else if (y >= 0 && z >= 0) o.push([y, c, z], [a, b, y], [a, y, z]); else if (x >= 0 && z >= 0) o.push([a, x, z], [x, b, c], [x, c, z]); else if (x >= 0) o.push([a, x, c], [x, b, c]); else if (y >= 0) o.push([a, b, y], [a, y, c]); else o.push([a, b, z], [z, b, c]); } tris = o; }
   const b0 = m.n; for (const q of pts) m.v(q[0], H(q[0], q[1]), q[1], kind, 0, 0, e); for (const [a, b, c] of tris) { const A = pts[a], B = pts[b], C = pts[c], s = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); s > 0 ? m.i.push(b0 + a, b0 + c, b0 + b) : m.i.push(b0 + a, b0 + b, b0 + c); }
 }
@@ -86,7 +91,12 @@ export class Ground {
     // a street's width round every block is roadway, whether or not a sheet gives it a name; what is left over is open land
     { const g = T.g; g.globalCompositeOperation = 'lighten'; g.strokeStyle = g.fillStyle = 'rgb(1,0,0)'; g.lineWidth = 2 * 15.5; for (const b of W.blocks) { g.beginPath(); b.p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); g.stroke(); } }
     // road surface
-    const near = new GM(), H = (x, z) => W.terr(x, z), N = 236, M = 200; const x0 = NEAR[0], z0 = NEAR[1], w = NEAR[2] - x0, d = NEAR[3] - z0; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const x = x0 + w * i / N, z = z0 + d * j / M; near.v(x, H(x, z) - lot(x, z), z, 0, 0, 0); } for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; near.i.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
+    const near = new GM(), H = (x, z) => W.terr(x, z), N = 236, M = 200; const x0 = NEAR[0], z0 = NEAR[1], w = NEAR[2] - x0, d = NEAR[3] - z0; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const x = x0 + w * i / N, z = z0 + d * j / M; near.v(x, H(x, z) - lot(x, z), z, 0, 0, 0); } /* No roadway under the lots: from the balloon the two surfaces would flicker, and behind the park gate the ground lies lower than the street. */ const pk = W.park.p, at = (i, j) => [x0 + w * i / N, z0 + d * j / M];
+    for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) {
+      const a = j * (N + 1) + i, q = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)], b = W.blockAt(...q[0]); if (b && q.every(c => inPoly(...c, b.p) && polyDist(...c, b.p) > .5) && !b.p.some(c => inPoly(...c, q))) continue;
+      if (!q.some(c => inPoly(...c, pk)) && !pk.some(c => inPoly(...c, q))) { near.i.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); continue; }
+      for (const t of [[q[0], q[1], q[3]], [q[3], q[1], q[2]]]) for (const p of without(t, pk)) { const k = p.map(c => near.v(c[0], H(...c), c[1], 0, 0, 0)); for (let e = 2; e < k.length; e++) near.i.push(k[0], k[e - 1], k[e]); }
+    }
     this.raised = near;
     const lines = fronts(W.houses), shops = W.houses.filter(h => 'STRNLDEIV'.includes(h.k) && !SHOPS[h.x + ',' + h.z] && h.s - [-h.r[0][0], -h.r[0][1], h.r[0][2], h.r[0][3]][h.f ?? 3] < 3.5);
     for (const b of W.blocks) this.block(near, b, shops, lines); this.mat = this.material(); this.near = near;
