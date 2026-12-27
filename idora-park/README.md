@@ -64,7 +64,8 @@ Judgements worth knowing about:
   `coalyard.js`. The first lines of each file say what is measured, from what, and what is guessed.
 - **Shops.** `stores.js` has a table of 45 buildings with their shopfronts. A name goes over a door only if the 1910 directory lists
   somebody at that house number. Otherwise the board says what the map says, or stays blank. Lettering and windows are typical.
-- **Conversations.** Every one is invented; the news in them isn't. No real person is given words they didn't say.
+- **Conversations.** Every one is invented; the news in them isn't. No real person is given words they didn't say. The voices are
+  computer-made, and the About page says so.
 - **Figure 8.** The course is the survey's. The heights of both laps are read off the 1910 panorama. The last turn is
   hidden there, so its shape is a guess. A row of low white boards and a dark, boat-like shape by its north loop in
   that photograph are unexplained and are not modelled.
@@ -77,9 +78,20 @@ Judgements worth knowing about:
   2.4 m up, because the ground falls away there. It also seems to draw a wall along the wing's south side; that stretch
   is left open, since there is no other way on to the skating floor. The bar and benches are guesses.
 - **Social Whirl.** Name, round shape and height are the survey's. The entrance, the spinning floor and its padded rim
-  are guesses.
+  are guesses, after the Human Roulette Wheel of 1907 on Coney Island. So are the people on it and the applause for the last
+  one: what I found about such wheels doesn't mention a prize. A ride called Social Whirl at Whitley Bay in England was a Virginia
+  Reel (rcdb.com/1952.htm), a sloping track with spinning cars; that wouldn't fit into Idora's round house with its 14 ft eaves.
+- **The midway.** The survey letters four of the booths and a drawing of 1910 the other two. What stands in them is typical of the
+  time, not documented here: box ball after a photograph of 1910 and an advertisement of 1907, both from Indiana, a gallery with
+  ducks on chains and pump rifles, a photographer's paper moon. The striker is an addition of mine.
+- **Penny Arcade.** The survey letters the whole wing "Concessions". Which hall was the arcade is a guess, and so is everything in it.
+  The machines are of kinds in a guide by the Mills Novelty Company, Chicago, of about 1907 (its dearest set, for $5,000), without
+  their makers' names. The picture machines are 75 in tall, 18 in wide, like one in The Henry Ford. The ball game with canvas cats is
+  known to me only from later midways (1942, 1957), so it is imagined for 1912.
 - **Race-course infield.** No source shows how people reached the flying swing and the balloon inside the track. Here
   they walk beneath the station platform.
+- **Room for riders.** On the survey the Figure 8 crosses over itself and the race course runs through its own pavilion. Timbers that
+  would hit a rider are left out (`sparing` and `room` in `kit.js`), and the levels of the crossings are mine.
 - **Theatre.** The survey says wood frame, a postcard shows brick. Brick is modelled and the card says so.
 - **Streetcars.** Bodies follow Oakland car 352 (St. Louis Car Co., 1911), which survives at the Western Railway
   Museum. The red comes from a tinted postcard. Double track the length of Shattuck, stop positions and headways are
@@ -93,7 +105,7 @@ Judgements worth knowing about:
 - `app.js` builds everything in steps (so the page keeps painting), then `world(dt)` moves it and `draw()` renders.
   Three quality tiers; `tuner.js` picks one, then trades picture size and tier against the frame time and climbs back.
 - `mat.js`, `tex.js`: one material for the whole world, with procedural texture layers. No image textures.
-- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 1,973 surveyed buildings, the rest filled in.
+- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 1,947 surveyed buildings and 43 water towers, the rest filled in.
   `LAND` in `landmarks.js` lists the 61 buildings made by hand by the position of their footprint, `bungalow.js` among them.
   Each gets the frame of the surveyed footprint (street front toward +z) and is called twice, for close up and for far away.
   Such a building can add its own walls, floors and steps, and keep poles, fences and trees off its walk. `T.towers` keeps the
@@ -108,14 +120,42 @@ Judgements worth knowing about:
   `lines.js`, turns them to each other and puts each line over the speaker's head. The least heard comes first, then what
   belongs to the place. Attendants call out, and the conductor announces the stops. `COMPANY` in `crowd.js` stands a pair of
   people at each sight in town. The switch is under More, or C.
+- `booths.js`, `games.js`, `gamesound.js`: the midway. `booths.js` builds what stands still; `games.js` has the people at play and
+  everything that moves. Each game is a small script (a generator) that goes round and round, and `reach()` bends an arm until the
+  hand is where it should be. A pose that the arms can't take shows in `check.mjs games`. `gamesound.js` computes the noises.
+- `arcade.js`, `pennies.js`, `rag.js`: the Penny Arcade and the four booths beside it. `arcade.js` builds the room and the counters,
+  `pennies.js` the people and whatever moves, with the same scripts as the midway's games. Some talks wait for what is done: a group may
+  have `ready`, `cue`, `hold` and `done`, which `talk.js` calls. `rag.js` holds the piano's roll, and its keys go down with the notes.
+- `whirl.js`: the company on the Social Whirl, eleven riders and a mother on the bench. They go through six rounds (`ROUNDS`), each with
+  its own talk and its own winner. Where somebody will come to rest is worked out before they let go, so that nobody slides into
+  anybody else, and on foot they find their way round those who sit on a small net of rings and spokes. A visitor who rides gets the
+  place next to the sailor. What they say is `WHIRL` and `CRIES` in `lines.js`, with a letter for each of them.
 - `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
 - `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
-- `sound.js`: everything is synthesized, including the band and the carousel organ. The crowd is a murmur without words.
+- `sound.js`: synthesizes everything but the voices, the band and the carousel organ included. The crowd is a murmur mixed from
+  the recorded lines, too many at once to follow.
+- `carsound.js`: the streetcars, worked out from their machinery: gears, motors, wheels, rail joints, air pump, brakes, gong and bell. In the
+  workbench `CARS()` draws a car's arrival and departure as a picture of its sound.
+- `voices.js`, `spoken.js`, `voices/`: the recordings. One file for each conversation, attendant and the conductor, fetched when it is
+  about to be needed; `spoken.js` says where each line begins. The voice sets the pace of a conversation. With the sound off, or
+  without a recording, the captions stay up for as long as they take to read.
 - `ui.js`, `map.js`, `guide.js`, `tour.js`: tickets, map (the 1911 sheet itself), cards, photo wipes, three-minute tour.
   Cards for places in town are in `TOWN`, and the visitor can open one within 17 m of its `at` line.
 
 - Walls (`P.solid`, `P.bar`) can be given a height range, so a rail stops people on a platform but not those beneath it.
   The crowd keeps to the walking map in `nav.js`; the visitor is tested against the walls themselves.
+
+## Voices
+`idora-park/tools/voices/` records them with Kokoro-82M, an open speech model (Apache 2.0) that runs in Chrome on this computer.
+`cast.js` has the 32 voices, who speaks in which conversation, and the words the model says wrong. After a change in `lines.js` or
+`cast.js`:
+
+    node idora-park/tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything (3 minutes)
+    node idora-park/tools/voices/record.mjs <kit> crowd             # the murmur, mixed from all of them
+
+The kit is about 380 MB and isn't in this repository; the first lines of `record.mjs` say what belongs in it and where it comes from.
+`takes.json` keeps a fingerprint of the words each recording was made from, so `check.mjs voices` notices when one is out of date.
+Don't use the voices that come with macOS here: Apple allows those only for personal use.
 
 ## Phones
 A phone starts on the `light` tier but gets more dots to the inch than a big screen (`resize()` in `app.js`), and the frame
@@ -124,10 +164,11 @@ depths. Apple's iPhone simulator can't, and drew everything in shade, so in that
 
 ## Checking changes
 `node idora-park/tools/check.mjs` runs the world in headless Chrome (it needs Google Chrome installed at its usual place on a Mac)
-and takes about 45 seconds. It looks for walls you can walk through and floors you can fall through, walks the visitor
+and takes about two minutes. It looks for walls you can walk through and floors you can fall through, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
-passengers for several simulated minutes. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
-the stops called.
+passengers for several simulated minutes. It measures the room around every rider's head, and keeps the people on the sidewalks out of
+walls, trunks and poles. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
+the stops called, plays every recording, and watches three minutes of play on the midway.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
 `BENCH(n)` times frames, `PH(id)` lines up a photograph. `idora-park/tools/shot.mjs` drives either page in headless Chrome:

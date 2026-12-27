@@ -16,6 +16,9 @@ import { Transit } from './transit.js';
 import { makeFigures } from './people.js';
 import { Nav } from './nav.js';
 import { Crowd } from './crowd.js';
+import { Games } from './games.js';
+import { pennies } from './pennies.js';
+import { Company } from './whirl.js';
 import { Traffic } from './traffic.js';
 import { Fares } from './fares.js';
 import { Animals } from './animals.js';
@@ -56,9 +59,10 @@ export class App {
     const rides = this.rides = new Rides(park); let k = 0; for (const n of rides.build()) yield [names[n] || 'Raising the rides', .50 + .012 * k++];
     yield ['Running out the Shattuck Avenue cars', .64]; const transit = this.transit = new Transit(scene, W, town, fit, mat); for (const _ of transit.build()) yield null;
     yield ['Letting in the crowd', .70]; const figs = this.figs = makeFigures(scene), nav = this.nav = new Nav(park, W, town), crowd = this.crowd = new Crowd({ scene, P: park, W, nav, rides, transit, figs, mat }); for (const _ of crowd.build(tier.crowd)) yield null;
+    yield ['Loading the rifles', .78]; const games = this.games = new Games({ scene, P: park, W, nav, crowd, figs }); for (const _ of games.build(tier.crowd)) yield null; pennies(games); this.whirl = new Company({ P: park, ride: rides.whirl, crowd, figs, games }).build();
     yield ['Feeding the bears', .80]; this.animals = new Animals({ scene, P: park, W, nav, crowd, figs, mat }); const traffic = this.traffic = new Traffic({ scene, W, P: park, crowd, figs, transit, mat }); for (const _ of traffic.build(tier.traffic)) yield null;
     yield ['Painting the signs', .85]; ground.finish(scene); ground.grass(scene); farLand(scene, W); fit.signs.build(scene); for (const c of transit.cars) c.sign.material = fit.signs.mat; fit.bulbs.build(scene); fit.wires.build(scene);
-    yield ['Planting the trees', .90]; const trees = this.trees = new Trees(scene, W); for (const t of town.trees) if (t.keep || town.open(t.x, t.z)) trees.add(t.sp, t.x, t.z, t.s, t); town.streetTrees(trees); park.finish(trees); this.farTown = new FarTown(scene, W, mat, trees); trees.build(); this.nav.posts(trees.trunks()); this.nav.posts(town.posts.map(p => [p[0], p[1], .13])); this.fares = new Fares({ transit, crowd, W, trees, town, traffic }); this.fares.build(tier.crowd);
+    yield ['Planting the trees', .90]; const trees = this.trees = new Trees(scene, W); for (const t of town.trees) { const p = t.keep ? [t.x, t.z] : town.open(t.x, t.z) && (W.blockAt(t.x, t.z) || !W.blockAt(t.x, t.z, 2.4)) /* not in the middle of the sidewalk */ && town.rootFor(t.x, t.z, 'shrub rose fern hydrangea'.includes(t.sp) ? .3 : 1.3); if (p) trees.add(t.sp, p[0], p[1], t.s, t); } town.streetTrees(trees); park.finish(trees); this.farTown = new FarTown(scene, W, mat, trees); trees.build(); this.nav.posts(trees.trunks()); this.nav.posts(town.posts.map(p => [p[0], p[1], .13])); this.fares = new Fares({ transit, crowd, W, trees, town, traffic }); this.fares.build(tier.crowd);
     yield ['Wiring the lamps', .95]; const lv = lightVolume(fit.townLamps, [-1005, -6, -955], [595, 26, 455], [200, 6, 176], 38, 1.6); G.lvT.value = lv.tex; G.lvTa.value.copy(lv.a); G.lvTb.value.copy(lv.b); const pv = lightVolume(fit.bulbs.lamps, [-275, -8, -347], [55, 40, -20], [132, 22, 120], 13, 2.4); G.lvP.value = pv.tex; G.lvPa.value.copy(pv.a); G.lvPb.value.copy(pv.b);
     this.quality(this.tier); this.ready = true; yield ['Opening the park', .98];
   }
@@ -76,14 +80,14 @@ export class App {
   /** Fit the drawing buffer to the element, within the tier's budget and the current adaptive scale. A phone's screen is small and fine, so it gets more dots to the inch. */
   resize() {
     const c = this.canvas, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight, q = this.q || TIERS[this.tier]; let k = Math.min(devicePixelRatio || 1, w * h < 5e5 ? Math.max(q.dpr, 1.8) : q.dpr) * this.scale; k = Math.min(k, Math.sqrt(q.px * 1e6 / (w * h))); const W = Math.max(64, Math.round(w * k)), H = Math.max(64, Math.round(h * k));
-    this.r.setSize(W, H, false); this.post?.size(W, H); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.bw = W; this.bh = H; if (this.fit?.bulbs?.mat) this.fit.bulbs.mat.uniforms.H.value = H; Wires.mat.uniforms.res.value.set(W, H);
+    this.r.setSize(W, H, false); this.post?.size(W, H); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.bw = W; this.bh = H; if (this.fit?.bulbs?.mat) this.fit.bulbs.mat.uniforms.H.value = H; Wires.mat.uniforms.res.value.set(W, H); G.uRes.value.set(W, H);
   }
   /** Move the world on by dt seconds. The camera must already be placed. */
   world(dt, all) {
     const { cam, hour: h } = this; this.t += dt; const t = this.t; cam.updateMatrixWorld(); this.sky.update(h, this.sun, this.scene, all); G.uNight.value = G.uLamp.value = this.sky.night; G.uTime.value = t;
     if (all) { let n = 0; while ((!this.town.update(cam, 1e9) || this.town.job) && n++ < 400); for (let i = 0; i < 30; i++) this.town.update(cam, 1e9); } else this.town.update(cam, this.budget);
     this.town.tick(t); this.trees.update(cam, all); this.ground.uCam.value.copy(cam.position); const am = 6 * lerp(.04, 1, clamp((this.sky.elev + 6) / 14)); Wires.amb.value.set(am, am, am); if (this.animals.gu) this.animals.gu.amb.value?.setScalar?.(am * .84);
-    if (dt || all) { this.rides.update(dt, t); this.transit.update(dt, t, cam); this.crowd.update(dt, t, cam, h, this.music); this.fares.update(dt, t, cam, this.crowd.level); this.traffic.update(dt, t, cam, h, this.crowd.level); this.animals.update(dt, t, cam, h); }
+    if (dt || all) { this.rides.update(dt, t); this.transit.update(dt, t, cam); this.crowd.update(dt, t, cam, h, this.music); this.fares.update(dt, t, cam, this.crowd.level); this.games.update(dt, t, cam, h, this.crowd.level, exposureAt(this.sky.elev) * this.expo); this.whirl.update(dt, t, cam, h, this.crowd.level); this.traffic.update(dt, t, cam, h, this.crowd.level); this.animals.update(dt, t, cam, h); }
   }
   draw(all) { this.figs.flush(this.cam, this.q.near, this.q.mid); this.sun.update(this.cam, all); this.post.exposure = exposureAt(this.sky.elev) * this.expo; this.r.info.reset(); this.post.render(this.scene, this.cam, this.t); }
 }

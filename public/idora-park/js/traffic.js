@@ -4,7 +4,7 @@ import { L } from './mat.js';
 import { Geo } from './geo.js';
 import { buggy, touring, wheel, loft, curve, tufted } from './forms.js';
 import { smoothLine, resample, STEELC } from './town.js';
-import { Figures, Pose } from './people.js';
+import { Figures, Pose, seat, HIP } from './people.js';
 import { frameM } from './rides1.js';
 import { STREETS, WALK, RAISE } from './world.js';
 import { doorsteps } from './fares.js';
@@ -17,9 +17,9 @@ export function wagon(g, o = {}) {
   g.mat(L.GOLD, 0xf0d890, 240); for (const s of [-1, 1]) { const x = s * .665; for (const [y0, y1, z0, z1] of [[1.22, 1.25, .2, 1.66], [2.2, 2.23, .2, 1.66], [1.22, 2.23, .2, .23], [1.22, 2.23, 1.63, 1.66]]) g.box(Math.min(x, x + s * .006), y0, z0, Math.max(x, x + s * .006), y1, z1); } g.mat(L.ENAMEL, wc); for (const s of [-1, 1]) loft(g, curve([[s * .32, .55, -.95], [s * .42, .66, -1.45], [s * .37, .98, -2.1], [s * .31, 1.02, -2.95]], 3), Array(10).fill([.024, .024]), 5);
 }
 const KINDS = {
-  auto: { n: 3, make: (g, i) => touring(g, { col: [0x5a1a18, 0x1e2c3c, 0x24362a][i], nowheels: true, top: i !== 1 }), wheels: [[-.70, -1.22], [.70, -1.22], [-.70, 1.28], [.70, 1.28]].map(([x, z]) => [x, .44, z, 'a']), seats: [[-.24, .84, .20], [.24, .84, .20], [-.25, .88, 1.15], [.25, .88, 1.15]], v: [5.4, 8.2], L: 3.4, box: [.86, -1.85, 1.95] },
-  buggy: { n: 2, make: (g, i) => buggy(g, { col: [0x2a2622, 0x243a34][i], wheels: [0x8c2e20, 0xc8963a][i], nowheels: true, hood: i === 0 }), wheels: [[-.68, .50, -.62, 'b'], [.68, .50, -.62, 'b'], [-.68, .58, .62, 'c'], [.68, .58, .62, 'c']], seats: [[-.17, 1.14, .30], [.17, 1.14, .30]], v: [2.6, 3.7], L: 4.2, horse: -2.12, box: [.8, -3.35, 1.25] },
-  wagon: { n: 2, make: (g, i) => wagon(g, { col: [0x2f5a48, 0x8a2f24][i], wheels: [0xd8a23c, 0xe8d8b0][i] }), wheels: [[-.78, .46, -.85, 'd'], [.78, .46, -.85, 'd'], [-.78, .58, .95, 'c'], [.78, .58, .95, 'c']], seats: [[0, 1.42, -.2]], v: [1.9, 2.8], L: 4.8, horse: -2.35, box: [.86, -3.6, 1.85] },
+  auto: { n: 3, make: (g, i) => touring(g, { col: [0x5a1a18, 0x1e2c3c, 0x24362a][i], nowheels: true, top: i !== 1 }), wheels: [[-.70, -1.22], [.70, -1.22], [-.70, 1.28], [.70, 1.28]].map(([x, z]) => [x, .44, z, 'a']), seats: [[-.24, .84, .20, .22], [.24, .84, .20, .22], [-.25, .88, 1.15, .26], [.25, .88, 1.15, .26]], v: [5.4, 8.2], L: 3.4, box: [.86, -1.85, 1.95] },
+  buggy: { n: 2, make: (g, i) => buggy(g, { col: [0x2a2622, 0x243a34][i], wheels: [0x8c2e20, 0xc8963a][i], nowheels: true, hood: i === 0 }), wheels: [[-.68, .50, -.62, 'b'], [.68, .50, -.62, 'b'], [-.68, .58, .62, 'c'], [.68, .58, .62, 'c']], seats: [[-.17, 1.14, .30, .16], [.17, 1.14, .30, .16]], reach: .8, v: [2.6, 3.7], L: 4.2, horse: -2.12, box: [.8, -3.35, 1.25] },
+  wagon: { n: 2, make: (g, i) => wagon(g, { col: [0x2f5a48, 0x8a2f24][i], wheels: [0xd8a23c, 0xe8d8b0][i] }), wheels: [[-.78, .46, -.85, 'd'], [.78, .46, -.85, 'd'], [-.78, .58, .95, 'c'], [.78, .58, .95, 'c']], seats: [[0, 1.42, -.2, .30]], v: [1.9, 2.8], L: 4.8, horse: -2.35, box: [.86, -3.6, 1.85] },
 };
 const WR = { a: [.44, { col: 0xd8c8a0, spokes: 12, w: .06, rubber: .055, seg: 22 }], b: [.50, { col: 0x8c2e20 }], c: [.58, { col: 0x8c2e20 }], d: [.46, { col: 0xd8a23c, spokes: 12 }] };
 export class Traffic {
@@ -47,7 +47,7 @@ export class Traffic {
     for (const [k, K] of Object.entries(KINDS)) for (let i = 0; i < K.n; i++) { const g = new Geo(32768); K.make(g, i); const n = this.list.filter(v => v.kind === k && v.i === i).length; if (n) this.inst[k + i] = this.mesh(g, n, k + i); yield k + i; }
     this.wh = {}; for (const [k, [R, o]] of Object.entries(WR)) if (count[k]) { const g = new Geo(4096); wheel(g, 0, 0, 0, R, o); this.wh[k] = this.mesh(g, count[k], 'wheel' + k); }
     // people and horses
-    const C = this.crowd; for (const v of this.list) { v.folk = []; v.K.seats.forEach((s, j) => { if (v.park ? r() > .06 : j ? r() > .55 : false) return; const f = C.one(j ? C.who(.14) : 'man', { q: v.q }); f.a[30] = 0; f.seat = s; f.driver = !j && !v.park; v.folk.push(f); }); if (v.K.horse) { const h = this.figs.add('horse' + (v.kind === 'wagon' && r.chance(.6) ? 2 : r.int(0, 2)), { s: r.range(.96, 1.08) }); h.ph = r() * 6; h.sd = r() * 9; h.a[23] = !v.folk.some(f => f.driver) ? 0 : v.kind === 'wagon' ? 2 : 1; v.h = h; } }
+    const C = this.crowd; for (const v of this.list) { v.folk = []; v.K.seats.forEach((s, j) => { if (v.park ? r() > .06 : j ? r() > .55 : false) return; const f = C.one(j ? C.who(.14) : 'man', { q: v.q }); f.a[30] = 0; f.seat = s; seat(f, s[3], v.K.reach); f.driver = !j && !v.park; v.folk.push(f); }); if (v.K.horse) { const h = this.figs.add('horse' + (v.kind === 'wagon' && r.chance(.6) ? 2 : r.int(0, 2)), { s: r.range(.96, 1.08) }); h.ph = r() * 6; h.sd = r() * 9; h.a[23] = !v.folk.some(f => f.driver) ? 0 : v.kind === 'wagon' ? 2 : 1; v.h = h; } }
     this.festoons(); yield 'festoons';
   }
   mesh(g, n, name) { const m = new THREE.InstancedMesh(g.build(), this.mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.name = name; this.scene.add(m); return m; }
@@ -65,9 +65,9 @@ export class Traffic {
       if (v.lane) { const p = v.lane.p, i = Math.min(p.length - 2, Math.floor(v.s / ST)), k = v.s / ST - i, a = p[i], b = p[i + 1], x = lerp(a[0], b[0], k), z = lerp(a[1], b[1], k), dx = lerp(a[2], b[2], k), dz = lerp(a[3], b[3], k), y = this.W.terr(x, z), y2 = this.W.terr(x + dx, z + dz), l = Math.hypot(dx, y2 - y, dz); frameM(v.m, [x, y + .012 + (v.kind === 'auto' ? Math.sin(t * 31 + v.dist) * .0025 : Math.sin(v.dist * 3) * .006), z], [dx / l, (y2 - y) / l, dz / l], 0); }
       const e = v.m.elements, D = Math.hypot(e[12] - px, e[14] - pz), vis = v.vis = D < 330 && on(v) && !KEEP.out(e[12], e[14]); if (v.h) { v.h.on = vis; } for (const f of v.folk) f.on = vis && D < 160; if (!vis) continue; const key = v.kind + v.i, n = cnt[key] = (cnt[key] ?? -1) + 1; this.inst[key].setMatrixAt(n, v.m); if (D < 150) for (const w of v.K.wheels) { const [x, y, z, k] = w, j = wc[k] = (wc[k] ?? -1) + 1; R.makeRotationX(-v.dist / WR[k][0]); if (x < 0) { const q = R.elements; for (const c of [0, 8]) { q[c] *= -1; q[c + 1] *= -1; q[c + 2] *= -1; } } R.setPosition(x, y, z); V.multiplyMatrices(v.m, R); this.wh[k].setMatrixAt(j, V); }
       if (v.h) { Figures.ride(v.h, v.m, 0, 0, v.K.horse, 0); if (D < 90) { v.h.ph = v.dist * 2.9; const amp = clamp(v.v / 2.2); Pose.trot(v.h.a, v.h.ph, amp); if (amp < .1) { v.h.a[20] = .10 * Math.sin(t * .4 + v.h.sd) + .06; v.h.a[21] = .05; v.h.a[22] = .25 * Math.sin(t * 1.3 + v.h.sd) * Math.max(0, Math.sin(t * .31 + v.h.sd)); } } }
-      if (D < 160) for (const f of v.folk) { const s = f.seat; Figures.ride(f, v.m, s[0], s[1] + .10 - .92 * f.s, s[2], 0); if (D < 70) { Pose.sit(f.a, t, f.sd); if (f.driver) { f.a[16] = .85; f.a[17] = .8; f.a[18] = .75; f.a[19] = .8; f.a[23] *= .4; } } }
+      if (D < 160) for (const f of v.folk) { const s = f.seat; Figures.ride(f, v.m, s[0], s[1], s[2], 0, HIP - .92 * f.s); if (D < 70) { Pose.sit(f.a, t, f.sd); Pose.knees(f); if (f.driver) { f.a[16] = .85; f.a[17] = .8; f.a[18] = .75; f.a[19] = .8; f.a[23] *= .4; } } }
     }
     for (const [k, m] of Object.entries(this.inst)) { m.count = (cnt[k] ?? -1) + 1; m.instanceMatrix.needsUpdate = m.count > 0; m.visible = m.count > 0; } for (const [k, m] of Object.entries(this.wh)) { m.count = (wc[k] ?? -1) + 1; m.instanceMatrix.needsUpdate = m.count > 0; m.visible = m.count > 0; }
   }
-  trainAt(x) { const T = this.transit; for (const id of ['s55+', 's55-']) for (const c of T.lanes[id].cars) { if (c.lead) continue; const e = c.m.elements, dir = id === 's55+' ? 1 : -1, d = (x - e[12]) * dir; if (d < 100 && d > -62 && (c.v > .5 || d < 24)) return true; } return false; }
+  trainAt(x) { const T = this.transit; for (const id of ['s55+', 's55-']) for (const c of T.lanes[id].cars) { if (c.lead) continue; const e = c.m.elements, dir = id === 's55+' ? 1 : -1, d = (x - e[12]) * dir; if (d < 100 && d > -50 && (c.v > .5 || d < 18)) return true; } return false; }
 }

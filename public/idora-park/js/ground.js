@@ -90,11 +90,13 @@ export class Ground {
   block(m, b, shops, lines) {
     const H = this.W.terr.bind(this.W), D = [0, 1.1, WALK - .15, WALK, WALK + .02, WALK + .5], { r, key } = rings(b.p, D), n = r[0].length; let run = 0; const full0 = b.id === 'park' ? 1 : 0;
     for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n, a = r[0][i], c = r[0][j], l = Math.hypot(c[0] - a[0], c[1] - a[1]), lo = Math.hypot(r[3][j][0] - r[3][i][0], r[3][j][1] - r[3][i][1]), k = Math.max(1, Math.ceil(Math.max(l, lo) / 12)); if (lo < 1e-3) continue;
+      const j = (i + 1) % n, a = r[0][i], c = r[0][j], l = Math.hypot(c[0] - a[0], c[1] - a[1]), lo = Math.hypot(r[3][j][0] - r[3][i][0], r[3][j][1] - r[3][i][1]), tight = this.W.near(b).some(o => polyDist(...a, o.p) < WALK * 3 || polyDist(...c, o.p) < WALK * 3), k = Math.max(1, Math.ceil(Math.max(l, lo) / (tight ? 1.2 : 12))); if (lo < 1e-3) continue; /* no sidewalk where the next lot begins without a street; where two walks run together each keeps to its own side, and one lies a hair higher where they touch */
       for (let q = 0; q < k; q++) {
         const t0 = q / k, t1 = (q + 1) / k, P = (e, t) => [lerp(r[e][i][0], r[e][j][0], t), lerp(r[e][i][1], r[e][j][1], t)], mx = P(1, (t0 + t1) / 2); let full = full0; if (!full) for (const s of shops) if (Math.abs(s.x - mx[0]) < 16 && Math.abs(s.z - mx[1]) < 16 && Math.hypot(s.x - mx[0], s.z - mx[1]) < 15) { full = 1; break; } if (!full) for (const [A, B] of lines) if (Math.abs(A[0] - mx[0]) < 60 && Math.abs(A[1] - mx[1]) < 60 && segDist(...mx, A, B) < 7.2) { full = 1; break; }
+        const mid = (e, f) => { const u = P(e, (t0 + t1) / 2), w = P(f, (t0 + t1) / 2); return [(u[0] + w[0]) / 2, (u[1] + w[1]) / 2]; }, off = (e, f, pad) => tight && this.W.beside(b, ...mid(e, f), pad), up = (e) => { const o = tight && this.W.beside(b, ...mid(e, e + 1), WALK); return o && o.id > b.id ? .02 : 0; };
         const s0 = run + lo * t0, s1 = run + lo * t1, top = (e, t, y, kd = 1, dd) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], kd, dd ?? WALK - D[e], t === t0 ? s0 : s1, full); };
-        for (let e = 0; e < 3; e++) { const A = top(e, t0, RAISE), B = top(e, t1, RAISE), C = top(e + 1, t1, RAISE), F = top(e + 1, t0, RAISE); m.i.push(A, B, C, A, C, F); }
+        for (let e = 0; e < 3; e++) { if (off(e, e + 1, Math.max(0, (D[e] + D[e + 1]) / 2 - .3))) continue; const y = RAISE + up(e), A = top(e, t0, y), B = top(e, t1, y), C = top(e + 1, t1, y), F = top(e + 1, t0, y); m.i.push(A, B, C, A, C, F); }
+        if (off(3, 4, WALK - .02)) continue;
         const nx = (P(3, t1)[1] - P(3, t0)[1]) / lo * k, nz = -(P(3, t1)[0] - P(3, t0)[0]) / lo * k, side = (e, t, y) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], 1, .05, t === t0 ? s0 : s1, full, nx, 0, nz); }; { const A = side(3, t0, RAISE), B = side(3, t1, RAISE), C = side(4, t1, -.03), F = side(4, t0, -.03); m.i.push(A, B, C, A, C, F); }
         { const A = top(4, t0, .012, 1, .05), B = top(4, t1, .012, 1, .05), C = top(5, t1, .006, 1, .05), F = top(5, t0, .006, 1, .05); m.i.push(A, B, C, A, C, F); }
       } run += lo;

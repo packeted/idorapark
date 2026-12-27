@@ -1,10 +1,10 @@
 // Passengers. People wait at the kerb, walk out when a car stops for them, pay the conductor and find a seat, and get
 // off again further along. The same figures go round: whoever sits down joins the seated passengers that crowd.js looks
 // after, and whoever stands up is taken from them. Nobody appears or vanishes within sight of the visitor.
-import { Figures, Pose } from './people.js';
+import { Figures, Pose, seat, HIP } from './people.js';
 import { RNG, clamp, lerp, KEEP } from './util.js';
-const PI = Math.PI, DOOR = 6.38, PF = .82, FL = .98, HIP = .10;
-const WAIT = 0, OUT = 1, UP = 2, AISLE = 3, RISE = 4, STAND = 5, DOWN = 6, KERB = 7, LEAVE = 8, GONE = 9, COME = 10, BACK = 11;
+const PI = Math.PI, DOOR = 6.38, PF = .82, FL = .98;
+const WAIT = 0, OUT = 1, UP = 2, AISLE = 3, RISE = 4, STAND = 5, DOWN = 6, KERB = 7, LEAVE = 8, GONE = 9, COME = 10, BACK = 11, ON_FOOT = [1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1];
 const STEPS = [[1.98, 0, DOOR], [1.24, .42, DOOR], [.62, PF, DOOR - .05]], PLATFORM = [[.62, PF, DOOR], [.12, PF, 6.02], [-.02, PF, 6.62], [.42, PF, 6.86]];
 const NEAR = 130, along = (P, u) => { const n = P.length - 1, t = clamp(u) * n, i = Math.min(n - 1, Math.floor(t)), k = t - i; return P[i].map((v, j) => lerp(v, P[i + 1][j], k)); };
 const turn = (f, R, k) => { f.r += Math.atan2(Math.sin(R - f.r), Math.cos(R - f.r)) * Math.min(1, k); };
@@ -16,7 +16,7 @@ export class Fares {
     const { transit: T, crowd: C, W, trees, town, r } = this, N = C.nav, up = (x, z) => N.floor(x, z) - W.terr(x, z) > .05, gate = { telegraph: [[-1.5, -186.9], [-20, -180]], shattuck: [[-269.5, -197.2], [-262, -200]] };
     for (const { s, L, x, z, t } of doorsteps(T)) {
       const l = Math.hypot(t[0], t[2]) || 1, dx = t[0] / l, dz = t[2] / l, rx = -dz, rz = dx; let e = 2.6; while (e < 13 && !up(x + rx * e, z + rz * e)) e += .1; if (e >= 13) continue; // no sidewalk to wait on
-      const at = (a, b) => [x + rx * (e + b) + dx * a, z + rz * (e + b) + dz * a], S = { s, at, e, dx, dz, rx, rz, x, z, spots: [], due: r() * 6 }, posts = [...trees.list.map(t => [t.x, t.z, .85]), ...town.posts.map(p => [p[0], p[1], .55])].filter(p => Math.hypot(p[0] - x, p[1] - z) < 26);
+      const at = (a, b) => [x + rx * (e + b) + dx * a, z + rz * (e + b) + dz * a], S = { s, at, e, dx, dz, rx, rz, x, z, spots: [], foot: [], due: r() * 6 }, posts = [...trees.list.map(t => [t.x, t.z, .85]), ...town.posts.map(p => [p[0], p[1], .55])].filter(p => Math.hypot(p[0] - x, p[1] - z) < 26);
       for (const k of [1, -1]) { let d = 0; while (d < 90) { const p = at(k * (d + 4), 1.7); if (!up(...p)) break; d += 4; } if (!S.run || d > S.run) { S.run = d; S.way = k; } }
       for (let a = -3.9; a < 3.1; a += .72) { const A = a + r.range(-.14, .14), b = r.range(.34, .62), p = at(A, b); if (up(...p) && !posts.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < q[2])) S.spots.push({ p, f: null }); }
       const park = s.name === 'Idora Park', inner = park && Math.hypot(at(0, 0)[0] + 130, at(0, 0)[1] + 190) < 138; if (inner) S.gate = gate[L.id]; S.n = Math.min(S.spots.length, Math.max(1, Math.round((park ? 7 : r.pick([1, 2, 2, 3, 4])) * Math.min(1, .35 + mul * .65)))); s.fare = S; this.stops.push(S);
@@ -36,13 +36,17 @@ export class Fares {
   /** Walk toward a point; true on arrival. */
   walk(f, x, z, dt, v = f.sp, tol = .12) {
     const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz); if (d < tol) return true; let vx = dx / d, vz = dz / d; const me = this.eye; if (me && this.crowd.solidMe) { const mx = f.x - me[0], mz = f.z - me[1], q = Math.hypot(mx, mz) || 1; if (q < 1.25) { const w = (1.25 - q) * 2.6, s = Math.sign(mx * vz - mz * vx) || 1; vx += mx / q * w + vz * s * w * .7; vz += mz / q * w - vx * s * w * .7; } }
-    const l = Math.hypot(vx, vz) || 1, st = Math.min(d, v * dt); f.x += vx / l * st; f.z += vz / l * st; turn(f, Math.atan2(-vx, -vz), dt * 6); f.ph += st * 3.7 / f.s; f.y += (this.crowd.nav.floor(f.x, f.z) - f.y) * Math.min(1, dt * 12); const sp = f.sp; f.sp = v; this.crowd.stride(f); f.sp = sp; Figures.stand(f); return false;
+    // round the others at this stop, on the side that is nearer
+    const foot = f.S?.foot || [], far = Math.min(.85, d * .9 + .3); for (const o of foot) { if (o === f) continue; const X = f.x - o.x, Z = f.z - o.z, e = Math.hypot(X, Z) || .01; if (e < far) { const w = (far - e) * 3.2, k = X * dz - Z * dx < 0 ? -.9 : .9; vx += (X - Z * k) / e * w; vz += (Z + X * k) / e * w; } }
+    const l = Math.hypot(vx, vz) || 1, st = Math.min(d, v * dt * Math.min(1, l)); f.x += vx / l * st; f.z += vz / l * st;
+    for (const o of foot) if (o !== f) { const X = f.x - o.x, Z = f.z - o.z, e = Math.hypot(X, Z) || .01, min = .2 * (f.s + o.s) + .01; if (e < min) { const c = Math.min(min - e, 1.3 * dt) / e; f.x += X * c; f.z += Z * c; } }
+    turn(f, Math.atan2(-vx, -vz), dt * 6); f.ph += st * 3.7 / f.s; f.y += (this.crowd.nav.floor(f.x, f.z) - f.y) * Math.min(1, dt * 12); const sp = f.sp; f.sp = v; this.crowd.stride(f); f.sp = sp; Figures.stand(f); return false;
   }
   idle(f, t) { Pose.idle(f.a, t, f.sd); if (f.par) { f.a[17] = .35; f.a[19] = 1.75; f.a[21] = .02; } }
   /** Move inside a car along [x, y, z] points, facing the way of travel. */
   carry(f, p, ry) { f.lp = p; Figures.ride(f, f.c.m, p[0], p[1], p[2], ry); }
   toward(f, q, dt, v = 1.05) { const p = f.lp, dx = q[0] - p[0], dz = q[2] - p[2], d = Math.hypot(dx, dz); if (d < .05) { p[1] = q[1]; return true; } const st = Math.min(d, v * dt), k = st / d; p[0] += dx * k; p[1] += (q[1] - p[1]) * k; p[2] += dz * k; f.lr ??= 0; const R = Math.atan2(-dx, -dz); f.lr += Math.atan2(Math.sin(R - f.lr), Math.cos(R - f.lr)) * Math.min(1, dt * 7); f.ph += st * 3.7 / f.s; Pose.walk(f.a, f.ph, .75); this.carry(f, p, f.lr); return false; }
-  sitting(f, k, t) { const s = f.st, a = f.a, A = this.tmp; Pose.idle(a, t, f.sd); Pose.sit(A, t, f.sd); for (let i = 12; i < 24; i++) a[i] = lerp(a[i], A[i], k); const R = s[3] || 0; f.lr ??= 0; const ry = f.lr + Math.atan2(Math.sin(R - f.lr), Math.cos(R - f.lr)) * Math.min(1, k * 1.6); Figures.ride(f, f.c.m, lerp(Math.sign(s[0]) * .12, s[0], k), lerp(FL, s[1] + HIP - .92 * f.s, k), s[2], ry); }
+  sitting(f, k, t) { const s = f.st, a = f.a, A = this.tmp; Pose.idle(a, t, f.sd); if (!f.knee) seat(f, .475); Pose.sit(A, t, f.sd); Pose.knees(f, A); for (let i = 12; i < 24; i++) a[i] = lerp(a[i], A[i], k); const R = s[3] || 0; f.lr ??= 0; const ry = f.lr + Math.atan2(Math.sin(R - f.lr), Math.cos(R - f.lr)) * Math.min(1, k * 1.6); Figures.ride(f, f.c.m, lerp(Math.sign(s[0]) * .12, s[0], k), lerp(FL, s[1] + HIP - .92 * f.s, k), s[2], ry); }
   free(c) { const C = this.crowd, taken = new Set(); for (const f of C.carfolk) if (f.c === c && f.k !== undefined) taken.add(f.k); for (const f of this.list) if (f.c === c && f.k !== undefined) taken.add(f.k); if (C.me?.c === c && C.me.k !== undefined) taken.add(C.me.k); return c.seats.map((_, k) => k).filter(k => !taken.has(k)); }
   update(dt, t, cam, lv) {
     const { transit: T, crowd: C, r } = this, px = cam.position.x, pz = cam.position.z, ce = cam.matrixWorld.elements, seen = (x, z, near) => { const dx = x - px, dz = z - pz, d = Math.hypot(dx, dz); return d < near || (d < 75 && dx * -ce[8] + dz * -ce[10] > d * .25); }; this.eye = T.me; this.road.length = 0; const e = Math.min(.1, dt);
@@ -55,11 +59,12 @@ export class Fares {
       if (!here && c.at && c.v > .25) { for (const f of c.line) { f.m = BACK; f.c = null; f.k = undefined; } c.line.length = 0; c.at = null; }
       c.wait = here ? c.line.length + (c.step ? 1 : 0) + c.off.length : 0; if (c.wait && c.hold > 0 && c.hold < .9 && c.ext < 14) { c.ext += dt; c.hold = .9; }
     }
+    for (const S of this.stops) S.foot.length = 0; for (const f of this.list) if (f.on && f.S && ON_FOOT[f.m]) f.S.foot.push(f); C.kerb = this.stops.flatMap(S => S.foot);
     for (let i = this.list.length - 1; i >= 0; i--) {
       const f = this.list[i], c = f.c, S = f.S; if (f.m === GONE) { f.on = false; continue; } const dx = f.x - px, dz = f.z - pz, d2 = dx * dx + dz * dz; f.on = f.q < lv && d2 < 25600 && d2 >= C.room && !KEEP.out(f.x, f.z);
       switch (f.m) {
         case WAIT: if (d2 < 6400 && (f.id + C.tick) % 2 === 0) { this.idle(f, t); turn(f, f.want, dt * 4); Figures.stand(f); } break;
-        case OUT: { if ((f.lag -= dt) > 0) { this.idle(f, t); break; } const q = c.line.indexOf(f), go = q === 0 && !c.step && !c.off.length, kerb = f.out || this.clear(S, f); if (!kerb) { this.idle(f, t); f.lag = .3; break; } if (!f.out) { f.out = 1; if (f.par) this.parasol(f, 0); } this.road.push([f.x, f.z]); const w = this.local(c, go ? STEPS[0][0] : 2.45 + .62 * q, DOOR + (go ? 0 : .5)); if (this.walk(f, w[0], w[1], e, f.sp)) { if (go) { c.line.shift(); c.step = f; f.m = UP; f.u = 0; f.out = 0; this.leaveSpot(f); f.y0 = 0; } else { this.idle(f, t); const D = this.local(c, .6, DOOR); turn(f, Math.atan2(-(D[0] - f.x), -(D[1] - f.z)), dt * 5); Figures.stand(f); } } break; }
+        case OUT: { if ((f.lag -= dt) > 0) { this.idle(f, t); break; } const q = c.line.indexOf(f), go = q === 0 && !c.step && !c.off.length, kerb = f.out || this.clear(S, f); if (!kerb) { this.idle(f, t); f.lag = .3; break; } if (!f.out) { f.out = 1; if (f.par) this.parasol(f, 0); } this.road.push([f.x, f.z]); const w = this.local(c, go ? STEPS[0][0] : 2.2 + .14 * (q % 2), go ? DOOR : DOOR - .95 - .68 * q); if (this.walk(f, w[0], w[1], e, f.sp)) { if (go) { c.line.shift(); c.step = f; f.m = UP; f.u = 0; f.out = 0; this.leaveSpot(f); f.y0 = 0; } else { this.idle(f, t); const D = this.local(c, .6, DOOR); turn(f, Math.atan2(-(D[0] - f.x), -(D[1] - f.z)), dt * 5); Figures.stand(f); } } break; }
         case UP: { f.u += dt / 1.35; f.ph += dt * 4.4; Pose.walk(f.a, f.ph, .9); this.carry(f, along(STEPS, f.u), PI / 2); if (f.u >= 1) { f.m = AISLE; f.pay = .8; f.lr = PI / 2; f.leg = 0; } break; }
         case AISLE: {
           if (f.pay > 0) { f.pay -= dt; Pose.idle(f.a, t, f.sd); f.a[17] = 1.05; f.a[19] = .55; f.a[21] = .02; this.carry(f, f.lp, PI / 2); if (f.pay <= 0) { c.step = null; if (c === T.rider || c === T.mine) { this.taken++; T.events.push({ t: 'fare', c }); } } break; }

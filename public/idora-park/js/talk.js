@@ -1,23 +1,25 @@
-// Who is talking near you: picks people close by who fit a conversation, turns them to each other and puts the words over the speaker's head.
+// Who is talking near you: picks people close by who fit a conversation, turns them to each other, lets them speak and puts the words over the speaker's head.
 import * as THREE from './three.js';
 import { clamp, lerp, smooth, segDist, inPoly } from './util.js';
 import { Figures } from './people.js';
 import { GUIDE, TOWN } from './guide.js';
 import { TALKS, CALLS, STREETS } from './lines.js';
+import { SPOKEN } from './spoken.js';
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), KIND = { m: 'man', w: 'woman', b: 'boy', g: 'girl' };
 /** Metres: near enough to overhear, near enough for a call, and too far to follow. */
 const NEAR = 6.5, SHOUT = 11, LOST = 13;
+/** What a talk moves: the right arm and the head. */
+const JOINTS = [17, 19, 21, 23, 31];
 /** Seconds a line stays up when nobody can be heard saying it: time to read it at an easy pace. */
 const reading = (s) => 1.1 + s.length * .056;
-/** The numbered streets as they are spoken. */
-const spoken = (s) => s.replace(/^(5|6)(\d)\w\w/, (_, t, n) => n === '0' ? 'Sixtieth' : (t === '5' ? 'Fifty-' : 'Sixty-') + ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][n]);
+const CALLED = Object.keys(STREETS);
 /** Head height above the feet, hat included. */
 const top = (f) => 1.84 * f.s + .1;
 
 export class Talk {
   constructor(app, player, root) {
-    Object.assign(this, { app, p: player, t: 0, wait: 2.5, cur: null, heard: {}, n: 0, on: true, called: null, turning: new Set(), v: new THREE.Vector3() });
-    this.el = document.createElement('div'); this.el.id = 'talk'; this.el.setAttribute('aria-hidden', 'true'); root.prepend(this.el); this.cards = [0, 1, 2].map(() => { const e = document.createElement('p'); this.el.append(e); return { e, o: 0, want: 0, f: null, w: 0, h: 0 }; });
+    Object.assign(this, { app, p: player, t: 0, wait: 2.5, cur: null, heard: {}, n: 0, on: true, called: null, voices: app.sound?.voices, turning: new Set(), back: new Map(), you: { x: 0, y: 0, z: 0, s: 1 }, shouts: 0, v: new THREE.Vector3() });
+    this.el = document.createElement('div'); this.el.id = 'talk'; this.el.setAttribute('aria-hidden', 'true'); root.prepend(this.el); this.cards = [0, 1, 2, 3, 4].map(() => { const e = document.createElement('p'); this.el.append(e); return { e, o: 0, want: 0, f: null, w: 0, h: 0 }; });
   }
   /** Everybody who is together with somebody: walking, on a bench, side by side at a ride, on the street, in the same car. Attendants stand alone. */
   gather() {
@@ -26,7 +28,7 @@ export class Talk {
     const pair = (l, k, d, gap) => { const free = new Set(l); for (const a of l) { if (!free.has(a)) continue; let b = null, bd = d; for (const q of free) { if (q === a) continue; const e = gap(a, q); if (e < bd) { bd = e; b = q; } } if (b) { free.delete(a); free.delete(b); add(k, [a, b]); } } }, apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
     pair(C.sitters, 'sit', .95, apart); pair(C.watch, 'stand', 1.05, apart); pair(C.street, 'street', 1.5, (a, b) => a.L === b.L && a.dir === b.dir && a.sp === b.sp ? Math.abs(a.at - b.at) : 9);
     const cars = new Map(); for (const f of C.carfolk) if (f.crew === undefined) cars.has(f.c) ? cars.get(f.c).push(f) : cars.set(f.c, [f]); for (const l of cars.values()) pair(l, 'car', .8, (a, b) => Math.hypot(a.st[0] - b.st[0], a.st[2] - b.st[2]));
-    for (const f of C.staff) if (CALLS[f.post]) add('post', [f]); return this.groups = G;
+    for (const f of C.staff) if (CALLS[f.post]) add('post', [f]); for (const g of this.app.games?.groups || []) { g.at = -1e3; G.push(g); } return this.groups = G;
   }
   /** Is this figure within reach of one of these places? */
   at(ids, r, f) { for (const id of ids) { const g = (GUIDE[id] || TOWN[id])?.at; if (g && segDist(f.x, f.z, [g[0], g[1]], [g[2], g[3]]) < r) return true; const p = GUIDE[id] && this.app.park.places.find(p => p.id === id); if (p && Math.hypot(p.x - f.x, p.z - f.z) < r) return true; } return false; }
@@ -40,41 +42,49 @@ export class Talk {
   clear(ax, az, bx, bz) { const n = this.app.nav, P = this.app.W.park.p, inside = inPoly(ax, az, P); if (inside !== inPoly(bx, bz, P)) return false; if (!inside) return true; const k = Math.ceil(Math.hypot(bx - ax, bz - az) / .4); let bad = 0; for (let i = 1; i < k - 3; i++) { const c = n.cell(lerp(ax, bx, i / k), lerp(az, bz, i / k)); if (c >= 0 && !n.cost[c] && ++bad > 3) return false; } return true; }
   /** Somebody near and in sight who has not spoken for a while. */
   find() {
-    const { app, p } = this, e = app.cam.matrixWorld.elements, px = e[12], pz = e[14], py = e[13] - 1.6, l = Math.hypot(e[8], e[10]) || 1, fx = -e[8] / l, fz = -e[10] / l, car = p.car; let best = null, bs = 1e9;
-    for (const g of this.groups || this.gather()) { const f = g.m[0], dx = f.x - px, dz = f.z - pz, d = Math.hypot(dx, dz), post = g.k === 'post'; if (d > (post ? SHOUT : f.co ? NEAR + 1.5 : NEAR) || (g.k === 'car' ? f.c !== car : car) || Math.abs(f.y - py) > 2 || this.t - g.at < (post ? 40 : 75) || g.m.some(q => !q.on)) continue; const see = (dx * fx + dz * fz) / (d || 1); if (see < .4) continue; if (!post && g.k !== 'car' && !this.clear(px, pz, f.x, f.z)) continue; const s = d * (1.5 - .5 * see) + Math.random() * 2 + (post ? 2.5 : 0); if (s < bs) { bs = s; best = g; } } return best;
+    const { app, p } = this, e = app.cam.matrixWorld.elements, px = e[12], pz = e[14], py = e[13] - 1.6, l = Math.hypot(e[8], e[10]) || 1, fx = -e[8] / l, fz = -e[10] / l, car = p.car, W = app.whirl; let best = null, bs = 1e9; if (W?.near && Math.hypot(px - W.x, pz - W.z) < 8.7) return null;
+    for (const g of this.groups || this.gather()) { const f = g.m[0], dx = f.x - px, dz = f.z - pz, d = Math.hypot(dx, dz), post = g.k === 'post'; if (d > (post ? SHOUT : f.co ? NEAR + 1.5 : NEAR) || (g.k === 'car' ? f.c !== car : car) || Math.abs(f.y - py) > 2 || this.t - g.at < (g.every || (post ? 40 : 75)) || g.m.some(q => !q.on) || (g.ready && !g.ready())) continue; const see = (dx * fx + dz * fz) / (d || 1); if (see < .4 && !(g.k === 'car' && this.app.sound.c && this.app.sound.on)) continue; if (g.sees ? !g.sees(px, pz) : !post && g.k !== 'car' && !this.clear(px, pz, f.x, f.z)) continue; const s = d * (1.5 - .5 * see) + Math.random() * 2 + (post ? 2.5 : 0); if (s < bs) { bs = s; best = g; } } return best;
   }
   /** Begin: they stop where they are and turn to each other. */
   begin(g) {
-    g.at = this.t; if (g.k === 'post') { const f = g.m[0], L = CALLS[f.post], i = f.said = ((f.said ?? Math.floor(Math.random() * L.length)) + 1) % L.length; this.cur = { g, who: { m: f }, l: ['m ' + L[i]], i: -1, t: .1, call: 1 }; return; }
-    const c = this.choose(g); if (!c) return; this.heard[c.id] = (this.heard[c.id] || 0) + 1; this.cur = { g, id: c.id, who: c.who, l: c.T.l, i: -1, t: .5 }; if (g.k === 'walk') (g.m[0].lead || g.m[0]).halt = 1; const all = Object.values(c.who); all.forEach((f, i) => { f.to = all[(i + 1) % all.length]; f.face = f.r; if (g.k === 'stand') { f.r0 ??= f.r; this.turning.add(f); } });
+    g.at = this.t; if (g.k === 'ride') { this.cur = { g, id: g.id, who: g.who, l: g.l, i: -1, t: .35, slow: 1.5 }; this.voices.load(g.id); return; } if (g.k === 'post') { const f = g.m[0], L = CALLS[f.post], i = f.said = ((f.said ?? Math.floor(Math.random() * L.length)) + 1) % L.length; const k = 'call-' + f.post; this.cur = { g, id: SPOKEN[k] ? k : k + (f.kind.name === 'man' ? '-m' : '-w'), who: { m: f }, l: ['m ' + L[i]], n: i, i: -1, t: .1, call: 1, slow: 1.5 }; this.voices.load(this.cur.id); return; }
+    const c = this.choose(g); if (!c) return; this.heard[c.id] = (this.heard[c.id] || 0) + 1; this.cur = { g, id: c.id, who: c.who, l: c.T.l, i: -1, t: .5, slow: 1.5 }; this.voices.load(c.id); if (g.k === 'walk') (g.m[0].lead || g.m[0]).halt = 1; const all = Object.values(c.who); all.forEach((f, i) => { f.to = all[(i + 1) % all.length]; f.face = f.r; if (g.k === 'stand') { f.r0 ??= f.r; this.turning.add(f); } });
   }
-  end(sec = 4 + Math.random() * 4) { const c = this.cur; if (!c) return; for (const f of Object.values(c.who)) { f.to = null; f.hy = f.hp = undefined; } if (c.g.k === 'walk') (c.g.m[0].lead || c.g.m[0]).halt = 0; this.cards[0].want = this.cards[1].want = 0; c.g.at = this.t; this.cur = null; this.wait = sec; }
+  end(sec = 4 + Math.random() * 4) { const c = this.cur; if (!c) return; for (const f of Object.values(c.who)) { f.to = null; { const v = JOINTS.map(i => f.a[i]); this.back.set(f, { t: 1.2, v, w: v.slice(), to: v.slice() }); } f.hy = f.hp = undefined; } if (c.g.k === 'walk') (c.g.m[0].lead || c.g.m[0]).halt = 0; this.cards[0].want = this.cards[1].want = 0; this.voices.hush(0); this.voices.hush(1); c.g.at = this.t; this.cur = null; this.wait = sec; c.g.done?.(); }
   /** The next line, or nothing more to say. */
   next() {
-    const c = this.cur; if (++c.i >= c.l.length) { this.end(); return; } const s = c.l[c.i], f = c.f = c.who[s[0]], text = s.slice(2), o = c.l[c.i + 1]?.[0], p = c.l[c.i - 1]?.[0]; c.to = c.who[o && o !== s[0] ? o : p] || null; c.t = reading(text); c.gap = .25; this.n++;
-    const [a, b] = this.cards, k = a.want ? b : a; a.want = b.want = 0; this.card(k, f, text, c.call ? SHOUT + 4 : LOST);
+    const c = this.cur; if (++c.i >= c.l.length) { this.end(); return; } const s = c.l[c.i], f = c.f = c.who[s[0]], text = s.slice(2), o = c.l[c.i + 1]?.[0], p = c.l[c.i - 1]?.[0]; c.to = c.who[o && o !== s[0] ? o : p] || (c.g.me ? this.you : null); c.said = this.voices.say(c.id, c.call ? c.n : c.i, f, c.mouth = this.n++ % 2, c.call ? .95 : c.g.k === 'car' ? .62 + .025 * Math.min(8, f.c.v) : undefined); c.t = c.said ? c.said + (o ? 0 : .5) : reading(text); c.gap = c.said ? Math.max(.2, .95 - c.said) : .25;
+    const [a, b] = this.cards, k = a.want ? b : a; a.want = b.want = 0; this.card(k, f, text, c.call ? SHOUT + 4 : LOST); k.keep = c.g.k === 'car' || this.p.mode === 'ride'; c.g.cue?.(c.i);
   }
   card(k, f, text, far) { const e = k.e, r = document.createRange(); e.style.width = ''; e.textContent = text; r.selectNodeContents(e); e.style.width = Math.ceil(r.getBoundingClientRect().width) + 25 + 'px'; k.w = e.offsetWidth; k.h = e.offsetHeight; k.f = f; k.want = 1; k.far = far; }
+  /** A shout from the Social Whirl. Two can be up at once, over whatever else is being said. */
+  shout(e) { const i = this.shouts++ % 2, k = this.cards[3 + i]; this.voices.load('whirl-cries'); const s = this.voices.say('whirl-cries', e.i, e.f, 3 + i, .95); this.card(k, e.f, e.text, SHOUT + 4); k.left = s ? s + .3 : reading(e.text) * .8; k.keep = this.p.mode === 'ride'; }
   /** The conductor calls the stop the car is coming to, whoever else is talking. */
-  stops(dt) { const { p, app } = this, k = this.cards[2]; if (k.want && ((this.calling -= dt) <= 0 || p.car !== k.f.c)) k.want = 0; const c = p.car, s = c && c.k === 's' && !c.skip ? c.next : null; if (!s || s === this.called) return; const d = s.s - c.s; if (d > 62 || d < 6 || c.v < 1) return; const f = app.crowd.carfolk.find(f => f.c === c && f.crew === 1); this.called = s; if (!f) return; const text = STREETS[s.name] || spoken(s.name) + '!'; this.calling = reading(text) + .6; this.card(k, f, text, SHOUT + 4); k.keep = 1; }
+  stops(dt) { const { p, app } = this, k = this.cards[2]; if (k.want && ((this.calling -= dt) <= 0 || p.car !== k.f.c)) k.want = 0; const c = p.car, s = c && c.k === 's' && !c.skip ? c.next : null; if (!s || s === this.called) return; this.voices.load('stops'); const d = s.s - c.s; if (d > 62 || d < 6 || c.v < 1) return; const f = app.crowd.carfolk.find(f => f.c === c && f.crew === 1); this.called = s; if (!f) return; const text = STREETS[s.name]; this.calling = Math.max(reading(text), this.voices.say('stops', CALLED.indexOf(s.name), f, 2, .8)) + .6; this.card(k, f, text, SHOUT + 4); k.keep = 1; }
   /** Everything about the talk for this frame. Comes after the crowd has moved and before the picture is drawn. */
   update(dt, quiet) {
-    this.t += dt; const { p, app } = this, c = this.cur, talk = (p.mode === 'walk' || p.mode === 'car' || p.mode === 'drive') && !quiet;
-    if (talk) this.stops(dt); else this.cards[2].want = 0; if (c) { const f = c.who[Object.keys(c.who)[0]], q = app.cam.position, d = Math.hypot(f.x - q.x, f.z - q.z), gone = Object.values(c.who).some(f => !f.on); if (!talk || gone || d > (c.call ? SHOUT + 4 : LOST) || (c.g.k === 'car' && p.car !== f.c)) { if (c.id && c.i < c.l.length / 2) this.heard[c.id]--; this.end(1.2); } else if ((c.t -= dt) <= 0) { if (c.gap > 0 && c.i < c.l.length - 1) { c.t = c.gap; c.gap = 0; } else this.next(); } }
+    this.t += dt; const { p, app } = this, c = this.cur, W = app.whirl, talk = (p.mode === 'walk' || p.mode === 'car' || p.mode === 'drive' || (p.mode === 'ride' && p.ride === W?.ride)) && !quiet;
+    if (W) { const near = W.near = talk && (p.mode === 'ride' || W.hears(app.cam.position)); if (near && !this.nearW) { this.voices.load('whirl-cries'); if (this.wait > 1) this.wait = 1; } this.nearW = near; for (const e of W.cries.splice(0)) if (near) this.shout(e); for (const k of [this.cards[3], this.cards[4]]) if (k.want && ((k.left -= dt) <= 0 || !near)) k.want = 0; if (near && W.want && !c) { this.begin(W.take()); return this.after(dt); } }
+    if (talk) this.stops(dt); else this.cards[2].want = 0; if (c) { const f = c.who[Object.keys(c.who)[0]], q = app.cam.position, d = Math.hypot(f.x - q.x, f.z - q.z), gone = Object.values(c.who).some(f => !f.on); if (!talk || gone || d > (c.call ? SHOUT + 4 : LOST) || (c.g.k === 'car' && p.car !== f.c)) { if (!c.call && c.g.k !== 'ride' && c.i < c.l.length / 2) this.heard[c.id]--; this.end(1.2); } else if ((c.t = this.timing(c, dt)) <= 0) { if (c.gap > 0 && c.i < c.l.length - 1) { c.t = c.gap; c.gap = 0; } else if (c.i >= 0 && c.g.hold?.(c.i)) { /* something has to happen first */ c.t = 0; this.cards[0].want = this.cards[1].want = 0; } else this.next(); } }
     else if (talk && (this.wait -= dt) <= 0) { this.wait = .35; if (Math.hypot(p.vx, p.vz) < 4) { const g = this.find(); if (g) this.begin(g); } }
-    this.act(dt); for (const k of this.cards) this.put(k, dt);
+    this.after(dt);
   }
+  after(dt) { this.act(dt); this.ease(dt); for (const k of this.cards) this.put(k, dt); }
+  /** When the talk is over head and hand go back to what they were doing, and don't snap. */
+  ease(dt) { for (const [f, b] of this.back) { if (f.hy !== undefined || (b.t -= dt) <= 0) { this.back.delete(f); continue; } const a = f.a, k = Math.min(1, dt * (4 + 8 * clamp(.6 - b.t))); JOINTS.forEach((i, j) => { if (a[i] !== b.w[j]) b.to[j] = a[i]; b.v[j] += (b.to[j] - b.v[j]) * k; a[i] = b.v[j]; b.w[j] = a[i]; }); } }
+  /** Seconds left of this line. The first one waits a moment for its recording; after that the voice sets the pace. */
+  timing(c, dt) { if (c.i < 0 && c.slow > 0 && this.voices.coming(c.id)) { c.slow -= dt; return Math.max(.02, c.t - dt); } const end = c.i === c.l.length - 1 ? .5 : 0; return c.said && c.gap ? Math.min(c.t - dt, this.voices.left(c.mouth) + end) : c.t - dt; }
   /** Bodies and heads: whoever speaks moves a hand, whoever listens looks at them. */
   act(dt) {
-    const c = this.cur, cam = this.app.cam.position, t = this.t; if (c) { const lead = c.g.k === 'walk' && (c.g.m[0].lead || c.g.m[0]); if (lead && lead.wait < 1.2) lead.wait = 1.2; const all = Object.values(c.who), nav = this.app.nav; if (lead) for (const f of all) for (const o of all) { if (f === o || f === lead) continue; const dx = f.x - o.x, dz = f.z - o.z, l = Math.hypot(dx, dz) || 1; if (l < .86) { const X = f.x + dx / l * dt * .35, Z = f.z + dz / l * dt * .35; if (nav.free(f.x, f.z, X, Z)) { f.x = X; f.z = Z; } } }
-      for (const f of all) { const says = f === c.f && c.t > .15 && c.gap > 0, o = f === c.f ? c.to : c.f || f.to, a = f.a, e = f.env = clamp((f.env || 0) + (says ? dt * 4 : -dt * 4), 0, 1), w = t * 2.3 + f.sd * 3;
+    const c = this.cur, cam = this.app.cam.position, t = this.t; this.you.x = cam.x; this.you.y = cam.y - 1.55; this.you.z = cam.z; if (c) { const lead = c.g.k === 'walk' && (c.g.m[0].lead || c.g.m[0]); if (lead && lead.wait < 1.2) lead.wait = 1.2; const all = Object.values(c.who), nav = this.app.nav; if (lead) for (const f of all) for (const o of all) { if (f === o || f === lead) continue; const dx = f.x - o.x, dz = f.z - o.z, l = Math.hypot(dx, dz) || 1; if (l < .86) { const X = f.x + dx / l * dt * .35, Z = f.z + dz / l * dt * .35; if (nav.free(f.x, f.z, X, Z)) { f.x = X; f.z = Z; } } }
+      for (const f of all) { if (f.busy) { /* eyes and hands are taken: the head goes back to its work */ const a = f.a, k = Math.min(1, dt * 7); if (f.hy !== undefined) { f.hy += (a[23] - f.hy) * k; f.hp += (-a[31] - f.hp) * k; a[23] = f.hy; a[31] = -f.hp; } continue; } const says = f === c.f && c.t > .15 && c.gap > 0, o = f === c.f ? c.to : c.f || f.to, a = f.a, e = f.env = clamp((f.env || 0) + (says ? dt * 4 : -dt * 4), 0, 1), w = t * 2.3 + f.sd * 3;
         if (o && o !== f) { const dir = Math.atan2(-(o.x - f.x), -(o.z - f.z)), me = Math.atan2(-(cam.x - f.x), -(cam.z - f.z)); f.face = dir + clamp(wrap(me - dir), -.55, .55); const h = clamp(wrap(dir - f.r), -1.15, 1.15), up = clamp(Math.atan2(o.y + 1.55 * o.s - f.y - 1.55 * f.s, Math.max(.5, Math.hypot(o.x - f.x, o.z - f.z))), -.55, .45), k = Math.min(1, dt * 5); f.hy = (f.hy ?? a[23]) + (h - (f.hy ?? a[23])) * k; f.hp = (f.hp ?? 0) + (up * .8 - (f.hp ?? 0)) * k; a[23] = f.hy; a[31] = .05 * e * Math.sin(w * 2.1) - f.hp; }
-        if (!f.par && !f.talk) { const sit = c.g.k === 'sit' || c.g.k === 'car'; a[17] = lerp(sit ? .32 : .03, c.call ? .75 + .25 * Math.sin(w) : .14 + .10 * Math.sin(w), e); a[19] = lerp(sit ? .86 : .16, c.call ? 1.1 + .35 * Math.sin(w * 1.3) : 1.62 + .28 * Math.sin(w * 1.3 + 1), e); a[21] = lerp(sit ? .02 : .09, c.call ? .3 : .12, e); } if (c.call && !f.talk) a[31] = -.12 * e; } }
+        if (!f.par && !f.talk && !f.full) { const ride = c.g.k === 'ride', sit = c.g.k === 'sit' || c.g.k === 'car'; a[17] = lerp(ride ? a[17] : sit ? .32 : .03, c.call ? .75 + .25 * Math.sin(w) : .14 + .10 * Math.sin(w), e); a[19] = lerp(ride ? a[19] : sit ? .86 : .16, c.call ? 1.1 + .35 * Math.sin(w * 1.3) : 1.62 + .28 * Math.sin(w * 1.3 + 1), e); a[21] = lerp(ride ? a[21] : sit ? .02 : .09, c.call ? .3 : .12, e); } if (c.call && !f.talk && !f.full) a[31] = -.12 * e; } }
     for (const f of this.turning) { const R = f.to ? f.face : f.r0, d = wrap(R - f.r); f.r += d * Math.min(1, dt * 3); Figures.stand(f); if (!f.to && Math.abs(d) < .01) this.turning.delete(f); }
   }
   /** Keep a card over its speaker's head and inside the window. */
   put(k, dt) {
     const f = k.f; if (!f) return; const { app } = this, W = innerWidth, H = innerHeight, v = this.v.set(f.x, f.y + top(f), f.z), d = v.distanceTo(app.cam.position); v.applyMatrix4(app.cam.matrixWorldInverse); const back = v.z > -.15, side = v.x; if (!back) v.applyMatrix4(app.cam.projectionMatrix); let x = back ? (side < 0 ? 0 : W) : (v.x * .5 + .5) * W, y = back ? H * .4 : (-v.y * .5 + .5) * H; const out = back || x < -W * .3 || x > W * 1.3, see = k.want && this.on && (!out || k.keep) ? 1 - smooth(k.far - 4, k.far, d) : 0;
-    k.o += clamp(see - k.o, -dt * 7, dt * 9); if (k.o <= .01) { if (!k.want) k.f = null; k.o = 0; k.e.style.visibility = 'hidden'; return; } const m = k.w / 2 + 10, X = clamp(x, m, Math.max(m, W - m)), Y = clamp(y - 8, k.h + (X > W - 360 - k.w / 2 || W < 700 ? 86 : 14), H - 150), s = k.e.style; s.visibility = 'visible'; s.opacity = k.o.toFixed(3); s.transform = `translate(${(X - k.w / 2).toFixed(1)}px,${(Y - k.h).toFixed(1)}px)`; s.setProperty('--t', clamp(x - X + k.w / 2, 14, k.w - 14).toFixed(1) + 'px');
+    k.o += clamp(see - k.o, -dt * 7, dt * 9); if (k.o <= .01) { if (!k.want) k.f = null; k.o = 0; k.e.style.visibility = 'hidden'; return; } const m = k.w / 2 + 10, X = clamp(x, m, Math.max(m, W - m)); let Y = clamp(y - 8, k.h + (X > W - 360 - k.w / 2 || W < 700 ? 86 : 14), H - 150); for (const q of this.cards) { if (q === k) break; if (q.o > .05 && Math.abs(X - q.X) < (k.w + q.w) / 2 + 6 && Y > q.Y - q.h - 6 && Y - k.h < q.Y + 6) Y = q.Y - q.h - 8 - k.h > 14 ? q.Y - q.h - 8 : q.Y + k.h + 8; } k.X = X; k.Y = Y; const s = k.e.style; s.visibility = 'visible'; s.opacity = k.o.toFixed(3); s.transform = `translate(${(X - k.w / 2).toFixed(1)}px,${(Y - k.h).toFixed(1)}px)`; s.setProperty('--t', clamp(x - X + k.w / 2, 14, k.w - 14).toFixed(1) + 'px');
   }
 }

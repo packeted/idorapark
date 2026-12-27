@@ -38,6 +38,12 @@ export function offsetPoly(p, d) {
   }
   return out;
 }
+/** Every edge moved outward by d and run on until it meets the next (no farther than 2 d beyond a sharp corner), one [start, end] per edge. Unlike offsetPoly each line keeps its distance all the way. */
+export function offsetEdges(p, d) {
+  const s = polyArea(p) > 0 ? 1 : -1, n = p.length, dir = p.map((a, i) => { const b = p[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
+  const ext = dir.map((u, i) => { const v = dir[(i + n - 1) % n]; return d * clamp((v[0] * u[1] - v[1] * u[0]) * s / Math.max(1e-3, 1 + v[0] * u[0] + v[1] * u[1]), -2, 2); });
+  return dir.map((u, i) => { const a = p[i], b = p[(i + 1) % n], x = u[1] * s * d, z = -u[0] * s * d, e = ext[i], f = ext[(i + 1) % n]; return [[a[0] + x - u[0] * e, a[1] + z - u[1] * e], [b[0] + x + u[0] * f, b[1] + z + u[1] * f]]; });
+}
 /** Points along a polyline at equal spacing, with direction. */
 export function walkLine(pts, step, fn, closed = false) {
   const P = closed ? [...pts, pts[0]] : pts; let carry = 0, dist = 0;

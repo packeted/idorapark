@@ -22,6 +22,8 @@ export class Nav {
   inSolid(x, z, y = this.W.terr(x, z) + RAISE) { for (const s of this.at(this.sb, x, z)) { const b = s.b; if (on(s, y) && x > b[0] && x < b[2] && z > b[1] && z < b[3] && inPoly(x, z, s.p)) return true; } return false; }
   /** Tree trunks and poles, as x, z, radius: far too many for the list of walls. */
   posts(list) { for (const p of list) { const k = Math.floor(p[0] / PK) * 4096 + Math.floor(p[1] / PK), l = this.pb.get(k); l ? l.push(p) : this.pb.set(k, [p]); } }
+  /** Every trunk and pole within a pace or two of (x, z). */
+  trunks(x, z, r, fn) { for (let i = Math.floor((x - r) / PK); i <= Math.floor((x + r) / PK); i++) for (let j = Math.floor((z - r) / PK); j <= Math.floor((z + r) / PK); j++) { const l = this.pb.get(i * 4096 + j); if (l) for (const p of l) fn(p); } }
   /** Move a round body standing at level y out of walls. Returns the corrected point. */
   push(x, z, r = .32, y) {
     for (let it = 0; it < 3; it++) { let moved = false;
