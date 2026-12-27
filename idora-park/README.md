@@ -85,6 +85,13 @@ Judgements worth knowing about:
   to the skating floor. The second gable, the way in under it and everything indoors are guesses.
 - **Scenic Railway station.** `station.js`. The cameras of two postcards, solved on the survey, agree to a few inches: parapet 28 ft up,
   as the survey says, tower tops 62 ft. The street side, the west end, the rooms and the small signs are guesses.
+- **Scenic Railway.** `railway.js`. The survey draws all four tracks as dashed lines, the turn, the power house (14 ft), a 20 ft shed on 56th
+  Street and two narrow trestles "elev'd 5'". A postcard from the corner of Shattuck Avenue shows the west half; its camera, solved on the
+  survey, fits all marks within about 3 pixels and gives the heights to about a foot, the handrails and the lamps. The straight slope
+  beside the power house is taken for the lift hill, which settles which way the cars ran. Guesses: the track nearest the park,
+  hidden on the card, everything east of the big hill, the way through the station, the second lift, what the shed was for (cars
+  stand in it here). What ran on the narrow trestles is not recorded, so they carry only planks and a handrail. A "miniature railway" is
+  named in a newspaper of 1928 and in an undated list, not for 1912, so there is none.
 - **Circle Swing.** `swing.js`. Pagoda and power from the survey, the rest from two postcards. The boats' angle in flight and the height of
   the tower give 18 m of cable and a turn in nine and a half seconds. CIRCLE SWING over the gate, the candy stand and the
   pagoda's door are guesses.

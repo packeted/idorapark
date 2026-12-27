@@ -1,5 +1,6 @@
 // Every ride in the park, built and set running.
-import { figure8, scenic, race, rapids } from './rides1.js';
+import { figure8, race, rapids } from './rides1.js';
+import { scenic } from './railway.js';
 import { sideshow } from './sideshow.js';
 import { SWING } from './swing.js';
 import { carousel, circleSwing, whirl, tickler, schooner, balloon } from './rides2.js';

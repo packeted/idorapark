@@ -39,9 +39,11 @@ export class Geo {
   /** Both sides. */
   quad2(a, b, c, d, uv) { this.quad(a, b, c, d, uv); return this.quad(b, a, d, c, uv && [uv[2], uv[1], uv[0], uv[3]]); }
   /** Box from corner to corner. skip: string of faces left out (l r b t f k = -x +x -y +y +z -z). */
+  /** Wooden boxes that are clearly taller than wide are posts: their grain runs upwards. */
   box(x0, y0, z0, x1, y1, z1, skip = '') {
-    if (!skip.includes('f')) this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]); if (!skip.includes('k')) this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]);
-    if (!skip.includes('r')) this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]); if (!skip.includes('l')) this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]);
+    const post = (this.lay === L.TIMBER || this.lay === L.PLANK) && y1 - y0 > 1.5 * Math.max(x1 - x0, z1 - z0), side = (a, b, c, d) => { this.quad(a, b, c, d); if (post) for (let i = 0, e = (this.n - 4) * 2, U = this.U; i < 8; i += 2) [U[e + i], U[e + i + 1]] = [U[e + i + 1], U[e + i]]; };
+    if (!skip.includes('f')) side([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]); if (!skip.includes('k')) side([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]);
+    if (!skip.includes('r')) side([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]); if (!skip.includes('l')) side([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]);
     if (!skip.includes('t')) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]); if (!skip.includes('b')) this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]); return this;
   }
   cbox(x, y, z, w, h, d, skip) { return this.box(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, skip); }
@@ -51,10 +53,10 @@ export class Geo {
     const Q = [[1, -1, -1, -1], [-1, -1, -1, 1], [-1, 1, 1, 1], [1, 1, 1, -1]]; let v = r; for (const [i, j, p, q] of Q) { const d = (i === p ? h : w) * k; this.quad(o(a, i, j), o(a, p, q), o(b, p, q), o(b, i, j)); const e = (this.n - 4) * 2, U = this.U; U[e] = r; U[e + 1] = v; U[e + 2] = r; U[e + 3] = v + d; U[e + 4] = r + l * k; U[e + 5] = v + d; U[e + 6] = r + l * k; U[e + 7] = v; v += d; }
     if (caps) { this.quad(o(b, 1, -1), o(b, -1, -1), o(b, -1, 1), o(b, 1, 1)); this.quad(o(a, -1, -1), o(a, 1, -1), o(a, 1, 1), o(a, -1, 1)); } return this;
   }
-  /** Round member between two points, tapering r0 to r1. */
+  /** Round member between two points, tapering r0 to r1. In wood the grain runs along it. */
   rod(a, b, r0, r1 = r0, seg = 8, caps = true) {
-    const t = norm(sub(b, a)); let s = cross(t, [0, 1, 0]); if (len(s) < 1e-3) s = cross(t, [1, 0, 0]); s = norm(s); const u = cross(s, t), l = len(sub(b, a)), k = 1 / SIZE[this.lay], per = Math.max(1, Math.round(2 * Math.PI * Math.max(r0, r1) * k)) || 1, i0 = this.n, sl = (r0 - r1) / l;
-    for (let i = 0; i <= seg; i++) { const g = i / seg * Math.PI * 2, c = Math.cos(g), d = Math.sin(g), n = add([s[0] * c, s[1] * c, s[2] * c], u, d), nn = norm(add(n, t, sl)); const p = add(a, n, r0), q = add(b, n, r1); this.vert(p[0], p[1], p[2], nn[0], nn[1], nn[2], i / seg * per, 0); this.vert(q[0], q[1], q[2], nn[0], nn[1], nn[2], i / seg * per, l * k); }
+    const t = norm(sub(b, a)); let s = cross(t, [0, 1, 0]); if (len(s) < 1e-3) s = cross(t, [1, 0, 0]); s = norm(s); const u = cross(s, t), l = len(sub(b, a)), k = 1 / SIZE[this.lay], per = Math.max(1, Math.round(2 * Math.PI * Math.max(r0, r1) * k)) || 1, i0 = this.n, sl = (r0 - r1) / l, wood = this.lay === L.TIMBER || this.lay === L.PLANK, uv = (a, b) => wood ? [b, a] : [a, b];
+    for (let i = 0; i <= seg; i++) { const g = i / seg * Math.PI * 2, c = Math.cos(g), d = Math.sin(g), n = add([s[0] * c, s[1] * c, s[2] * c], u, d), nn = norm(add(n, t, sl)); const p = add(a, n, r0), q = add(b, n, r1); this.vert(p[0], p[1], p[2], nn[0], nn[1], nn[2], ...uv(i / seg * per, 0)); this.vert(q[0], q[1], q[2], nn[0], nn[1], nn[2], ...uv(i / seg * per, l * k)); }
     for (let i = 0; i < seg; i++) { const e = i0 + i * 2; this.face(e, e + 1, e + 2); this.face(e + 2, e + 1, e + 3); }
     if (caps) for (const [p, r, w] of [[b, r1, 1], [a, r0, -1]]) { if (r < 1e-3) continue; const c = this.vert(p[0], p[1], p[2], t[0] * w, t[1] * w, t[2] * w, 0, 0), j = this.n; for (let i = 0; i <= seg; i++) { const g = i / seg * Math.PI * 2, q = add(add(p, s, Math.cos(g) * r), u, Math.sin(g) * r); this.vert(q[0], q[1], q[2], t[0] * w, t[1] * w, t[2] * w, Math.cos(g) * r * k, Math.sin(g) * r * k); } for (let i = 0; i < seg; i++) w > 0 ? this.face(c, j + i + 1, j + i) : this.face(c, j + i, j + i + 1); }
     return this;
