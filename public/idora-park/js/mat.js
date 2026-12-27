@@ -152,7 +152,7 @@ ${o.vBegin || ''}`, vNormal: o.vNormal,
    #define GR_(q) ((texture(tB,vec3(q,${L.ROCK}.)).xy-.5)*1.1+(texture(tB,vec3(q*2.6,${L.STUCCO}.)).xy-.5)*2.6)
    vec2 a=GR_(x)*wt.x,b=GR_(y)*wt.y,c=GR_(z)*wt.z; grN=vec3(b.x+c.x,a.y+c.y,a.x+b.y)*nr; } }
  bool isWin=K==${L.WINDOW}., isBulb=K==${L.BULB}.; float seed=vL.z/255.;
- vec3 alb=pow(ta.rgb,vec3(2.2)); alb*=mix(vec3(1.),vC.rgb,ta.a);
+ vec3 alb=pow(ta.rgb,vec3(2.2)); alb*=mix(vec3(1.),vC.rgb,K==${L.TILE}.?1.:ta.a);
  float mv=nz(vWPos.xz*.31+vWPos.y*.37)*.6+nz(vWPos.zx*1.7+vWPos.y*1.3)*.4; alb*=.91+.18*mv;
  float hg=vHg-lot(vWPos.xz); /* height above the ground: worked out at the corners, but for the one lot that is built up */ alb*=mix(vec3(1.),vec3(.80,.74,.66),.55*exp(-max(hg,0.)*2.6)*step(-.5,hg));
  if(K==${L.CORR}.){ float ru=smoothstep(.60,.90,nz(vU*vec2(1.7,.55)+seed*50.)*.62+nz(vU*vec2(7.,1.9))*.38); alb=mix(alb*(.90+.2*nz(vU*vec2(1.25,.36)+3.)),vec3(.17,.085,.045)*(.6+.8*nz(vU*27.)),ru*.55); }

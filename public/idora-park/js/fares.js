@@ -3,6 +3,7 @@
 // after, and whoever stands up is taken from them. Nobody appears or vanishes within sight of the visitor.
 import { Figures, Pose, seat, HIP } from './people.js';
 import { RNG, clamp, lerp, KEEP } from './util.js';
+import { atGate } from './grounds.js';
 const PI = Math.PI, DOOR = 6.38, PF = .82, FL = .98;
 const WAIT = 0, OUT = 1, UP = 2, AISLE = 3, RISE = 4, STAND = 5, DOWN = 6, KERB = 7, LEAVE = 8, GONE = 9, COME = 10, BACK = 11, ON_FOOT = [1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1];
 const STEPS = [[1.98, 0, DOOR], [1.24, .42, DOOR], [.62, PF, DOOR - .05]], PLATFORM = [[.62, PF, DOOR], [.12, PF, 6.02], [-.02, PF, 6.62], [.42, PF, 6.86]];
@@ -10,10 +11,12 @@ const NEAR = 130, along = (P, u) => { const n = P.length - 1, t = clamp(u) * n, 
 const turn = (f, R, k) => { f.r += Math.atan2(Math.sin(R - f.r), Math.cos(R - f.r)) * Math.min(1, k); };
 /** Where on the ground the back step of a car stands when it is at each stop. */
 export function doorsteps(T) { const out = []; for (const L of Object.values(T.lanes)) if (L.id !== 's55') for (const s of L.stops) { const q = L.tk.at(Math.max(0, s.s - DOOR), {}); out.push({ s, L, x: q.p[0], z: q.p[2], t: [...q.t] }); } return out; }
+/** Where the cars' passengers cross the walk into the hall of the main gate, and the turnstiles they pass. */
+const HALL = [atGate(10.7, -.5), atGate(9.18, -7)];
 export class Fares {
   constructor(o) { Object.assign(this, o); this.r = RNG(5); this.list = []; this.stops = []; this.gone = []; this.road = []; this.taken = 0; this.tmp = new Float32Array(32); }
   build(mul = 1) {
-    const { transit: T, crowd: C, W, trees, town, r } = this, N = C.nav, up = (x, z) => N.floor(x, z) - W.terr(x, z) > .05, gate = { telegraph: [[-1.5, -186.9], [-20, -180]], shattuck: [[-269.5, -197.2], [-262, -200]] };
+    const { transit: T, crowd: C, W, trees, town, r } = this, N = C.nav, up = (x, z) => N.floor(x, z) - W.terr(x, z) > .05, gate = { telegraph: HALL, shattuck: [[-269.5, -197.2], [-262, -200]] };
     for (const { s, L, x, z, t } of doorsteps(T)) {
       const l = Math.hypot(t[0], t[2]) || 1, dx = t[0] / l, dz = t[2] / l, rx = -dz, rz = dx; let e = 2.6; while (e < 13 && !up(x + rx * e, z + rz * e)) e += .1; if (e >= 13) continue; // no sidewalk to wait on
       const at = (a, b) => [x + rx * (e + b) + dx * a, z + rz * (e + b) + dz * a], S = { s, at, e, dx, dz, rx, rz, x, z, spots: [], foot: [], due: r() * 6 }, posts = [...trees.list.map(t => [t.x, t.z, .85]), ...town.posts.map(p => [p[0], p[1], .55])].filter(p => Math.hypot(p[0] - x, p[1] - z) < 26);

@@ -8,7 +8,7 @@
 // from the top of the stairs. The trees by the station and the rink come from three more cards whose cameras were solved on the survey.
 import { L } from './mat.js';
 import { vec } from './geo.js';
-import { S, edge, walls, arch, slab, tiles, hipTiles, globe, groundBench } from './kit.js';
+import { S, edge, walls, arch, slab, tiles, hipTiles, over, globe, groundBench } from './kit.js';
 import { bulbs, sign } from './park1.js';
 import { rocks } from './park2.js';
 import { bayTree } from './portal.js';
@@ -28,6 +28,8 @@ const BUFF = 0xe9d6bf, NE = [27.03, -341.38], SE = [-45.16, -36.2];
 export const street = (z) => [lerp(NE[0], SE[0], (z - NE[1]) / (SE[1] - NE[1])), z];
 /** A point d metres behind that wall. */
 const behind = (z, d) => { const p = street(z); return [p[0] - UZ[0] * d, p[1] - UZ[1] * d]; };
+/** The tiles of the gate and of the wall beside it are a dull brick red on the postcard, much darker than the plaster. */
+export const TILES = 0xa8c2e6;
 /** The two runs of it: from 56th Street to the gate's corner pavilion, and from the gate's north room to the arcade. */
 export const RUNS = [[SE, street(S(0, 992.6)[1])], [street(S(0, 801.3)[1]), street(S(0, 446)[1])]];
 export function streetWall(P) {
@@ -36,20 +38,23 @@ export function streetWall(P) {
     const l0 = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.round(l0 / 9), q = (t) => [lerp(A[0], B[0], t), lerp(A[1], B[1], t)], Y = (i) => P.H(...q((Math.min(n - 1, Math.max(0, i)) + .5) / n)), ry = Math.atan2(-(B[1] - A[1]), B[0] - A[0]);
     for (let i = 0; i < n; i++) edge(g, q(i / n), q((i + 1) / n), Y(i), (l) => { // every bay is level; the ground falls seven centimetres from one to the next
       g.mat(L.STUCCO, BUFF).box(0, -.7, -.13, l, H, .13, 'btlr'); g.mat(L.STUCCO, 0xc9b59b).box(0, -.7, .13, l, .36, .17, 'kblr').box(0, -.7, -.17, l, .36, -.13, 'fblr'); g.mat(L.STUCCO, 0xf2e6d2).box(0, H - .14, -.2, l, H, .2, 'lrt');
-      tiles(g, [0, H, .36], [l, H, .36], [l, H + .24, 0], [0, H + .24, 0]); tiles(g, [l, H, -.36], [0, H, -.36], [0, H + .24, 0], [l, H + .24, 0]); g.mat(L.TILE, 0xe0b8a8).rod([0, H + .29, 0], [l, H + .29, 0], .08, .08, 6, false);
-      for (const u of [.2, .5, .8]) { g.mat(L.TILE, 0xb88470).rod([l * u, H - .30, .12], [l * u, H - .34, .33], .05, .055, 7); }
+      tiles(g, [0, H, .36], [l, H, .36], [l, H + .24, 0], [0, H + .24, 0], { col: TILES }); tiles(g, [l, H, -.36], [0, H, -.36], [0, H + .24, 0], [l, H + .24, 0], { col: TILES }); g.mat(L.TILE, over(0xf8f0ed, TILES)).rod([0, H + .29, 0], [l, H + .29, 0], .08, .08, 6, false);
+      for (const u of [.2, .5, .8]) { g.mat(L.TILE, over(0xf0e8e5, TILES)).rod([l * u, H - .30, .12], [l * u, H - .34, .33], .05, .055, 7); }
     });
-    for (let i = 0; i <= n; i++) { const [x, z] = q(i / n), y = Math.max(Y(i - 1), Y(i)); g.at(x, y, z, ry, g => { g.mat(L.STUCCO, 0xf0e0ca).cbox(0, -.8, 0, .64, H + 1.24, .64, 'bt'); g.mat(L.STUCCO, 0xd2bfa6).cbox(0, -.8, 0, .74, 1.24, .74, 'b'); g.mat(L.STUCCO, 0xf6ecdc).cbox(0, H + .44, 0, .8, .12, .8); hipTiles(g, -.32, -.32, .32, .32, H + .56, .28, .1); }); }
+    for (let i = 0; i <= n; i++) { const [x, z] = q(i / n), y = Math.max(Y(i - 1), Y(i)); g.at(x, y, z, ry, g => { g.mat(L.STUCCO, 0xf0e0ca).cbox(0, -.8, 0, .64, H + 1.24, .64, 'bt'); g.mat(L.STUCCO, 0xd2bfa6).cbox(0, -.8, 0, .74, 1.24, .74, 'b'); g.mat(L.STUCCO, 0xf6ecdc).cbox(0, H + .44, 0, .8, .12, .8); hipTiles(g, -.32, -.32, .32, .32, H + .56, .28, .1, { col: TILES }); }); }
   }
   // young trees at the curb, tied up in slatted guards like the one the photograph of 1912 shows by the gate
   const posts = P.W.posts || [], ok = (p) => posts.every(o => Math.hypot(o[0] - p[0], o[1] - p[1]) > 2.4), r = RNG(56);
-  for (const [z0, z1, n] of [[-41, -139, 9], [-196, -256, 5]]) for (let i = 0; i < n; i++) { let p = null; for (let k = 0; k < 9 && !p; k++) { const [x, z] = street(lerp(z0, z1, (i + .5) / n) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .8), c = [x + UZ[0] * 2.93, z + UZ[1] * 2.93]; if (ok(c)) p = c; } if (p) guarded(P, ...p, r.range(.88, 1.12), ry0); }
+  for (const [z0, z1, n] of [[-41, -146, 9], [-184, -256, 6]]) for (let i = 0; i < n; i++) { let p = null; for (let k = 0; k < 9 && !p; k++) { const [x, z] = street(lerp(z0, z1, (i + .5) / n) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .8), c = [x + UZ[0] * 4.8, z + UZ[1] * 4.8]; if (ok(c)) p = c; } if (p) guarded(P, ...p, r.range(.62, .84), ry0); }
 }
 const ry0 = Math.atan2(-(SE[1] - NE[1]), SE[0] - NE[0]);
-/** A street tree in its guard. */
-export function guarded(P, x, z, k, ry = 0) {
-  P.plant('street', x, z, k); P.g('fence').at(x, P.H(x, z) - .15, z, ry, g => { g.mat(L.TIMBER, 0xb0a48e); for (const a of [-1, 1]) for (const b of [-1, 1]) g.beam([a * .32, 0, b * .32], [a * .24, 1.95, b * .24], .06, .06); for (const h of [.55, 1.25, 1.86]) { const q = lerp(.32, .24, h / 1.95); g.beam([-q, h, -q], [q, h, -q], .02, .09); g.beam([-q, h, q], [q, h, q], .02, .09); g.beam([-q, h, -q], [-q, h, q], .02, .09); g.beam([q, h, -q], [q, h, q], .02, .09); } });
+/** The guard round a street tree, as the photograph of 1912 shows it: four leaning slats, a rail near the top and boards at the foot. x, y, z: its foot in the current frame. */
+export function guard(g, x, y, z) {
+  g.push().move(x, y, z); g.mat(L.TIMBER, 0xa39882); for (const a of [-1, 1]) for (const b of [-1, 1]) g.beam([a * .27, -.05, b * .27], [a * .185, 1.86, b * .185], .045, .075);
+  for (const [h, r, w] of [[1.80, .20, .085], [.03, .30, .11]]) { g.beam([-r, h, -r], [r, h, -r], .025, w); g.beam([-r, h, r], [r, h, r], .025, w); g.beam([-r, h, -r], [-r, h, r], .025, w); g.beam([r, h, -r], [r, h, r], .025, w); } g.pop();
 }
+/** A street tree in its guard. */
+export function guarded(P, x, z, k, ry = 0) { P.plant('avenue', x, z, k); P.g('fence').at(x, P.H(x, z), z, ry, g => guard(g, 0, 0, 0)); }
 
 // ---- the terrace behind the gate ------------------------------------------------------------------
 /** Four steps down into the park: straight ahead to the walk, and one flight either side. The postcard shows the flight on the south, fanned out at its foot, with a white parapet beside it. */
@@ -87,7 +92,7 @@ export function lawns(P) {
   // under the tree by the pavilion, and between the shelter and the path along the wall
   const strand = [...G([[-7.4, -9.0], [-7.6, -10.9], [-12, -11.0], [-18, -12.3], [-24, -14.2], [-31, -15.6], [-38, -17.4], [-41, -17.4], [-41, -7.4], [-22.5, -7.2], [-13.6, -8.9]])]; lawn(strand);
   bed(...at(12, -9), 2.6, 1.3, mw, ['bed', 'rose']); bed(C1[0] - 3.8, C1[1] + 4.6, 3.1, 1.3, .7); bed(C1[0] + 4.4, C1[1] + 3.6, 2.7, 1.3, -.8, 'rose', 1.05, .6); bed(C1[0] + .4, C1[1] + 8.4, 3.0, 1.1, .1); bed(C1[0] + 1.0, C1[1] - 1.6, 1.9, 1.9, 0, ['rose', 'hydrangea'], 1.05, .62); bed(-59.7, -148.0, 1.2, 2.3, .1); bed(-61.6, -136.2, 1.5, 1.2, .3, 'rose', 1.05, .6); bed(-42.6, -134.6, 2.2, 1.0, .5); bed(-46.6, -148.4, 1.1, 2.3, -.35, ['bed', 'rose']);
-  plant('palm', [[-59.4, -141.8, 1.12], [...at(8.6, -8.6), .86], [...atGate(-22, -9.6), .8]]); plant('dracaena', [[...atGate(-15.6, -10.2), 1.25], [...atGate(-27, -11.4), 1.4], [...atGate(-19.3, -10.6), .95]]); plant('phormium', [[...atGate(-10.4, -9.9), 1.3], [...atGate(-17.2, -11.2), 1.15], [...atGate(-24.6, -12.2), 1.45], [...atGate(-30.4, -13.2), 1.2], [...at(16.4, -8.2), 1.1]]);
+  plant('palm', [[-59.4, -141.8, 1.12], [...atGate(-22, -9.6), .8]]); plant('dracaena', [[...atGate(-15.6, -10.2), 1.25], [...atGate(-27, -11.4), 1.4], [...atGate(-19.3, -10.6), .95]]); plant('phormium', [[...atGate(-10.4, -9.9), 1.3], [...atGate(-17.2, -11.2), 1.15], [...atGate(-24.6, -12.2), 1.45], [...atGate(-30.4, -13.2), 1.2], [...at(16.4, -8.2), 1.1]]);
   plant('monterey', [[-37.6, -166.9, .56], [-34.6, -161.2, .66]]); plant('elm', [[-41.6, -146.9, 1.42], [-46.6, -139.2, 1.36], [-41.8, -156.6, 1.3]]); plant('pepper', [[-38.0, -151.6, 1.25], [-45.6, -154.4, 1.35]]); plant('acacia', [[-42.4, -139.4, 1.4]]);
   row([[-30.4, -164.4], [-31.2, -157.4], [-34.4, -149.6], [-37.4, -142.6]], 1.25, ['shrub', 'hedge', 'hydrangea'], .8, 1.35); row(G([[-5.6, -16.7], [3.4, -16.7]]), 1.1, ['shrub', 'fern', 'hydrangea', 'rose'], .7, 1.1, .12); row([[-30.6, -168.4], [-36.6, -169.4], [-41.0, -171.4]], 1.3, ['shrub', 'hedge'], .8, 1.2);
   // willows down the south side of the walk and at the theatre, where they meet over it, and dark trees at their backs
@@ -101,11 +106,14 @@ export function lawns(P) {
   const south = [[-92.6, -85.0], [-85.4, -86.6], [-78.4, -85.4], [-76.8, -82.8], [-83.4, -81.4], [-91.4, -80.4], [-93.2, -82.4]]; lawn(south); plant('monterey', [[-86.6, -84.2, .60]]); bed(-81.4, -83.8, 2.4, 1.0, .1); plant('elm', [[-101.2, -84.4, 1.25]]); plant('acacia', [[-97.2, -87.4, 1.2]]); plant('monterey', [[-103.2, -89.6, .42]]); for (const [x, z] of [[-101.2, -84.4], [-97.2, -87.4], [-103.2, -89.6]]) M.disc(x, z, 1.3, BED, 1);
   // ---- north of the walk: a half-round lawn with a bed and a path inside it
   const a0 = mw, half = (rr, b = a0, e = a0 + PI) => [...ring(C2, rr, b, e, 30)]; { const up = (rr) => ring(C2, rr, a0 + PI, a0 + TAU, 30), inN = (p) => (p[0] - C2[0]) * -D0[2] + (p[1] - C2[1]) * D0[0] > -.05; const pick = [half(15.6), up(15.6)].find(p => inN(p[15])), pick2 = [half(6.4), up(6.4)].find(p => inN(p[15])), pick3 = [half(4.6), up(4.6)].find(p => inN(p[15])); lawn(pick); M.poly(pick2, NO, 1); soil(pick3); const N = (s, o) => at(31.5 + s, 5.2 + o); plant('dracaena', [[...N(0, 2.0), 1.5]]); for (let k = 0; k < 9; k++) { const a = PI * (k + .5) / 9; P.plant('rose', ...N(Math.cos(a) * 3.7, Math.sin(a) * 3.7), .62); P.plant('bed', ...N(Math.cos(a) * 2.7, Math.sin(a) * 2.7), .6); } bed(...N(-9.8, 4.4), 2.4, 1.1, mw + .5); bed(...N(9.8, 4.4), 2.4, 1.1, mw - .5); bed(...N(-4.8, 10.6), 2.6, 1.1, mw + .4, 'rose', 1.05, .6); bed(...N(5.0, 10.8), 2.6, 1.1, mw - .3); plant('palm', [[...N(-11.4, 8.2), .95]]); plant('elm', [[...N(12.2, 8.4), 1.28]]); plant('phormium', [[...N(0, 8.8), 1.2]]); }
-  // the dark mass of cypresses behind the wall, just north of the gate, which both cards of Telegraph Avenue show
-  const dark = [[193.6, .1], [193.6, 4.2], [197, 8.0], [201, 9.8], [208, 9.4], [214, 8.0], [222, 5.2], [232, 3.4], [237, 2.2], [237, .1]].map(q => behind(-q[0], q[1])); lawn(dark); plant('monterey', [[197.2, 3.4, .70], [200.4, 7.0, .80], [204.0, 3.0, .74], [207.6, 6.6, .82], [211.8, 3.2, .68], [215.4, 5.4, .62]].map(([z, d, k]) => [...behind(-z, d), k])); plant('cypress', [[221.6, 2.9, 1.3], [228.4, 2.3, 1.1]].map(([z, d, k]) => [...behind(-z, d), k])); row([[195.4, 6.0], [200.6, 9.1], [208, 8.7], [214, 7.3], [222, 4.5]].map(q => behind(-q[0], q[1])), 1.6, ['shrub', 'fern', 'hedge'], .8, 1.25);
+  // the trees that look over the roof of the gate on the tinted card of it: firs behind the south wing, a pointed one by the terrace, and two great round live oaks. The oaks and the pointed fir are on the card of Telegraph Avenue too; where the two lines of sight cross, both give the same height
+  for (const [x, z, k, sy] of [[-31.6, -170.6, .50, 1.17], [-26.7, -169.4, .46, 1.08], [-27.9, -173.5, .50, 1.05], [-33.2, -189.4, .54, 1.26], [-22.5, -187.0, .50, 1.52]]) { P.plant('monterey', x, z, k, undefined, sy); M.disc(x, z, 1.2, BED, 1); }
+  for (const [x, z, k, sy] of [[-25.0, -203.6, .98, 1.12], [-15.8, -203.2, .94, 1.15]]) { P.plant('oak', x, z, k, undefined, sy); M.disc(x, z, 1.7, BED, 1); }
+  // the dark mass of cypresses behind the wall, north of the gate, which the same two cards show
+  const dark = [[193.6, .1], [193.6, 4.2], [196, 8.6], [199, 12.0], [206, 12.4], [211, 9.4], [216, 7.8], [222, 6.4], [232, 4.6], [241, 4.4], [241, .1]].map(q => behind(-q[0], q[1])); lawn(dark); for (const [z, d, k, sy] of [[209.8, 2.8, .62, 1.42], [214.5, 5.6, .66, 1.40], [217.6, 2.6, .70, 1.40], [223.0, 4.6, .72, 1.42], [228.6, 2.6, .70, 1.42], [234.4, 2.9, .68, 1.40], [240.4, 2.6, .66, 1.35]]) P.plant('monterey', ...behind(-z, d), k, undefined, sy); row([[195.4, 6.0], [200.6, 9.1], [208, 8.7], [214, 7.3], [222, 4.5]].map(q => behind(-q[0], q[1])), 1.6, ['shrub', 'fern', 'hedge'], .8, 1.25);
   // the band stand, its palms and shrubs; the trees by the soda kiosk; round the pen
   M.disc(-50.4, -215, 7.4, LAWN, 1); M.disc(-50.4, -215, 4.6, NO, 1); M.line([[-50.4, -215], [-54.6, -205.6]], 2.6, NO, 1); plant('palm', [[-55.9, -217.6, .95], [-45.9, -219.6, 1.02], [-45.2, -211.4, .85]]); plant('rose', [[-54.6, -211.6, .9], [-49.4, -221.0, .95], [-55.0, -220.2, .8]]); plant('shrub', [[-46.4, -215.8, .9], [-51.8, -221.2, .85]]);
-  for (const [x, z, R] of [[-74.8, -210.8, 3.6], [-65.2, -213.4, 3.4], [-77.2, -219.8, 3.4]]) M.disc(x, z, R, LAWN, 1); plant('elm', [[-74.8, -210.8, 1.35], [-77.2, -219.8, 1.3]]); plant('pepper', [[-65.2, -213.4, 1.45]]); M.poly(offsetPoly(PEN, 1.1), LAWN, 1); M.poly(offsetPoly(PEN, -.15), BED, 1); plant('elm', [[-25.2, -216.4, 1.3], [-26.6, -227.6, 1.34]]); plant('pepper', [[-37.0, -240.6, 1.3], [-22.6, -205.6, 1.35]]);
+  for (const [x, z, R] of [[-74.8, -210.8, 3.6], [-65.2, -213.4, 3.4], [-77.2, -219.8, 3.4]]) M.disc(x, z, R, LAWN, 1); plant('elm', [[-74.8, -210.8, 1.35], [-77.2, -219.8, 1.3]]); plant('pepper', [[-65.2, -213.4, 1.45]]); M.poly(offsetPoly(PEN, 1.1), LAWN, 1); M.poly(offsetPoly(PEN, -.15), BED, 1); plant('elm', [[-25.2, -216.4, 1.3], [-26.6, -227.6, 1.34]]); plant('pepper', [[-37.0, -240.6, 1.3]]);
   // shrubs along the inside of the wall
   for (const [z0, z1] of [[-41, -146], [-196, -243]]) { soil([behind(z0, .1), behind(z1, .1), behind(z1, 1.5), behind(z0, 1.5)]); row([behind(z0, .85), behind(z1, .85)], 1.7, ['shrub', 'hedge', 'fern', 'hydrangea', 'rose'], .75, 1.3, .12); }
 }

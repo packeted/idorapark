@@ -6,6 +6,7 @@ import { RAISE } from './world.js';
 import { bulbText } from './fit.js';
 import { RNG, lerp, clamp, inPoly, polyDist, TAU, offsetPoly } from './util.js';
 import * as A from './park1.js';
+import { gateway } from './gate.js';
 import { midwayRow, pictures } from './midway.js';
 import { socialWhirl } from './whirlhouse.js';
 import * as B from './park2.js';
@@ -54,7 +55,7 @@ export class Park {
   stall(g, k, l, D) { this.booths[k] = { m: g.M.slice(), l, D }; interior(this, g, k, l, D); }
   /** Build everything, in a few steps so the page can breathe. */
   *raise() {
-    const P = this, jobs = [A.gateway, D.terrace, theatre, A.mall, socialWhirl, midwayRow, pictures, restaurant, amphitheatre, bandstand, B.arcade, ampGate, B.monkeys, D.grotto, D.bearPen, rink, C.mgr, SW.swingBase, scenicStation, C.smalls, C.marzella, fireShed, SW.stripedBooth, D.cement, D.oldStand, D.boardShed, C.fences, D.streetWall, lamps];
+    const P = this, jobs = [gateway, D.terrace, theatre, A.mall, socialWhirl, midwayRow, pictures, restaurant, amphitheatre, bandstand, B.arcade, ampGate, B.monkeys, D.grotto, D.bearPen, rink, C.mgr, SW.swingBase, scenicStation, C.smalls, C.marzella, fireShed, SW.stripedBooth, D.cement, D.oldStand, D.boardShed, C.fences, D.streetWall, lamps];
     C.gardens(P); for (const j of jobs) { j(P); yield j.name; }
   }
   finish(trees) {

@@ -10,7 +10,7 @@ async function seats() {
 }
 /** Go everywhere a visitor's feet can go. Anywhere that is closed to the crowd is a wall you can walk through, or a floor you can fall through. */
 function walls() {
-  const A = idora.app, N = A.nav, P = A.park, R = A.rides, s = .4, X = i => -290 + i * s, Z = j => -350 + j * s, K = (i, j) => i * 4096 + j, gate = P.places.find(p => p.id === 'gate'), poly = A.W.park.p;
+  const A = idora.app, N = A.nav, P = A.park, R = A.rides, s = .4, X = i => -290 + i * s, Z = j => -350 + j * s, K = (i, j) => i * 4096 + j, gate = P.places.find(p => p.id === 'gate'), poly = A.W.park.lot;
   const within = (poly, x, z) => { let c = false; for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) { const [p, q] = poly[a], [r, t] = poly[b]; if ((q > z) !== (t > z) && x < (r - p) * (z - q) / (t - q) + p) c = !c; } return c; }, inPark = (x, z) => within(poly, x, z);
   const meant = [[R.flying.x, R.flying.z, 14.4], [P.swing.ring[0], P.swing.ring[1], P.swing.ring[2] + .3], [R.balloon.x, R.balloon.z, 5]].concat(P.shut.map(q => q.length === 3 && !q[0].length ? q : [q.reduce((s, p) => s + p[0], 0) / q.length, q.reduce((s, p) => s + p[1], 0) / q.length, 0, q])); // where a visitor may go and the crowd may not: ride enclosures, swings, see-saws
   const i0 = Math.round((gate.x - 6 + 290) / s), j0 = Math.round((gate.z + 350) / s), Y = new Map([[K(i0, j0), N.floor(X(i0), Z(j0))]]), todo = [[i0, j0]];

@@ -105,6 +105,14 @@ Judgements worth knowing about:
   the tower give 18 m of cable and a turn in nine and a half seconds. CIRCLE SWING over the gate, the candy stand and the
   pagoda's door are guesses. The second one, the Flying Swing inside the race course, is 80 ft high with white canopies over a round
   platform in the 1912 photograph. The platform's steps and its far side are guesses.
+- **The gate on Telegraph Avenue.** `gate.js`. The survey gives the outline of the hall, its two wings and the porch. The cameras of the
+  entrance photograph of 1912 and of a tinted postcard of the whole front were solved on that outline, and walls, roofs and poles fall within
+  about 15 px of both pictures. From them come the arches, the brackets under the eaves, the letter box, the penny scale, the plank
+  curb with bare earth behind it, the street trees in their guards and the telephone poles. The curb in front of the park lies 1.66 m farther out
+  than along the rest of the avenue (`WIDE` in `world.js`). The two great round trees behind the hall stand where the lines of sight of two postcards cross,
+  and both cards give the same height, 15 and 16 m. That they are live oaks is my guess. An older card has strings of bells over
+  the street and a pale building across from the gate. The photograph has no bells and the survey no such building, so both are left out.
+  Guesses: the folding iron gates, ticket booths and turnstiles, and all that is inside the wings.
 - **The ground between the buildings.** `grounds.js`. The wall on Telegraph Avenue, the round lawns and the bears' pen follow the drawing of
   1910, which is free-hand, so they may be ten metres out. The steps behind the gate are on a postcard. The old wooden band stand
   is on another that doesn't say where it stood; no. 26 on the survey has its size and is open on all sides. The cave at no. 25

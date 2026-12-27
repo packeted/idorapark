@@ -128,8 +128,8 @@ export class World {
   constructor(D) {
     const ter = D.find(d => d.kind === 'terrain'); this.coef = ter.coef; this.fix = { ...ter.fix, m: ter.fix.v.length / ter.fix.n, h: Float32Array.from(ter.fix.v, v => v / 100) }; this.blocks = D.filter(d => d.kind === 'block').map(b => ({ ...b, p: polyArea(b.p) > 0 ? b.p : b.p.slice().reverse() }));
     this.houses = D.filter(d => d.kind === 'b'); this.tanks = D.find(d => d.kind === 'tanks').p; this.key = D.find(d => d.id === 'keyroute').p; this.creeks = D.filter(d => d.kind === 'line' && d.id !== 'keyroute').map(d => d.p); this.tracks = D.filter(d => d.kind === 'track');
+    widen(this.park = this.blocks.find(b => b.id === 'park'));
     for (const b of this.blocks) { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } b.bb = [x0, z0, x1, z1]; b.c = polyCenter(b.p); }
-    this.park = this.blocks.find(b => b.id === 'park');
   }
   poly(x, z) { const c = this.coef; x /= 500; z /= 500; return c[0] + c[1] * x + c[2] * z + c[3] * x * x + c[4] * x * z + c[5] * z * z + c[6] * x * x * x + c[7] * x * x * z + c[8] * x * z * z + c[9] * z * z * z; }
   /** The first survey's levels are one smooth surface. Farther out the 118 levels on the new sheets leave it by up to ten metres; this grid holds the difference, nothing at all under the first sheets. */
@@ -145,7 +145,7 @@ export class World {
   beside(b, x, z, pad = 0) { return this.near(b).find(q => inPoly(x, z, q.p) || (pad && polyDist(x, z, q.p) < pad)); }
   /** The line d metres outside a block as points [x, z, dx, dz] every `step` metres. Blocks that share a boundary are gone round together; the lots are always on the same hand. */
   round(b, d, step) {
-    const all = [b, ...this.near(b).filter(q => b.p.filter(v => polyDist(...v, q.p) < .5).length > 1)], out = []; for (const q of all) { let R = []; walkLine(offsetEdges(polyArea(q.p) > 0 ? q.p : q.p.slice().reverse(), d).flat(), step, (x, z, dx, dz) => R.push([x, z, dx, dz]), true); if (all.length > 1) { const n = R.length, cut = R.map(p => all.some(o => o !== q && (inPoly(p[0], p[1], o.p) || polyDist(p[0], p[1], o.p) < d - .05))), i = cut.findIndex((c, k) => c && !cut[(k + 1) % n]); if (i >= 0) R = R.map((_, k) => (i + 1 + k) % n).filter(k => !cut[k]).map(k => R[k]); } out.push(...R); }
+    const all = [b, ...this.near(b).filter(q => b.p.filter(v => polyDist(...v, q.p) < .5).length > 1)], out = []; for (const q of all) { let R = []; const p = q.lot || q.p; walkLine(offsetEdges(polyArea(p) > 0 ? p : p.slice().reverse(), d).flat(), step, (x, z, dx, dz) => R.push([x, z, dx, dz]), true); if (all.length > 1) { const n = R.length, cut = R.map(p => all.some(o => o !== q && (inPoly(p[0], p[1], o.p) || polyDist(p[0], p[1], o.p) < d - .05))), i = cut.findIndex((c, k) => c && !cut[(k + 1) % n]); if (i >= 0) R = R.map((_, k) => (i + 1 + k) % n).filter(k => !cut[k]).map(k => R[k]); } out.push(...R); }
     return out;
   }
   /** Where feet stand: sidewalks and blocks are a step up from the roadway. */
@@ -167,6 +167,13 @@ export function lot(x, z) {
 export function bank(x, z) {
   if (x < -266 || x > -184 || z < -416 || z > -336) return 0; const a = x + 264.61 - .0054 * (z + 338.32), b = -.0758 * (x + 264.61) - .99713 * (z + 338.32); if (a <= 0 || b <= 0) return 0;
   return (1.2 + .3 * smooth(10, 32, a)) * smooth(0, 2.5, b) * smooth(0, 13 - 10.4 * smooth(4, 16, b), a) * (1 - .5 * smooth(36, 50, a) - .5 * smooth(52, 76, a)) * (1 - smooth(56, 74, b));
+}
+/** In front of the park the walk of Telegraph Avenue was wider than elsewhere. The photograph of 1912, taken there, has the curb in line with the front of the gate, five and a third metres out from the lots.
+ *  The block's outline `p` moves out by the difference, so that the curb and all that goes by it follow: poles, trees, stops, wheels. `lot` stays the surveyed line and `wide` is the side it is about. */
+export const WIDE = 1.66;
+export function widen(b) {
+  const p = b.p, n = p.length, X = (i) => p[i][0] + p[(i + 1) % n][0]; let e = 0; for (let i = 1; i < n; i++) if (X(i) > X(e)) e = i; const f = (e + 1) % n, A = p[e], B = p[f], l = Math.hypot(B[0] - A[0], B[1] - A[1]), nx = (B[1] - A[1]) / l, nz = -(B[0] - A[0]) / l;
+  const out = (q, from) => { const dx = q[0] - from[0], dz = q[1] - from[1], k = WIDE / (dx * nx + dz * nz); return [q[0] + dx * k, q[1] + dz * k]; }; b.lot = p; b.wide = e; b.p = p.map((q, i) => i === e ? out(q, p[(e + n - 1) % n]) : i === f ? out(q, p[(f + 1) % n]) : q);
 }
 /** Inside the gate the park lies four steps lower than the sidewalk of Telegraph Avenue: a postcard shows the stairs, and another was taken from the top of them.
  *  The walk is level for the first 36 metres, then the natural slope has caught up with it. u metres in from the back of the gate's rooms, v metres north of its middle. */

@@ -6,10 +6,10 @@ import { WARM, bulbs, bulbPath, litWord, sign, flag, lanterns } from './park1.js
 import { starLamp } from './lamps.js';
 import { room } from './arcade.js';
 import { lerp, RNG } from './util.js';
-const PI = Math.PI, E = (x, y) => S((x + 1720) / 2, (y + 60) / 2), ROUGH = 0xd9bd97, SMOOTH = 0xeee3cc, TERRA = 0xd8a890;
+const PI = Math.PI, E = (x, y) => S((x + 1720) / 2, (y + 60) / 2), ROUGH = 0xd9bd97, SMOOTH = 0xeee3cc;
 const line = (g, pts, z, w, d) => { for (let i = 0; i < pts.length - 1; i++) g.beam([...pts[i], z], [...pts[i + 1], z], w, d, [0, 0, 1], true); };
 /** Barrel tiles laid across the top of a wall, their round ends showing on both faces. */
-function tileCap(g, pts, t, sp = .27, mat = [L.TILE, TERRA]) { let c = sp / 2; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; c < l; c += sp) { const x = lerp(a[0], b[0], c / l), y = lerp(a[1], b[1], c / l); g.mat(...mat).rod([x, y + .03, .13], [x, y + .03, -t - .13], .125, .125, 7); g.mat(L.PAINT, 0x4a3a2c, 40).rod([x, y + .015, .134], [x, y + .015, -t - .134], .088, .088, 7); } c -= l; } }
+function tileCap(g, pts, t, sp = .27, mat = [L.TILE, 0xf6ede9]) { let c = sp / 2; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; c < l; c += sp) { const x = lerp(a[0], b[0], c / l), y = lerp(a[1], b[1], c / l); g.mat(...mat).rod([x, y + .03, .13], [x, y + .03, -t - .13], .125, .125, 7); g.mat(L.PAINT, 0x4a3a2c, 40).rod([x, y + .015, .134], [x, y + .015, -t - .134], .088, .088, 7); } c -= l; } }
 /** A laurel clipped to a ball on a clean stem, in half a barrel. */
 export function bayTree(P, g, x, y, z, s = 1) { g.push().move(x, y, z); g.mat(L.PLANK, 0x9a8468).lathe([[.19 * s, 0], [.235 * s, .46 * s], [.205 * s, .46 * s], [.20 * s, .40 * s], [0, .40 * s]], 14); g.mat(L.STEEL, 0x3c3a36).lathe([[.212 * s, .10 * s], [.216 * s, .14 * s]], 14).lathe([[.232 * s, .34 * s], [.236 * s, .38 * s]], 14); const p = g.world([0, .38 * s, 0]); g.pop(); P.plant('bay', p[0], p[2], s, p[1]); }
 /** New Zealand flax in a great bowl on a plinth. */
