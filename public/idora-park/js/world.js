@@ -158,9 +158,15 @@ export class World {
  *  away over the last few feet and that house's path dropping a step to the pavement. In the frame of the house: u metres north of its middle, d metres in
  *  from the lot line. LOTGL is the same shape for the shaders. */
 export function lot(x, z) {
-  const a = x + 297.83, b = z + 554.95; if (a < -26 || a > 16.5 || b < -38 || b > 34) return -dip(x, z); const u = -.04299 * a - .99908 * b, d = 13.85 + .04825 * u - .99908 * a + .04299 * b; if (d <= 0) return 0;
+  const a = x + 297.83, b = z + 554.95; if (a < -26 || a > 16.5 || b < -38 || b > 34) return bank(x, z) - dip(x, z); const u = -.04299 * a - .99908 * b, d = 13.85 + .04825 * u - .99908 * a + .04299 * b; if (d <= 0) return 0;
   const cut = (1 - smooth(.8, 1.15, d)) * (1 - smooth(0, .2, Math.abs(u + 1.16) - .5 - .7 * clamp(1 - d / .66)));
   return (.19 * smooth(0, .85, d) + .235 * smooth(-.2, 5.2, d)) * smooth(-31, -19, u) * (1 - smooth(20, 33, u)) * (1 - smooth(25, 38, d)) * (1 - cut);
+}
+/** The corner across 58th Street from the race course stands four to five feet above the street: the lidar survey of today measures it, and the photograph of 1912 has the bungalow there,
+ *  its hedge and a white pole at that height. A bank falls to both streets; toward the corner and to the east the lots come down to the level of the walk. a metres in from Shattuck Avenue, b metres in from 58th Street. */
+export function bank(x, z) {
+  if (x < -266 || x > -184 || z < -416 || z > -336) return 0; const a = x + 264.61 - .0054 * (z + 338.32), b = -.0758 * (x + 264.61) - .99713 * (z + 338.32); if (a <= 0 || b <= 0) return 0;
+  return (1.2 + .3 * smooth(10, 32, a)) * smooth(0, 2.5, b) * smooth(0, 13 - 10.4 * smooth(4, 16, b), a) * (1 - .5 * smooth(36, 50, a) - .5 * smooth(52, 76, a)) * (1 - smooth(56, 74, b));
 }
 /** Inside the gate the park lies four steps lower than the sidewalk of Telegraph Avenue: a postcard shows the stairs, and another was taken from the top of them.
  *  The walk is level for the first 36 metres, then the natural slope has caught up with it. u metres in from the back of the gate's rooms, v metres north of its middle. */
@@ -171,7 +177,9 @@ export function dip(x, z) {
 }
 export const LOTGL = `float dip(vec2 p){if(p.x<-62.||p.x>-4.||p.y<-216.||p.y>-146.)return 0.;vec2 q=p-vec2(-16.97,-178.485);float u=-.9772*q.x-.2124*q.y,v=.2124*q.x-.9772*q.y;if(u<-1.2)return 0.;
 return smoothstep(-1.2,0.,u)*max(0.,.5285-.01522*u+.00766*v)*(1.-(v>0.?smoothstep(14.,30.,v):smoothstep(13.,28.,-v)));}
-float lot(vec2 p){float a=p.x+297.83,b=p.y+554.95;if(a<-26.||a>16.5||b<-38.||b>34.)return -dip(p);float u=-.04299*a-.99908*b,d=13.85+.04825*u-.99908*a+.04299*b;if(d<=0.)return 0.;
+float bank(vec2 p){if(p.x<-266.||p.x>-184.||p.y<-416.||p.y>-336.)return 0.;float a=p.x+264.61-.0054*(p.y+338.32),b=-.0758*(p.x+264.61)-.99713*(p.y+338.32);if(a<=0.||b<=0.)return 0.;
+return (1.2+.3*smoothstep(10.,32.,a))*smoothstep(0.,2.5,b)*smoothstep(0.,13.-10.4*smoothstep(4.,16.,b),a)*(1.-.5*smoothstep(36.,50.,a)-.5*smoothstep(52.,76.,a))*(1.-smoothstep(56.,74.,b));}
+float lot(vec2 p){float a=p.x+297.83,b=p.y+554.95;if(a<-26.||a>16.5||b<-38.||b>34.)return bank(p)-dip(p);float u=-.04299*a-.99908*b,d=13.85+.04825*u-.99908*a+.04299*b;if(d<=0.)return 0.;
 float cut=(1.-smoothstep(.8,1.15,d))*(1.-smoothstep(0.,.2,abs(u+1.16)-.5-.7*clamp(1.-d/.66,0.,1.)));
 return (.19*smoothstep(0.,.85,d)+.235*smoothstep(-.2,5.2,d))*smoothstep(-31.,-19.,u)*(1.-smoothstep(20.,33.,u))*(1.-smoothstep(25.,38.,d))*(1.-cut);}
 `;
@@ -179,6 +187,9 @@ return (.19*smoothstep(0.,.85,d)+.235*smoothstep(-.2,5.2,d))*smoothstep(-31.,-19
 export function lotGrain(p, q, most) {
   if (Math.max(p[0], q[0]) > -62 && Math.min(p[0], q[0]) < -4 && Math.max(p[1], q[1]) > -216 && Math.min(p[1], q[1]) < -146) { /* the hollow behind the gate */
     const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5)); let m = most; for (let i = 0; i <= n; i++) { const x = lerp(p[0], q[0], i / n), z = lerp(p[1], q[1], i / n), u = (x - GATE.x) * GATE.dx + (z - GATE.z) * GATE.dz; if (x > -62 && x < -4 && z > -216 && z < -146) m = Math.min(m, u > -1.8 && u < .6 ? .45 : 5); } return m;
+  }
+  if (Math.max(p[0], q[0]) > -266 && Math.min(p[0], q[0]) < -184 && Math.max(p[1], q[1]) > -416 && Math.min(p[1], q[1]) < -336) { /* the bank at 58th Street and Shattuck Avenue */
+    const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5)); let m = most; for (let i = 0; i <= n; i++) { const x = lerp(p[0], q[0], i / n), z = lerp(p[1], q[1], i / n); if (x < -266 || x > -184 || z < -416 || z > -336) continue; const a = x + 264.61, b = -.0758 * a - .99713 * (z + 338.32); m = Math.min(m, a > 78 || b > 76 ? most : b < 3.2 || a < 4 ? .9 : a < 14 ? 2.5 : 7); } return m;
   }
   if (Math.max(p[0], q[0]) < -324 || Math.min(p[0], q[0]) > -280 || Math.max(p[1], q[1]) < -593 || Math.min(p[1], q[1]) > -520) return most;
   const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(l / 1.5)); let m = most;

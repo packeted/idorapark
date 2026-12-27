@@ -56,6 +56,26 @@ export const TANKS = [
   ['335', 598.5, 537, 20, 1.87, 1, 0, 0, 0], ['335', 1033.5, 493.5, 25, 1.64, .9, 0, 2, 1], ['335', 476.5, 1219.5, 20, 2, 1.35, 0, 0, 1], ['335', 708, 1361, 20, 1.2, .75, 0, 1, 1],
   ['335', 1112, 1642, 25, 2.4, 1.45, 0, 1, 1], ['335', 497, 1627, 22, 1.5, 1, 0, 2, 0], ['296', 944, 1298, 30, 2.1, 1.35, 0, 3, 1], ['335', 441, 433, 12, 2.2, 1.1, 0, 1, 0],
 ];
+/** Water towers of the first 18 sheets that the first plan missed (274, 275, 276, 292, 303 had not been searched for them at all). Same form as TANKS, then what the photograph of 1912 looking north-west from the slide adds:
+ *  mast = [x, z, height of the hub, height of the foot] in world metres (the wheel stands on a mast of its own beside the tank), k = size of the wheel, roof = 'gallery' (deck and canopy round the tank) or 'hip' (tank inside the house),
+ *  at = place in world metres where the photograph has it, t = height of the tank, iron = a slim pale tank. */
+export const FOUND = [
+  ['274', 1240.7, 1478.3, 25, 1.57, 1.11, 0, 0, 1, { mast: [-307.9, -419.9, 14.1, 0] }], ['274', 1037, 735, 20, 1.67, 1.1, 0, 0, 1], ['274', 831.5, 1164, 33.8, 1.75, 1.25, 0, 3, 1, { mast: [-396.1, -480.3, 12.4, 0], k: 1.07, roof: 'hip' }],
+  ['274', 1229.5, 1686, 22, .98, .36, 0, 0, 0, { t: 2.35, iron: 1 }], ['274', 1125.6, 1683, 24, 1.65, 1.5, 0, 0, 1, { at: [-334.2, -373.4], mast: [-335.9, -371.7, 12.7, 0], k: .87, t: 2 }], ['274', 1270.6, 1560, 29.5, 1.6, 1.55, 0, 3, 1, { mast: [-302.9, -400.2, 14, 9.1], k: 1.04, roof: 'gallery', t: 2.6 }],
+  ['275S', 1529, 1110, 50, 2.25, 1.57, 0, 0, 0], ['275S', 981, 1453, 20, 1.5, 1.07, 0, 0, 0], ['275S', 683, 1141, 30, 1.73, 1.15, 0, 0, 1], ['275S', 703, 1703, 25, 1.57, .8, 0, 0, 1],
+  ['276', 1027, 1230, 25, 1.8, 1, 0, 0, 1], ['276', 980, 1601, 30, 1.8, .97, 0, 0, 1], ['276', 245, 699.5, 35, 2, 1.39, 0, 0, 1], ['276', 991.5, 335, 30, 1.75, 1.07, 0, 0, 1], ['276', 971, 364, 35, 1.85, 1.15, 0, 0, 1], ['276', 1011.5, 1481, 30, 1.6, .88, 0, 0, 1], ['276', 918, 1550, 30, 1.16, .6, 0, -1, 1],
+  ['292', 787.5, 263.4, 20, 1.95, 1.53, 0, 0, 1, { mast: [-396.9, -313.6, 10.5, 0], k: .66 }], ['292', 878, 363.6, 20, 1.9, 1.34, 0, 0, 0], ['303', 1192.3, 559.2, 25, 2.3, 1.8, 16, 0, 0], ['303', 604.6, 572.8, 35, 3.05, 1.95, 15.5, 3, 0], ['303', 889.9, 701.3, 25, 2.3, 2.1, 16, 0, 0],
+  ['302', 923, 906, 25, 2, 1.52, 0, 0, 0], ['295', 550.3, 1343, 12, 1.52, 1.26, 0, 1, 0],
+];
+/** Small corrections to the first plan. OUTLINE: corners of a block, [corner, x, z]: the slanting side of 5254 was drawn a yard too far in, so that four sheds stood out into the street.
+ *  NUDGE: a building pushed back behind its lot line, by [along, across] in its own directions. */
+export const OUTLINE = { 5254: [[2, 32.29, 185.23], [3, -89.43, 300.25]] }, NUDGE = { '39.28,-524.11': [.95, 0] };
+/** Houses that stand in the photograph of 1912 but not yet on the survey of April 1911. Places and outlines after the edition of 1950, in world metres, x east and z south from the middle of the house.
+ *  gone = the surveyed house whose place they took. The cottage (the second) is in no survey: its place and size come from the photograph alone. */
+export const LATER = [
+  { k: 'F', x: -297, z: -283.95, a: -.046, f: 2, r: [[-7.6, -4.3, 7.6, 4.3]], gone: '-300.04,-285.71' }, { k: '1', x: -296.55, z: -275.4, a: -.046, f: 2, r: [[-4.55, -3.1, 4.55, 3.1]] },
+  { k: 'B', x: -336.91, z: -422.99, a: -.051, f: 1, r: [[-2.9, -7.6, 2.9, 7.6], [-1.3, 7.6, 1.1, 9.1], [-2.3, -8.4, .2, -7.6]] }, { k: 'B', x: -329.36, z: -423.47, a: -.051, f: 1, r: [[-2.7, -7.3, 2.7, 7.3], [-2.1, 7.3, .9, 9], [-1.9, -7.8, .2, -7.3]] },
+];
 /** Circled levels at the crossings: [number on the contact pages (levels.mjs), feet]. h0 = height of the origin in metres. */
 export const LEVELS = { h0: 36.74725, at: [[0, 71], [1, 67], [2, 58], [3, 67], [4, 58], [5, 69], [6, 59], [7, 84], [8, 83], [12, 82], [13, 79], [14, 104], [15, 101], [16, 92], [17, 89], [18, 103], [19, 88], [20, 104], [21, 170], [22, 168], [23, 165], [24, 173], [25, 155], [26, 171], [27, 152], [28, 149], [29, 164], [32, 177], [33, 190], [34, 185],
   [36, 68], [38, 59], [39, 62], [42, 56], [46, 76], [48, 72], [49, 76], [50, 70], [51, 75], [52, 103], [53, 90], [54, 89], [55, 97], [56, 84], [57, 95], [59, 95], [61, 160], [62, 200], [64, 187], [65, 176], [69, 155], [70, 153], [71, 70],

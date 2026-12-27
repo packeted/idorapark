@@ -143,6 +143,23 @@ export function oldStand(P) {
   P.place('stand', 'The Old Band Stand', mallAt(37, 24), 1);
 }
 
+// ---- the board shed inside the race course ---------------------------------------------------------
+/** A gabled shed of upright boards inside the curve of the race track. The midway photograph of 1912 looks at its long side front over the roofs of the race station: 33 feet of it can be seen, 16 to 19 feet high,
+    the ridge right of the middle. The survey of April 1911 does not have it yet. The station hides its right end, so the way the roof comes down there and the doors are mine, and what it was for is not known. */
+export function boardShed(P) {
+  const g = P.g('race'), X = -248.55, Z = -256.4, y = P.H(X, Z), l = 13.3, d = 5.35, r = 8, E0 = 4.83, R = 5.67, E1 = 3.6, WOOD = 0x77624e, B = -.6; g.at(X, y, Z, PI / 2 - .0413, g => {
+    const top = (x) => x < r ? lerp(E0, R, x / r) : lerp(R, E1, (x - r) / (l - r)), up = (a, b, c, d) => g.quad(b, c, d, a); /* each piece starts with its right-hand edge, which stands the planks upright */ g.mat(L.PLANK, WOOD, 40);
+    up([0, B, 0], [r, B, 0], [r, R, 0], [0, E0, 0]); up([r, B, 0], [l, B, 0], [l, E1, 0], [r, R, 0]); up([l, B, -d], [r, B, -d], [r, R, -d], [l, E1, -d]); up([r, B, -d], [0, B, -d], [0, E0, -d], [r, R, -d]); up([0, B, -d], [0, B, 0], [0, E0, 0], [0, E0, -d]); up([l, B, 0], [l, B, -d], [l, E1, -d], [l, E1, 0]);
+    g.mat(L.TIMBER, 0x6d5946); for (let x = .18; x < l; x += .36) { g.box(x - .025, B, 0, x + .025, top(x) - .03, .02, 'kb'); g.box(x - .025, B, -d - .02, x + .025, top(x) - .03, -d, 'fb'); } for (let z = -d + .2; z < 0; z += .36) { g.box(-.02, B, z - .025, 0, E0 - .03, z + .025, 'rb'); g.box(l, B, z - .025, l + .02, E1 - .03, z + .025, 'lb'); }
+    // two planes of pale roofing, their seams, and a board along the edge
+    const k = .12, o = .16; g.mat(L.PAINT, 0xd9d5c8, 70); g.quad([-o, E0 + k - .02, -d - o], [-o, E0 + k - .02, o], [r, R + k, o], [r, R + k, -d - o]); g.quad([l + o, E1 + k - .05, o], [l + o, E1 + k - .05, -d - o], [r, R + k, -d - o], [r, R + k, o]); g.mat(L.PAINT, 0xbfbbae, 70); for (let z = -d + .6; z < 0; z += .92) { g.beam([-o, E0 + k, z], [r, R + k + .02, z], .03, .02); g.beam([r, R + k + .02, z], [l + o, E1 + k - .03, z], .03, .02); }
+    g.mat(L.PAINT, 0xd4cfc0); for (const z of [o - .03, -d - o + .03]) { g.beam([-o, E0 + .03, z], [r, R + .05, z], .06, .15); g.beam([r, R + .05, z], [l + o, E1, z], .06, .15); } for (const [x, e] of [[-o + .03, E0 + .02], [l + o - .03, E1 - .01]]) g.beam([x, e, -d - o], [x, e, o], .06, .13);
+    // a pair of doors on strap hinges
+    for (const s of [-1, 1]) { const a = s < 0 ? 10.32 : 11.64, b = a + 1.28, h = s < 0 ? a + .02 : b - .02; g.mat(L.VGROOVE, 0x6a5644).box(a, .06, .02, b, 2.95, .07, 'k'); g.mat(L.TIMBER, 0x857460); for (const v of [.16, 1.4, 2.7]) g.box(a + .02, v, .065, b - .02, v + .14, .095, 'k'); g.mat(L.STEEL, 0x3a3835); for (const v of [.23, 2.77]) g.box(Math.min(h, h - s * .8), v - .03, .095, Math.max(h, h - s * .8), v + .03, .105, 'k'); }
+    P.solid([[0, 0], [l, 0], [l, -d], [0, -d]].map(q => P.wxz(g, ...q)));
+  });
+}
+
 // ---- the grotto and the bears ---------------------------------------------------------------------
 /** The rock-shaped outline no. 25 on the survey, five metres by three, flat on its south side: the drawing makes a cave of it, with bars or people in its mouth. */
 export function grotto(P) {
