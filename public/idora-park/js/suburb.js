@@ -22,7 +22,7 @@ export function fillNear(W) {
   };
   const run = (n, ok) => { let a = -1, best = null; for (let i = 0; i <= n; i++) { if (i < n && ok(i)) { if (a < 0) a = i; } else if (a >= 0) { if (!best || i - a > best[1] - best[0]) best = [a, i]; a = -1; } } return best; };
   let id = 0, added = 0;
-  for (let i = -6; i <= 6; i++) for (let j = -11; j <= 13; j++) {
+  for (let i = -6; i <= 6; i++) for (let j = -11; j <= 14; j++) {
     const u0 = LAT.U0 + i * LAT.PU + LAT.half, u1 = u0 + LAT.PU - 2 * LAT.half, v0 = LAT.V0 + j * LAT.PV + LAT.half, v1 = v0 + LAT.PV - 2 * LAT.half, nu = 36, nv = 14, g = Array.from({ length: nu }, (_, a) => Array.from({ length: nv }, (_, b) => !blocked(...toXZ(lerp(u0, u1, (a + .5) / nu), lerp(v0, v1, (b + .5) / nv)))));
     const cu = run(nu, a => g[a].every(Boolean)), cv = run(nv, b => g.every(c => c[b])); let R = null; if (cu && (cu[1] - cu[0]) * (u1 - u0) / nu > 32) R = [lerp(u0, u1, cu[0] / nu), v0, lerp(u0, u1, cu[1] / nu), v1]; else if (cv && (cv[1] - cv[0]) * (v1 - v0) / nv > 32) R = [u0, lerp(v0, v1, cv[0] / nv), u1, lerp(v0, v1, cv[1] / nv)]; if (!R) continue;
     const p = [[R[0], R[1]], [R[2], R[1]], [R[2], R[3]], [R[0], R[3]]].map(q => toXZ(...q)), xs = p.map(q => q[0]), zs = p.map(q => q[1]), B = { kind: 'block', id: 'typical' + id++, p, fill: 1, bb: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], c: polyCenter(p) }; W.blocks.push(B);

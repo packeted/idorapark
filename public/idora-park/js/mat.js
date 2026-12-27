@@ -8,7 +8,7 @@ export const CASC = 4, MOVING = 6;
 /** Uniforms every material shares by reference. */
 export const G = {
   uTime: { value: 0 }, uWind: { value: new V4(.8, .35, 1, 0) }, uNight: { value: 0 }, uLamp: { value: 0 }, uWet: { value: 0 },
-  uRes: { value: new THREE.Vector2(1600, 900) }, uSunDir: { value: new V3(0, 1, 0) }, uTerr: { value: new Float32Array(10) },
+  uRes: { value: new THREE.Vector2(1600, 900) }, uSunDir: { value: new V3(0, 1, 0) }, uTerr: { value: new Float32Array(10) }, uFix: { value: null }, uFixR: { value: new V4() },
   skyT: { value: null }, fogP: { value: new V4(1.2e-4, .004, 0, 1) },
   csmM: { value: [0, 1, 2, 3].map(() => new THREE.Matrix4()) }, csmI: { value: [0, 1, 2, 3].map(() => new V4()) },
   csmT0: { value: null }, csmT1: { value: null }, csmT2: { value: null }, csmT3: { value: null },
@@ -18,8 +18,9 @@ export const G = {
 };
 
 const C = THREE.ShaderChunk;
-export const TERR = /* glsl */`uniform float uTerr[10];
-${LOTGL}float terr(vec2 p){float e=lot(p);p/=500.;return e+uTerr[0]+uTerr[1]*p.x+uTerr[2]*p.y+uTerr[3]*p.x*p.x+uTerr[4]*p.x*p.y+uTerr[5]*p.y*p.y+uTerr[6]*p.x*p.x*p.x+uTerr[7]*p.x*p.x*p.y+uTerr[8]*p.x*p.y*p.y+uTerr[9]*p.y*p.y*p.y;}
+/** The ground's height, the same as World.terr() inside the survey. */
+export const TERR = /* glsl */`uniform float uTerr[10]; uniform highp sampler2D uFix; uniform vec4 uFixR;
+${LOTGL}float terr(vec2 p){float e=lot(p)+textureLod(uFix,(p-uFixR.xy)*uFixR.zw,0.).r;p/=500.;return e+uTerr[0]+uTerr[1]*p.x+uTerr[2]*p.y+uTerr[3]*p.x*p.x+uTerr[4]*p.x*p.y+uTerr[5]*p.y*p.y+uTerr[6]*p.x*p.x*p.x+uTerr[7]*p.x*p.x*p.y+uTerr[8]*p.x*p.y*p.y+uTerr[9]*p.y*p.y*p.y;}
 `;
 // ---- haze: everything far away takes the colour of the sky behind it --------------------------
 C.fog_pars_vertex = `#ifdef USE_FOG
@@ -89,10 +90,15 @@ export const LAMPS = /* glsl */`
 #endif
 precision highp sampler3D; uniform sampler3D lvP; uniform sampler3D lvT; uniform vec3 lvPa,lvPb,lvTa,lvTb; uniform vec4 mlP[${MOVING}]; uniform vec4 mlD[${MOVING}]; uniform vec3 mlC[${MOVING}];
 vec3 lvS(sampler3D t,vec3 c,vec3 n,vec3 vx){vec4 o=texture(t,c);vec3 w=vec3(.2126,.7152,.0722);float l=dot(o.rgb,w);if(l<1e-5)return o.rgb;vec3 g=vec3(dot(texture(t,c+vec3(vx.x,0,0)).rgb,w),dot(texture(t,c+vec3(0,vx.y,0)).rgb,w),dot(texture(t,c+vec3(0,0,vx.z)).rgb,w))-l;g/=vx;float gl=length(g);float k=clamp(gl*.05/l,0.,1.),f=.38+.95*dot(n,g/max(gl,1e-6));return o.rgb*mix(1.,.04+.5*(f+sqrt(f*f+.14)),max(k,.35));}
-vec3 lampLight(vec3 p,vec3 n){vec3 q=p+n*.35;vec3 c=(q-lvPa)*lvPb;vec3 e=abs(c-.5);float m=max(e.x,max(e.y,e.z));if(m<.499)return lvS(lvP,c,n,vec3(1./132.,1./22.,1./120.));c=(q-lvTa)*lvTb;e=abs(c-.5);m=max(e.x,max(e.y,e.z));if(m<.499)return lvS(lvT,c,n,vec3(1./200.,1./6.,1./176.));return vec3(0.);}
+vec3 lampLight(vec3 p,vec3 n){vec3 q=p+n*.35;vec3 c=(q-lvPa)*lvPb;vec3 e=abs(c-.5);float m=max(e.x,max(e.y,e.z));if(m<.499)return lvS(lvP,c,n,vec3(1./132.,1./22.,1./120.));c=(q-lvTa)*lvTb;e=abs(c-.5);m=max(e.x,max(e.y,e.z));if(m<.499)return lvS(lvT,c,n,1./vec3(textureSize(lvT,0)));return vec3(0.);}
 void moving(vec3 p,vec3 n,inout vec3 irr){for(int i=0;i<${MOVING};i++){vec3 c=mlC[i];if(c.r<=0.)continue;vec3 v=mlP[i].xyz-p;float d2=dot(v,v),r=mlP[i].w;if(d2>r*r||(mlD[i].w<-1.5&&p.y>mlD[i].y))continue;float d=sqrt(d2);v/=d;float a=1./(d2+.25);float w=1.-d2/(r*r);a*=w*w;if(mlD[i].w>-.99)a*=smoothstep(mlD[i].w,mix(mlD[i].w,1.,.55),dot(-v,mlD[i].xyz));irr+=c*a*max(0.,dot(n,v)*.8+.2);}}
 `;
 
+/** Hand the ground's shape to the shaders: the smooth surface as ten numbers, what departs from it as a small picture of heights. */
+export function setTerrain(W) {
+  const F = W.fix, t = new THREE.DataTexture(Uint16Array.from(F.h, v => THREE.DataUtils.toHalfFloat(v)), F.n, F.m, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+  G.uTerr.value.set(W.coef); G.uFix.value = t; G.uFixR.value.set(F.at[0] - F.step / 2, F.at[1] - F.step / 2, 1 / (F.n * F.step), 1 / (F.m * F.step));
+}
 /** Hook a MeshStandardMaterial into the shared lighting. Extra GLSL goes in by name. */
 export function lit(mat, key, o = {}) {
   mat.onBeforeCompile = (s) => {

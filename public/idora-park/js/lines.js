@@ -581,7 +581,9 @@ export const CALLS = {
 /** What the conductor calls a little before each stop. */
 export const STREETS = {
   'Alcatraz Avenue': 'Alcatraz Avenue!',
+  '63rd Street': 'Sixty-third Street!',
   '62nd Street': 'Sixty-second Street!',
+  '61st Street': 'Sixty-first Street!',
   '60th Street': 'Sixtieth Street!',
   '59th Street': 'Fifty-ninth Street!',
   '58th Street': 'Fifty-eighth Street!',
@@ -591,6 +593,9 @@ export const STREETS = {
   '55th Street, Key Route crossing': 'Fifty-fifth Street! Change here for the Key Route and the city!',
   '54th Street': 'Fifty-fourth Street!',
   '53rd Street': 'Fifty-third Street!',
+  '52nd Street': 'Fifty-second Street!',
   '51st Street': 'Fifty-first Street!',
+  '49th Street': 'Forty-ninth Street!',
+  '47th Street': 'Forty-seventh Street!',
   'Claremont Avenue': 'Claremont Avenue!',
 };

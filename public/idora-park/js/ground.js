@@ -1,11 +1,11 @@
 // Ground: roadways, curbs, sidewalks, yards, the park floor, grass you can walk through, and the far hills and bay.
 import * as THREE from './three.js';
 import { G, lit, L, SIZE, TERR } from './mat.js';
-import { RAISE, WALK, NEAR, STREETS, SEA, far, toEN, lot, lotGrain } from './world.js';
+import { RAISE, WALK, NEAR, STREETS, LANES, SEA, far, toEN, lot, lotGrain } from './world.js';
 import { LAT } from './suburb.js';
 import { SHOPS, fronts } from './stores.js';
 import { clamp, lerp, smooth, RNG, polyArea, inPoly, segDist, polyDist, vnoise, hash2 } from './util.js';
-export const TM = [-1050, -1050, 1700, 1700], PM = [-280, -352, 330, 330];   // mask rectangles: x, z, width, depth
+export const TM = [NEAR[0], NEAR[1], NEAR[2] - NEAR[0], NEAR[3] - NEAR[1]], PM = [-280, -352, 330, 330];   // mask rectangles: x, z, width, depth
 export class Mask {
   constructor(rect, size) { this.r = rect; this.s = size; const c = this.c = document.createElement('canvas'); c.width = c.height = size; const g = this.g = c.getContext('2d', { willReadFrequently: false }); g.fillStyle = '#000'; g.fillRect(0, 0, size, size); g.setTransform(size / rect[2], 0, 0, size / rect[3], -rect[0] * size / rect[2], -rect[1] * size / rect[3]); g.globalCompositeOperation = 'lighter'; g.lineJoin = g.lineCap = 'round'; }
   poly(p, col, erase) { const g = this.g; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); this.op(col, erase); g.fill(); return this; }
@@ -79,25 +79,25 @@ export class Ground {
     this.W = W; this.town = new Mask(TM, 4096); this.park = new Mask(PM, 4096); const T = this.town;
     // distance ramps down the middle of each street
     const ramp = (p, hw, lo) => { const n = 22; for (let i = 0; i < n; i++) { const v = Math.round(lo + 126 * i / (n - 1)); T.line(p, 2 * hw * (1 - i / n), `rgb(${v},0,0)`, true); } };
-    for (const k of ['s54', 's56', 's57', 's58', 's59', 's60', 'claremont']) ramp(STREETS[k].p, 7, 1); for (const l of [[[-529, 330], [-515, -80], [-532, -340], [-545, -600], [-556, -1000]], [[-1000, -160], [-543, -155], [-288, -169]], [[-444, -340], [-455, -590]], [[-363, -455], [-372, -600]], [[10, -470], [8, -730], [-10, -1000]], [[246, -400], [238, -640], [235, -860]], [[354, -480], [351, -620]], [[436, -440], [436, -520]], [[-1000, -755], [-551, -753], [-282, -766]], [[-1000, -672], [-282, -685]], [[-555, -834], [-281, -848]], [[-558, -916], [-280, -929]], [[-1000, 232], [-519, 220], [-282, 225]], [[60, 90], [140, -210]], [[219, 9], [452, 196]], [[80, 168], [330, 364]], [[287, -109], [500, -106]], [[346, 98], [500, -106]], [[-928, 36], [-912, 330]]]) ramp(l, 6.5, 1);
-    for (const k of ['s55', 'grove', 'shattuck', 'telegraph']) ramp(STREETS[k].p, STREETS[k].w / 2, 128);
+    for (const S of Object.values(STREETS)) if (!S.rail && !S.rr) ramp(S.p, Math.min(7, S.w / 2 - 1.6), 1); for (const p of LANES) ramp(p, 7, 1);
+    for (const S of Object.values(STREETS)) if (S.rail || S.rr) ramp(S.p, S.w / 2, 128);
     // road surface
-    const near = new GM(), H = (x, z) => W.terr(x, z), N = 60, M = 58; const x0 = NEAR[0], z0 = NEAR[1], w = NEAR[2] - x0, d = NEAR[3] - z0; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const x = x0 + w * i / N, z = z0 + d * j / M; near.v(x, H(x, z) - lot(x, z), z, 0, 0, 0); } for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; near.i.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
+    const near = new GM(), H = (x, z) => W.terr(x, z), N = 236, M = 200; const x0 = NEAR[0], z0 = NEAR[1], w = NEAR[2] - x0, d = NEAR[3] - z0; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const x = x0 + w * i / N, z = z0 + d * j / M; near.v(x, H(x, z) - lot(x, z), z, 0, 0, 0); } for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; near.i.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
     this.raised = near;
     const lines = fronts(W.houses), shops = W.houses.filter(h => 'STRNLDEIV'.includes(h.k) && !SHOPS[h.x + ',' + h.z] && h.s - [-h.r[0][0], -h.r[0][1], h.r[0][2], h.r[0][3]][h.f ?? 3] < 3.5);
     for (const b of W.blocks) this.block(near, b, shops, lines); this.mat = this.material(); this.near = near;
   }
   block(m, b, shops, lines) {
-    const H = this.W.terr.bind(this.W), D = [0, 1.1, WALK - .15, WALK, WALK + .02, WALK + .5], { r, key } = rings(b.p, D), n = r[0].length; let run = 0; const full0 = b.id === 'park' ? 1 : 0;
+    const H = this.W.terr.bind(this.W), D = [0, 1.1, WALK - .15, WALK, WALK + .02, WALK + .5], { r, key } = rings(b.p, D), n = r[0].length; let run = 0; const full0 = b.id === 'park' ? 1 : 0, rail = b.p.some((p, i) => { const q = b.p[(i + 1) % b.p.length]; for (let t = 0; t <= 1; t += .02) if (this.W.onTrack(lerp(p[0], q[0], t), lerp(p[1], q[1], t), WALK + 2)) return true; return false; });
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, a = r[0][i], c = r[0][j], l = Math.hypot(c[0] - a[0], c[1] - a[1]), lo = Math.hypot(r[3][j][0] - r[3][i][0], r[3][j][1] - r[3][i][1]), tight = this.W.near(b).some(o => polyDist(...a, o.p) < WALK * 3 || polyDist(...c, o.p) < WALK * 3), k = Math.max(1, Math.ceil(Math.max(l, lo) / (tight ? 1.2 : 12))); if (lo < 1e-3) continue; /* no sidewalk where the next lot begins without a street; where two walks run together each keeps to its own side, and one lies a hair higher where they touch */
       for (let q = 0; q < k; q++) {
         const t0 = q / k, t1 = (q + 1) / k, P = (e, t) => [lerp(r[e][i][0], r[e][j][0], t), lerp(r[e][i][1], r[e][j][1], t)], mx = P(1, (t0 + t1) / 2); let full = full0; if (!full) for (const s of shops) if (Math.abs(s.x - mx[0]) < 16 && Math.abs(s.z - mx[1]) < 16 && Math.hypot(s.x - mx[0], s.z - mx[1]) < 15) { full = 1; break; } if (!full) for (const [A, B] of lines) if (Math.abs(A[0] - mx[0]) < 60 && Math.abs(A[1] - mx[1]) < 60 && segDist(...mx, A, B) < 7.2) { full = 1; break; }
         const mid = (e, f) => { const u = P(e, (t0 + t1) / 2), w = P(f, (t0 + t1) / 2); return [(u[0] + w[0]) / 2, (u[1] + w[1]) / 2]; }, off = (e, f, pad) => tight && this.W.beside(b, ...mid(e, f), pad), up = (e) => { const o = tight && this.W.beside(b, ...mid(e, e + 1), WALK); return o && o.id > b.id ? .02 : 0; };
         const s0 = run + lo * t0, s1 = run + lo * t1, top = (e, t, y, kd = 1, dd) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], kd, dd ?? WALK - D[e], t === t0 ? s0 : s1, full); };
-        for (let e = 0; e < 3; e++) { if (off(e, e + 1, Math.max(0, (D[e] + D[e + 1]) / 2 - .3))) continue; const y = RAISE + up(e), A = top(e, t0, y), B = top(e, t1, y), C = top(e + 1, t1, y), F = top(e + 1, t0, y); m.i.push(A, B, C, A, C, F); }
-        if (off(3, 4, WALK - .02)) continue;
-        const nx = (P(3, t1)[1] - P(3, t0)[1]) / lo * k, nz = -(P(3, t1)[0] - P(3, t0)[0]) / lo * k, side = (e, t, y) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], 1, .05, t === t0 ? s0 : s1, full, nx, 0, nz); }; { const A = side(3, t0, RAISE), B = side(3, t1, RAISE), C = side(4, t1, -.03), F = side(4, t0, -.03); m.i.push(A, B, C, A, C, F); }
+        const cut = rail ? [0, 1, 2].find(e => this.W.onTrack(...mid(e, e + 1), (D[e + 1] - D[e]) / 2 + 1.75)) ?? 9 : 9; /* no walk under a railroad's ties */ for (let e = 0; e < Math.min(3, cut); e++) { if (off(e, e + 1, Math.max(0, (D[e] + D[e + 1]) / 2 - .3))) continue; const y = RAISE + up(e), A = top(e, t0, y), B = top(e, t1, y), C = top(e + 1, t1, y), F = top(e + 1, t0, y); m.i.push(A, B, C, A, C, F); }
+        if (cut === 9 && off(3, 4, WALK - .02)) continue;
+        const nx = (P(3, t1)[1] - P(3, t0)[1]) / lo * k, nz = -(P(3, t1)[0] - P(3, t0)[0]) / lo * k, side = (e, t, y, d = .05) => { const p = P(e, t); return m.v(p[0], H(p[0], p[1]) + y, p[1], 1, d, t === t0 ? s0 : s1, full, nx, 0, nz); }; if (cut < 9) { const A = side(cut, t0, RAISE, .3), B = side(cut, t1, RAISE, .3), C = side(cut, t1, -.03, .3), F = side(cut, t0, -.03, .3); m.i.push(A, B, C, A, C, F); continue; } { const A = side(3, t0, RAISE), B = side(3, t1, RAISE), C = side(4, t1, -.03), F = side(4, t0, -.03); m.i.push(A, B, C, A, C, F); }
         { const A = top(4, t0, .012, 1, .05), B = top(4, t1, .012, 1, .05), C = top(5, t1, .006, 1, .05), F = top(5, t0, .006, 1, .05); m.i.push(A, B, C, A, C, F); }
       } run += lo;
     }
@@ -128,10 +128,12 @@ export class Ground {
 }
 /** Hills, bay and the rest of the city out to the horizon. */
 export function farLand(scene, W) {
-  const S = 220, R = 88, p = [], ix = [], nr = []; const rad = (j) => 560 * Math.pow(62, j / R); const Y = (x, z) => { const inside = Math.min(x - NEAR[0], NEAR[2] - x, z - NEAR[1], NEAR[3] - z); return W.terr(x, z) - (inside > -4 ? 6 : 0) - .3; };
-  for (let j = 0; j <= R; j++) for (let i = 0; i < S; i++) { const a = i / S * Math.PI * 2, r = rad(j), x = -205 + Math.cos(a) * r, z = -245 + Math.sin(a) * r; p.push(x, Math.max(Y(x, z), SEA), z); }
-  for (let j = 0; j < R; j++) for (let i = 0; i < S; i++) { const a = j * S + i, b = j * S + (i + 1) % S; ix.push(a, b, a + S, b, b + S, a + S); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.MeshStandardMaterial({ roughness: .95 });
+  const S = 220, R = 88, p = [], ix = [], cx = -205, cz = -245, A = Array.from({ length: S }, (_, i) => i / S * Math.PI * 2); for (const x of [NEAR[0], NEAR[2]]) for (const z of [NEAR[1], NEAR[3]]) { const a = (Math.atan2(z - cz, x - cx) + Math.PI * 2) % (Math.PI * 2); A[Math.round(a / (Math.PI * 2) * S) % S] = a; }
+  // the first ring lies on the edge of the modelled ground; one more, sunk, reaches under it
+  const edge = A.map(a => { const c = Math.cos(a), s = Math.sin(a); return Math.min(c > 0 ? (NEAR[2] - cx) / c : c < 0 ? (NEAR[0] - cx) / c : 1e9, s > 0 ? (NEAR[3] - cz) / s : s < 0 ? (NEAR[1] - cz) / s : 1e9); });
+  for (let j = -1; j <= R; j++) for (let i = 0; i < S; i++) { const r = j < 0 ? edge[i] - 12 : edge[i] * Math.pow(34700 / edge[i], j / R), x = cx + Math.cos(A[i]) * r, z = cz + Math.sin(A[i]) * r; p.push(x, Math.max(W.terr(x, z) - (j < 0 ? 6 : j ? .3 : .12), SEA), z); }
+  for (let j = 0; j <= R; j++) for (let i = 0; i < S; i++) { const a = j * S + i, b = j * S + (i + 1) % S; ix.push(a, b, a + S, b, b + S, a + S); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); { const n = g.attributes.normal.array; n.copyWithin(S * 3, S * 6, S * 9); } const m = new THREE.MeshStandardMaterial({ roughness: .95 });
   lit(m, 'far', { fPars: `float hf(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nf(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hf(i),hf(i+vec2(1,0)),f.x),mix(hf(i+vec2(0,1)),hf(i+vec2(1,1)),f.x),f.y);}float ff(vec2 p){return nf(p)*.5+nf(p*2.1+3.)*.27+nf(p*4.3+7.)*.15+nf(p*8.9)*.08;} float wat;`,
     fMap: `vec2 q=vWPos.xz; float y=vWPos.y; float n=ff(q*.0021),n2=ff(q*.011),n3=ff(q*.05); wat=1.-smoothstep(${(SEA + .15).toFixed(2)},${(SEA + 1.2).toFixed(2)},y); vec3 gold=mix(vec3(.36,.27,.12),vec3(.46,.37,.19),n2),brush=mix(vec3(.050,.066,.030),vec3(.085,.098,.044),n3); float sl=1.-normalize(vNormal).y; float wood=smoothstep(.47,.60,n*.6+n2*.4+.10*smoothstep(30.,200.,y)); vec3 hill=mix(gold,brush,wood);
      vec2 lt=vec2(q.x+${LAT.su.toFixed(4)}*q.y-(${LAT.U0.toFixed(2)}),q.y+${LAT.sv.toFixed(4)}*q.x-(${LAT.V0.toFixed(2)})),lp=vec2(${LAT.PU.toFixed(2)},${LAT.PV.toFixed(2)}),st=abs(fract(lt/lp+.5)-.5)*lp; float rd=min(st.x,st.y),aw=.35+fwidth(q.x)+fwidth(q.y),road=(1.-smoothstep(5.5-aw,5.5+aw,rd))*clamp(9./(aw*2.+7.),0.,1.),walk=smoothstep(6.6-aw*.5,6.6+aw*.5,rd)*(1.-smoothstep(8.4-aw*.5,8.4+aw*.5,rd))*clamp(1.6/(aw+.8),0.,1.); vec3 town=mix(mix(vec3(.17,.17,.075),vec3(.30,.25,.13),n3),brush*1.3,smoothstep(.45,.65,n2)); town=mix(town,vec3(.36,.32,.26),road*.85); town=mix(town,vec3(.52,.50,.45),walk*.7); float ur=1.-smoothstep(55.,120.,y); diffuseColor.rgb=mix(hill,town,ur*(1.-smoothstep(5000.,9000.,length(q)))); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.13,.095),smoothstep(${(SEA + 3).toFixed(1)},${(SEA + 1).toFixed(1)},y)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.030,.036),wat);`,

@@ -5,7 +5,7 @@ import { STREETS } from './world.js';
 import { GUIDE, TOWN } from './guide.js';
 const PI = Math.PI, TAU = PI * 2, V3 = THREE.Vector3, k = (dt, r) => 1 - Math.exp(-dt * r), wrap = (a) => { a = ((a % TAU) + TAU) % TAU; return a > PI ? a - TAU : a; };
 /** Edges of the survey: beyond them there is only painted country. */
-export const EDGE = [-985, -1015, 560, 530];
+export const EDGE = [-1378, -1092, 938, 858];
 /** Running speed, metres a second. Walking is 2.5. */
 export const RUN = 7.5;
 /** What can be read about from the street. */
@@ -53,7 +53,7 @@ export class Player {
   where() {
     const P = this.app.park, W = this.app.W, x = this.app.cam.position.x, z = this.app.cam.position.z; if (this.app.cam.position.y - W.terr(x, z) > 45) return ['Above North Oakland', null]; if (inPoly(x, z, W.park.p)) { let b = null, d = 34; for (const p of P.places) { const e = Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; b = p; } } return [b ? b.name : 'Idora Park', b && d < 17 ? b.id : null]; }
     let t = null, td = 17; for (const id in OUTSIDE) { const q = OUTSIDE[id].at, d = segDist(x, z, [q[0], q[1]], [q[2], q[3]]); if (d < td) { td = d; t = id; } } const T = t && OUTSIDE[t].t;
-    let a = null, b = null; for (const id in STREETS) { const s = STREETS[id]; let d = 1e9; for (let i = 1; i < s.p.length; i++) d = Math.min(d, segDist(x, z, s.p[i - 1], s.p[i])); d -= s.w / 2 + 3; const q = { n: s.name, d, id }; if (!a || d < a.d) { b = a; a = q; } else if (!b || d < b.d) b = q; } if (!a || a.d > 26) return ['North Oakland', t, T]; if (/th Street/.test(a.n) && b && b.d < 14) [a, b] = [b, a]; return [a.n + (b && b.d < 30 ? ' at ' + b.n : ''), t, T];
+    let a = null, b = null; for (const id in STREETS) { const s = STREETS[id]; let d = 1e9; for (let i = 1; i < s.p.length; i++) d = Math.min(d, segDist(x, z, s.p[i - 1], s.p[i])); d -= s.w / 2 + 3; const q = { n: s.name, d, id }; if (a?.n === q.n) { if (d < a.d) a = q; } else if (!a || d < a.d) { b = a; a = q; } else if (!b || d < b.d) b = q; } if (!a || a.d > 26) return ['North Oakland', t, T]; if (/^\d+(st|nd|rd|th) Street/.test(a.n) && b && b.d < 14 && !/^\d/.test(b.n)) [a, b] = [b, a]; return [a.n + (b && b.d < 30 ? ' at ' + b.n : ''), t, T];
   }
   // ---- what can be done here -------------------------------------------------------------------
   offers() {

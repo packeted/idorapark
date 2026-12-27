@@ -6,7 +6,7 @@ import { buggy, touring, wheel, loft, curve, tufted } from './forms.js';
 import { smoothLine, resample, STEELC } from './town.js';
 import { Figures, Pose, seat, HIP } from './people.js';
 import { frameM } from './rides1.js';
-import { STREETS, WALK, RAISE } from './world.js';
+import { inNear, STREETS, WALK, RAISE } from './world.js';
 import { doorsteps } from './fares.js';
 import { RNG, clamp, lerp, segDist, TAU, KEEP } from './util.js';
 const PI = Math.PI;
@@ -33,14 +33,14 @@ export class Traffic {
     const STEP = this.step = 1.5, loops = (k, d) => {
       const [KR, KL] = edges(k), rail = STREETS[k].rail, line = resample(smoothLine(STREETS[k].p, 3), 3), n = line.length, at = (T, i) => { const j = Math.min(T.length - 1, i / 3), a = Math.floor(j); return lerp(T[a], T[Math.min(T.length - 1, a + 1)], j - a); };
       const R = line.map((_, i) => rail ? Math.min(d, Math.max(4.1, at(KR, i) - 1.6)) : (at(KR, i) - at(KL, i)) / 2 + Math.min(d, (at(KR, i) + at(KL, i)) / 2 - 1.5)), F = line.map((_, i) => rail ? Math.min(d, Math.max(4.1, at(KL, i) - 1.6)) : (at(KL, i) - at(KR, i)) / 2 + Math.min(d, (at(KR, i) + at(KL, i)) / 2 - 1.5));
-      const open = line.map(([x, z]) => Math.hypot(x + 150, z + 200) < 760 && !up(x, z) && (k !== 'claremont' || railway(x, z) > 9)); let a = -1; for (let i = 0; i <= n; i++) {
+      const open = line.map(([x, z]) => inNear(x, z, 24) && !up(x, z) && (k !== 'claremont' || railway(x, z) > 9)); let a = -1; for (let i = 0; i <= n; i++) {
         if (i < n && open[i]) { if (a < 0) a = i; continue; } if (a < 0) continue; const i0 = a + 2, i1 = i - 3; a = -1; if (i1 - i0 < 40) continue; const side = (i, e) => { const [x, z, dx, dz] = line[i]; return [x - dz * e, z + dx * e]; }, P = [];
         for (let j = i0; j <= i1; j++) P.push(side(j, R[j])); const turn = (j, r0, r1, s) => { const [x, z, dx, dz] = line[j]; for (let q = 1; q < 8; q++) { const t = PI * q / 8, e = lerp(r0, -r1, .5 - .5 * Math.cos(t)), f = s * Math.sin(t) * (r0 + r1) / 2; P.push([x - dz * e * s + dx * f, z + dx * e * s + dz * f]); } };
         turn(i1, R[i1], F[i1], 1); for (let j = i1; j >= i0; j--) P.push(side(j, -F[j])); turn(i0, F[i0], R[i0], -1); P.push(P[0]);
         const Q = resample(P, STEP), L0 = { p: Q, k, cars: [], cross: [] }, D = Q.map(p => railway(p[0], p[1])); D.forEach((v, j) => { if (v < 2 && v <= (D[j - 1] ?? 9) && v < (D[j + 1] ?? 9)) L0.cross.push({ s: j * STEP, x: Q[j][0] }); }); this.lanes.push(L0);
       }
     };
-    for (const [k, d] of [['shattuck', 6.0], ['telegraph', 6.4], ['grove', 6.2], ['s58', 2.6], ['s56', 2.6], ['s57', 2.8], ['s54', 2.6], ['s59', 2.6], ['claremont', 3.2]]) loops(k, d);
+    for (const [k, d] of [['shattuck', 6.0], ['telegraph', 6.4], ['grove', 6.2], ['s58', 2.6], ['s56', 2.6], ['s57', 2.8], ['s54', 2.6], ['s59', 2.6], ['claremont', 3.2], ['alcatraz', 2.6], ['alcatraz2', 2.6], ['market', 3.2], ['miles2', 2.6], ['shafter', 2.6], ['s52', 2.6], ['genoa2', 2.6]]) loops(k, d);
     for (const l of this.lanes) { const len = l.p.length * STEP, n = Math.max(1, Math.round(len / (['shattuck', 'telegraph'].includes(l.k) ? 215 : l.k === 'grove' ? 480 : 430) * mul)); for (let i = 0; i < n; i++) { const kind = r.chance(.42) ? 'auto' : r.chance(.66) ? 'buggy' : 'wagon', v = add(kind, { lane: l, s: (i + r()) / n * len, q: r() * .9 }); v.vm = r.range(...v.K.v); l.cars.push(v); } }
     // parked by the gate, as in the tinted postcard
     const T = resample(smoothLine(STREETS.telegraph.p, 3), 1), gate = P.places.find(p => p.id === 'gate'), steps = doorsteps(this.transit); for (const s of [1, -1]) { let last = -99; for (const [x, z, dx, dz, at] of T) { if (z < -318 || z > -62) continue; const d = s * 9.9, X = x - dz * d, Z = z + dx * d; if (at - last < 5.2 + (r() * 5)) continue; if (s > 0 && z > gate.z - 14 && z < gate.z + 20) continue; if (steps.some(q => Math.hypot(q.x - X, q.z - Z) < 10.6)) continue; last = at; const kind = r.chance(.45) ? 'auto' : 'buggy'; if (kind !== 'auto') last += 1.4; const v = add(kind, { park: 1, q: .06 + r() * .84 }); frameM(v.m, [X, W.terr(X, Z) + .01, Z], [dx * s, 0, dz * s], 0); } }

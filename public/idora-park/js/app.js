@@ -1,10 +1,10 @@
 // The whole world in one object: built step by step so the page can show progress, then drawn one frame at a time.
 import * as THREE from './three.js';
 import { makeTextures } from './tex.js';
-import { G, uberMaterial, Sun, lightVolume } from './mat.js';
+import { G, uberMaterial, Sun, lightVolume, setTerrain } from './mat.js';
 import { Sky } from './sky.js';
 import { Post } from './post.js';
-import { World } from './world.js';
+import { World, NEAR } from './world.js';
 import { Ground, farLand } from './ground.js';
 import { Signs, Bulbs, Wires } from './fit.js';
 import { fillNear, FarTown } from './suburb.js';
@@ -49,7 +49,7 @@ export class App {
   /** Everything there is to build, in order. Yields a caption and how far along we are. */
   *steps(W) {
     const { r, scene } = this, tier = TIERS[this.tier]; Object.assign(this, { W, THREE, G });
-    yield ['Mixing the paint', .02]; const tx = makeTextures(r); G.tA.value = tx.albedo; G.tB.value = tx.normal; G.uTerr.value.set(W.coef);
+    yield ['Mixing the paint', .02]; const tx = makeTextures(r); G.tA.value = tx.albedo; G.tB.value = tx.normal; setTerrain(W);
     yield ['Setting the sun over the bay', .10]; const sun = this.sun = new Sun(scene, tier.shadow), sky = this.sky = new Sky(r, scene); this.post = new Post(r, tier.msaa); const mat = this.mat = uberMaterial();
     yield ['Grading the ground', .14]; const ground = this.ground = new Ground(scene, W), fit = this.fit = { signs: new Signs(), bulbs: new Bulbs(), wires: new Wires(), townLamps: [] };
     yield ['Raising ' + W.surveyed.toLocaleString('en-US') + ' surveyed buildings', .20]; const town = this.town = new Town(scene, W, ground, mat, fit); for (const _ of town.buildFar()) yield null;
@@ -63,7 +63,7 @@ export class App {
     yield ['Feeding the bears', .80]; this.animals = new Animals({ scene, P: park, W, nav, crowd, figs, mat }); const traffic = this.traffic = new Traffic({ scene, W, P: park, crowd, figs, transit, mat }); for (const _ of traffic.build(tier.traffic)) yield null;
     yield ['Painting the signs', .85]; ground.finish(scene); ground.grass(scene); farLand(scene, W); fit.signs.build(scene); for (const c of transit.cars) c.sign.material = fit.signs.mat; fit.bulbs.build(scene); fit.wires.build(scene);
     yield ['Planting the trees', .90]; const trees = this.trees = new Trees(scene, W); for (const t of town.trees) { const p = t.keep ? [t.x, t.z] : town.open(t.x, t.z) && (W.blockAt(t.x, t.z) || !W.blockAt(t.x, t.z, 2.4)) /* not in the middle of the sidewalk */ && town.rootFor(t.x, t.z, 'shrub rose fern hydrangea'.includes(t.sp) ? .3 : 1.3); if (p) trees.add(t.sp, p[0], p[1], t.s, t); } town.streetTrees(trees); park.finish(trees); this.farTown = new FarTown(scene, W, mat, trees); trees.build(); this.nav.posts(trees.trunks()); this.nav.posts(town.posts.map(p => [p[0], p[1], .13])); this.fares = new Fares({ transit, crowd, W, trees, town, traffic }); this.fares.build(tier.crowd);
-    yield ['Wiring the lamps', .95]; const lv = lightVolume(fit.townLamps, [-1005, -6, -955], [595, 26, 455], [200, 6, 176], 38, 1.6); G.lvT.value = lv.tex; G.lvTa.value.copy(lv.a); G.lvTb.value.copy(lv.b); const pv = lightVolume(fit.bulbs.lamps, [-275, -8, -347], [55, 40, -20], [132, 22, 120], 13, 2.4); G.lvP.value = pv.tex; G.lvPa.value.copy(pv.a); G.lvPb.value.copy(pv.b);
+    yield ['Wiring the lamps', .95]; const lv = lightVolume(fit.townLamps, [NEAR[0], -23, NEAR[1]], [NEAR[2], 37, NEAR[3]], [295, 11, 250], 38, 1.6); G.lvT.value = lv.tex; G.lvTa.value.copy(lv.a); G.lvTb.value.copy(lv.b); const pv = lightVolume(fit.bulbs.lamps, [-275, -8, -347], [55, 40, -20], [132, 22, 120], 13, 2.4); G.lvP.value = pv.tex; G.lvPa.value.copy(pv.a); G.lvPb.value.copy(pv.b);
     this.quality(this.tier); this.ready = true; yield ['Opening the park', .98];
   }
   /** Build without freezing the page; say(caption, fraction) is called as the work goes on. */
