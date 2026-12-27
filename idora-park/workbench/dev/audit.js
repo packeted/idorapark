@@ -60,9 +60,17 @@ export function coplanar(S, { eps = .0025, min = .002, box = S.box, cell = 2, al
   return [...out.values()].sort((a, b) => b.a - a.a).map(e => ({ ...e, a: Math.round(e.a * 1e4) / 1e4 }));
 }
 
-/** Everything that comes nearer than r to a rider's head or arms on the way round. */
-export function clearance(app, S, ride, eye, r = .5, step = .5) {
-  const tk = ride.tk, out = []; for (let s = 0; s < tk.len; s += step) { const e = tk.at?.(s); if (!e) break; out.push(e); } return out;
+/** The meshes that move when the world runs for a while: leave them out when only what stands still counts. */
+export function moving(app, sec = 24) {
+  const sum = (o) => { const e = o.isInstancedMesh ? o.instanceMatrix.array : o.matrixWorld.elements; let s = o.visible ? 1 : 0; for (let i = 0; i < e.length; i++) s += e[i] * (1 + i % 97); return s; }, list = []; app.scene.traverse((o) => { if (o.isMesh) list.push([o, sum(o)]); });
+  const out = new Set(); for (let k = 0; k < 6; k++) { for (let t = 0; t < sec / 6; t += .05) app.world(.05); app.scene.updateMatrixWorld?.(true); for (const q of list) if (sum(q[0]) !== q[1]) out.add(q[0]); } return out;
+}
+/** What comes nearer than r to the riders' heads on the way round. S: a Solid without anything that moves; eye(seat) -> [x, y, z] in the car. */
+export function clearance(S, ride, eye, { r = .6, sec = 260, dt = .05 } = {}) {
+  const out = new Map(), D = []; for (let i = 0; i < 40; i++) { const y = 1 - 2 * (i + .5) / 40, h = Math.sqrt(1 - y * y), a = i * 2.39996; if (y > -.75) D.push([Math.cos(a) * h, y, Math.sin(a) * h]); }
+  const U = ride.units.filter((u) => u.seats?.length), last = U.map(() => null); let n = 0;
+  for (let t = 0; t < sec; t += dt) { ride.update(dt, t); U.forEach((u, i) => { const e = u.m.elements, was = last[i]; if (was && Math.hypot(e[12] - was[0], e[13] - was[1], e[14] - was[2]) < .3) return; last[i] = [e[12], e[13], e[14]]; for (const s of u.seats) { const p = eye(s), q = [0, 1, 2].map((k) => e[k] * p[0] + e[4 + k] * p[1] + e[8 + k] * p[2] + e[12 + k]); n++; for (const d of D) { const h = S.ray(q, d, r); if (!h) continue; const k = `${Math.round(q[0] / 2)},${Math.round(q[2] / 2)},${Math.round(q[1] / 2)}`, o = out.get(k); if (!o || h.t < o.d) out.set(k, { d: r2(h.t), x: r2(q[0]), y: r2(q[1]), z: r2(q[2]), what: S.names[S.M[h.i]], col: S.color(h.i), way: d.map(r2).join() }); } } }); }
+  return { n, near: [...out.values()].sort((a, b) => a.d - b.d) };
 }
 
 /** Look at one figure: a = angle from straight ahead (0 = face to face), r metres away, up = height of the eye above the feet. */

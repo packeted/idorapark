@@ -1,5 +1,5 @@
 // Runs the world in headless Chrome and checks that it still holds together. About 45 seconds.
-//   node idora-park/tools/check.mjs [name ...]      names: files start seats walls reach foot run town porch rides traffic crowd fares talk voices cars games arcade whirl
+//   node idora-park/tools/check.mjs [name ...]      names: files start seats walls reach foot run town streets porch rides heads traffic crowd fares talk voices cars games arcade whirl
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
@@ -64,6 +64,17 @@ async function rides(part, of) {
   const A = idora.app, P = idora.player, fail = [], L = A.rides.list.filter((_, i) => i % of === part), fade = () => { for (let i = 0; i < 90 && P.then; i++) P.update(.05); }, c = A.cam.position; // see every fade through, however busy the computer is
   for (const R of L) { fade(); P.board(R.id); fade(); const on = P.mode === 'ride' && P.ride?.id === R.id; let t = 0, ok = on; for (; t < 420 && P.mode === 'ride' && !P.then; t += .05) { if (R.id === 'race') P.keys.add('ArrowUp'); P.update(.05); A.world(.05); if (!isFinite(c.x + c.y + c.z)) { ok = false; break; } } P.keys.clear(); fade(); if (!ok || t >= 420 || P.mode !== 'walk') fail.push(`${R.id} (${on ? P.mode + ' after ' + t.toFixed(0) + ' s' : 'would not board'})`); if (P.mode === 'ride') { P.getOff(); fade(); } }
   return [!fail.length, `${L.length - fail.length} of ${L.length} rides${fail.length ? '; not ' + fail.join(', ') : ': ' + L.map(r => r.id).join(', ')}`];
+}
+/** Sidewalks run beside lots and never across them, and whoever walks there keeps clear of walls, trunks and poles. */
+function streets() {
+  const A = idora.app, C = A.crowd, T = A.town, W = A.W, N = A.nav, bad = { lot: 0, wall: 0, post: 0 }, at = []; let n = 0; const note = (k, f) => { if (!bad[k]++) at.push(`${k} ${f.x.toFixed(0)},${f.z.toFixed(0)}`); }; for (const L of new Set(C.street.map(f => f.L))) for (const [x, z] of L) if (W.blockAt(x, z)) note('lot', { x, z });
+  for (const [x, z] of [[-10, -290], [-60, 40], [-15, 232], [-275, -120], [-210, -331], [-268, -930], [-30, -515]]) { A.cam.position.set(x, W.terr(x, z) + 2, z); A.cam.updateMatrixWorld(); for (let i = 0; i < 700; i++) { A.hour = 14.5; A.world(.05); A.transit.events.length = 0; if (i % 10 || i < 100) continue; for (const f of C.street) { if (!f.on) continue; const near = Math.hypot(f.x - x, f.z - z) < 60; if (!near && i % 100) continue; n++; if (T.wallNear(f.x, f.z, .1)) note('wall', f); if (near) N.trunks(f.x, f.z, 1, p => { if (Math.hypot(p[0] - f.x, p[1] - f.z) < p[2] + .1) note('post', f); }); } } }
+  return [!(bad.lot + bad.wall + bad.post), `${n} looks at people on the sidewalks: ${bad.lot} steps of their way across a lot, ${bad.wall} in a wall, ${bad.post} in a trunk or a pole ${at.join(' ')}`];
+}
+/** Nothing that stands still comes near anybody's head on the way round. */
+async function heads(part, of) {
+  const A = idora.app, T = await import('/dev/audit.js'), mv = T.moving(A, 12), S = new T.Solid(A, T.PARK, { skip: o => mv.has(o) }), L = A.rides.list.filter((R, i) => R.units?.some(u => u.seats?.length) && i % of === part), bad = [], least = []; for (const R of L) { const q = T.clearance(S, R, s => idora.player.constructor.eye(s), { r: .5, sec: 170 }), d = q.near[0]; least.push(`${R.id} ${d ? (d.d * 100).toFixed(0) + ' cm' : 'free'}`); for (const h of q.near.filter(h => h.d < .28)) bad.push(`${R.id} ${h.d} m at ${h.x},${h.y},${h.z} (${h.what})`); }
+  return [!bad.length, bad.length ? `${bad.length} spots too close: ${bad.slice(0, 4).join('; ')}` : `room around the riders' heads: ${least.join(', ')}`];
 }
 /** Fifteen simulated minutes: streetcars, coasters and walkers keep moving, and nothing goes to infinity. */
 function traffic(hour) {
@@ -183,7 +194,7 @@ async function files() {
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
 }
 
-const JOBS = [['start', start], ['seats', seats], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['arcade', arcade], ['whirl', whirl], ['fares', fares], ['talk', talk], ['voices', voices]];
+const JOBS = [['start', start], ['seats', seats], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['streets', streets], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ...[0, 1, 2, 3].map(i => ['heads', heads, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['arcade', arcade], ['whirl', whirl], ['fares', fares], ['talk', talk], ['voices', voices]];
 const want = process.argv.slice(2), todo = JOBS.filter(j => !want.length || want.includes(j[0])); for (const j of todo) if (j[0] === 'voices') j.push(await recorded());
 const server = spawn(process.execPath, [path.join(here, 'serve.mjs'), PORT], { stdio: 'ignore' }), t0 = Date.now(); let failed = 0;
 const run = ([name, fn, ...args]) => new Promise(done => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idora-')), js = `(async()=>JSON.stringify(await (${fn})(${args.map(a => JSON.stringify(a)).join(',')})))()`, p = spawn(process.execPath, [path.join(here, 'shot.mjs'), dir, `http://localhost:${PORT}/index.html?q=light`, dir, '-', '960', '600'], { env: { ...process.env, ...(name === 'start' ? { BLOCK: '*cdn.jsdelivr.net*' } : name === 'voices' ? { AUDIO: '1' } : {}) } }); let out = '';

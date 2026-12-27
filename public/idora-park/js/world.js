@@ -1,5 +1,5 @@
 // The surveyed ground plan: terrain, blocks, streets, buildings. Metres; +x east, +z south (true north is 8 degrees east of -z).
-import { clamp, lerp, smooth, inPoly, polyArea, polyCenter, segDist, vnoise } from './util.js';
+import { clamp, lerp, smooth, inPoly, polyArea, polyCenter, polyDist, segDist, vnoise, offsetEdges, walkLine } from './util.js';
 export const RAISE = .15, WALK = 3.66;            // sidewalks stand 6 inches up and run 12 feet deep
 export const NEAR = [-1110, -1110, 700, 620];     // the ground modelled in detail
 const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -31,6 +31,15 @@ export class World {
   /** Bare ground (roadway level). Beyond the survey the land falls to the bay and climbs to the hills. */
   terr(x, z) { const a = clamp(x, NEAR[0], NEAR[2]), b = clamp(z, NEAR[1], NEAR[3]); return a === x && b === z ? this.poly(x, z) + lot(x, z) : this.poly(a, b) + far(x, z) - far(a, b); }
   blockAt(x, z, pad = 0) { for (const b of this.blocks) { const q = b.bb; if (x < q[0] - pad || x > q[2] + pad || z < q[1] - pad || z > q[3] + pad) continue; if (inPoly(x, z, b.p)) return b; if (pad) { const n = b.p.length; for (let i = 0; i < n; i++) if (segDist(x, z, b.p[i], b.p[(i + 1) % n]) < pad) return b; } } return null; }
+  /** The blocks so near to b that their sidewalks would run into each other. */
+  near(b) { const o = b.bb, m = WALK * 2; return b.by ??= this.blocks.filter(q => q !== b && q.bb[0] < o[2] + m && q.bb[2] > o[0] - m && q.bb[1] < o[3] + m && q.bb[3] > o[1] - m && (b.p.some(v => polyDist(...v, q.p) < m) || q.p.some(v => polyDist(...v, b.p) < m))); }
+  /** A lot other than b's own at (x, z), pad metres of sidewalk included: only where two blocks meet without a proper street between them. */
+  beside(b, x, z, pad = 0) { return this.near(b).find(q => inPoly(x, z, q.p) || (pad && polyDist(x, z, q.p) < pad)); }
+  /** The line d metres outside a block as points [x, z, dx, dz] every `step` metres. Blocks that share a boundary are gone round together; the lots are always on the same hand. */
+  round(b, d, step) {
+    const all = [b, ...this.near(b).filter(q => b.p.filter(v => polyDist(...v, q.p) < .5).length > 1)], out = []; for (const q of all) { let R = []; walkLine(offsetEdges(polyArea(q.p) > 0 ? q.p : q.p.slice().reverse(), d).flat(), step, (x, z, dx, dz) => R.push([x, z, dx, dz]), true); if (all.length > 1) { const n = R.length, cut = R.map(p => all.some(o => o !== q && (inPoly(p[0], p[1], o.p) || polyDist(p[0], p[1], o.p) < d - .05))), i = cut.findIndex((c, k) => c && !cut[(k + 1) % n]); if (i >= 0) R = R.map((_, k) => (i + 1 + k) % n).filter(k => !cut[k]).map(k => R[k]); } out.push(...R); }
+    return out;
+  }
   /** Where feet stand: sidewalks and blocks are a step up from the roadway. */
   h(x, z) { return this.terr(x, z) + (this.blockAt(x, z, WALK) ? RAISE : 0); }
   /** The Key Route's own level: it climbs the kerb where the survey shows it leaving 55th Street to cross block 5264 on its own right of way. */
