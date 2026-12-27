@@ -5,7 +5,7 @@ import { sign } from './park1.js';
 import { lerp } from './util.js';
 const PI = Math.PI, TAU = PI * 2, COLS = [0xb03a2a, 0xe8c25a, 0x3f7a86, 0xf0e8d6, 0x5f8a50, 0xd8848a, 0x7a4a86];
 /** The measures the moving parts have to know, in metres, in the booth's own frame: x along the front, y up from its floor, z out toward the midway. */
-export const GALLERY = { stands: [1.5, 2.5, 3.5], rows: [1.52, 2.06], pipes: .98, eyes: [[.3, 2.72], [.5, 2.72], [.7, 2.72]], hood: .98, gap: .5, line: .95 };
+export const GALLERY = { stands: [.80, 2.15, 3.45], rows: [1.52, 2.06], pipes: .98, eyes: [[.3, 2.72], [.5, 2.72], [.7, 2.72]], hood: .98, gap: .5, line: .95 };
 export const ALLEY = { x: [.19, .495, .80], w: .40, y: .62, front: -1.5, length: 10.7, pins: [-.28, -.14, 0, .14, .28], hinge: 1.04, ball: .075, tray: .36 };
 export const MOON = { z: -6.0, y: 1.74, R: 1.15, r: .90, dx: .30, dy: .20 };
 /** Where a guest of the lunch room sits: x, z and the direction from the table to the chair. */
@@ -25,9 +25,24 @@ const shelf = (g, l, y, z, n, fn) => { g.mat(L.PLANK, 0xb89468).box(.5, y, z - .
 /** Everything in booth k: l metres wide, its back wall at z = D. */
 export function interior(P, g, k, l, D) { [crazy, boxball, photos, lunch, gallery][k](P, g, l, D); }
 
+/** The crazy house shows a closed front (the survey draws it closed) where nothing stands straight: boards that fan, a door that leans one way and a window that leans the other. All of it is imagined. */
 function crazy(P, g, l, D) {
-  const r = P.r; counter(g, .5, l - .5);
-  for (let j = 0; j < 4; j++) shelf(g, l, .9 + j * .55, D + .42, Math.round(l * 3.6), (x, y, z) => { const c = r.pick(COLS); g.mat(L.PAINT, c, 210); const t = r.int(0, 3); if (t === 0) g.push().move(x, y, z).lathe([[.05, 0], [.09, .05], [.10, .13], [.05, .22], [.06, .26]], 9).pop(); else if (t === 1) { g.mat(L.CLOTH, 0xa8794a).sphere(x, y + .1, z, .09, 8, 6, .11).sphere(x, y + .25, z, .07, 8, 6); g.sphere(x - .06, y + .31, z, .026, 6, 4); g.sphere(x + .06, y + .31, z, .026, 6, 4); } else if (t === 2) g.cbox(x, y, z, .17, .13, .10); else { g.push().move(x, y + .13, z).rotX(1.35).lathe([[.12, 0], [0, .03]], 14).pop(); } });
+  const r = P.r, z = -1.42, H = 3.46, n = 17; for (let i = 4 * Math.round(l * 3.6); i; i--) { r.pick(COLS); r.int(0, 3); } /* as many draws as its shelves once took, or everything built after it would move */
+  const foot = (i) => lerp(.1, l - .1, i / n), head = (i) => i === 0 || i === n ? foot(i) : foot(i) + .30 * Math.sin(i * 1.15) - .06, tilt = (x, y, a, fn) => { g.push().move(x, y, z).rotZ(a); fn(); g.pop(); };
+  for (let i = 0; i < n; i++) g.mat(L.PAINT, i % 2 ? 0xe9dcc0 : 0x9c3526, 120).quad([foot(i), 0, z], [foot(i + 1), 0, z], [head(i + 1), H, z], [head(i), H, z]); g.mat(L.PAINT, 0x24483e).box(.1, 0, z, l - .1, .14, z + .05, 'k');
+  const frame = (w, h, c, t = .11) => { g.mat(L.PAINT, c); g.box(-w / 2 - t, 0, 0, -w / 2, h + t, .07, 'k').box(w / 2, 0, 0, w / 2 + t, h + t, .07, 'k').box(-w / 2, h, 0, w / 2, h + t, .07, 'k'); };
+  // in: the door stands ajar in a leaning frame
+  tilt(l * .385, .02, .13, () => { frame(.92, 1.98, 0xf0e6cc); g.mat(L.PAINT, 0x161412).quad([-.46, 0, .01], [.46, 0, .01], [.46, 1.98, .01], [-.46, 1.98, .01]); g.push().move(-.46, 0, .02).rotY(-.75); g.mat(L.VGROOVE, 0x24483e).box(0, .03, 0, .88, 1.94, .04); g.mat(L.PAINT, 0xe8c25a).push().move(.80, .95, .06).sphere(0, 0, 0, .035, 8, 6).pop(); g.pop(); });
+  tilt(l * .385 - .30, 2.24, .02, () => sign(P, g, 'IN', -.26, 0, .52, .24, .03, { bg: '#f0e6cc', fg: '#9c3526', border: '#9c3526', px: 40 }));
+  // a window the other way, with a cross that has slipped, and a clock on its head
+  tilt(l * .60, .92, -.19, () => { frame(.78, .86, 0x24483e); g.box(-.50, -.10, 0, .50, 0, .10, 'k'); g.mat(L.PAINT, 0x1c2226, 220).quad([-.39, 0, .01], [.39, 0, .01], [.39, .86, .01], [-.39, .86, .01]); g.mat(L.PAINT, 0xf0e6cc); g.beam([-.08, 0, .025], [.14, .86, .025], .04, .03, [0, 0, 1], false); g.beam([-.39, .52, .025], [.39, .38, .025], .04, .03, [0, 0, 1], false); });
+  tilt(l * .60 + .25, 2.16, PI + .3, () => { g.mat(L.PAINT, 0x24483e).push().rotX(PI / 2).lathe([[.27, 0], [.27, .05], [.22, .06]], 20).pop(); g.mat(L.PAINT, 0xf6efda).push().move(0, 0, .055).rotX(PI / 2).lathe([[.225, 0], [0, .001]], 20).pop(); g.mat(L.PAINT, 0x1c1a18); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.beam([Math.cos(a) * .165, Math.sin(a) * .165, .062], [Math.cos(a) * .205, Math.sin(a) * .205, .062], .018, .008, [0, 0, 1], false); } g.beam([0, 0, .066], [.05, .15, .066], .02, .008, [0, 0, 1], false); g.beam([0, 0, .07], [-.11, .04, .07], .026, .008, [0, 0, 1], false); });
+  // out, and never the way one went in
+  tilt(l * .835, .02, -.10, () => { frame(.82, 1.86, 0xe8c25a); g.mat(L.VGROOVE, 0x7a2820).quad([-.41, 0, .015], [.41, 0, .015], [.41, 1.86, .015], [-.41, 1.86, .015]); g.mat(L.PAINT, 0xe8c25a).push().move(-.30, .92, .05).sphere(0, 0, 0, .035, 8, 6).pop(); });
+  tilt(l * .835 + .20, 2.12, -.16, () => sign(P, g, 'OUT', -.30, 0, .60, .24, .03, { bg: '#f0e6cc', fg: '#9c3526', border: '#9c3526', px: 40 }));
+  // the man who takes the money stands behind a desk with one short leg
+  g.push().move(l * .17, .1, -.36).rotZ(-.05); g.mat(L.VGROOVE, 0x24483e).box(-.34, -.03, -.17, .34, .96, .13, 'b'); g.mat(L.PLANK, 0xc8a884).box(-.40, .96, -.23, .40, 1.00, .19); g.pop(); P.solid([[-.36, -.2], [.36, -.2], [.36, .16], [-.36, .16]].map(q => P.wxz(g, l * .17 + q[0], -.36 + q[1])));
+  sign(P, g, 'NOTHING STRAIGHT\nBUT THE PRICE', l * .17 - .32, .30, .64, .52, -.215, { bg: '#24483e', fg: '#f0e6cc', lines: 2, px: 30 });
 }
 
 /** Three American Box Ball alleys, after an advertisement of 1907 and a photograph of 1910: a raised bed, five pins in a row, a rack where the balls come back. */
@@ -92,8 +107,8 @@ function gallery(P, g, l, D) {
   // lamps behind a board, so that they light the targets and not the eyes of the marksmen
   g.mat(L.VGROOVE, 0x7a2820).box(.3, 3.0, z + 1.35, l - .3, 3.32, z + 1.38); for (let i = 0; i < 5; i++) { const x = lerp(1.2, l - 1.2, i / 4); P.fit.bulbs.add(...g.world([x, 3.06, z + 1.25]), [1, .74, .42], 1.1, 0); P.fit.bulbs.lamps.push([...g.world([x, 2.55, z + .95]), 1, .76, .46, 4.5]); }
   // a spare rifle on the counter, more in the rack, and boxes of cartridges
-  for (const [x, y, a] of [[l * .16, 1.045, 0]]) { g.mat(L.TIMBER, 0x6a3c22).beam([x, y, -1.05], [x + .03, y - .005, -1.36], .035, .06); g.mat(L.STEEL, 0x2f3136, 220).beam([x + .03, y, -1.36], [x + .05, y, -1.56], .035, .05); g.rod([x + .05, y, -1.56], [x + .1, y, -2.1], .010, .010, 8); }
-  g.mat(L.PAINT, 0xb03a2a); for (let i = 0; i < 5; i++) g.mat(L.PAINT, i % 2 ? 0xe8d8a0 : 0xb03a2a).box(l * .245 + (i % 3) * .085, 1.02 + Math.floor(i / 3) * .035, -1.66, l * .245 + (i % 3) * .085 + .075, 1.052 + Math.floor(i / 3) * .035, -1.60);
+  for (const [x, y, a] of [[l * .40, 1.045, 0]]) { g.mat(L.TIMBER, 0x6a3c22).beam([x, y, -1.05], [x + .03, y - .005, -1.36], .035, .06); g.mat(L.STEEL, 0x2f3136, 220).beam([x + .03, y, -1.36], [x + .05, y, -1.56], .035, .05); g.rod([x + .05, y, -1.56], [x + .1, y, -2.1], .010, .010, 8); }
+  g.mat(L.PAINT, 0xb03a2a); for (let i = 0; i < 5; i++) g.mat(L.PAINT, i % 2 ? 0xe8d8a0 : 0xb03a2a).box(l * .475 + (i % 3) * .085, 1.02 + Math.floor(i / 3) * .035, -1.66, l * .475 + (i % 3) * .085 + .075, 1.052 + Math.floor(i / 3) * .035, -1.60);
   g.push().move(.12, 0, 0).rotY(PI / 2); g.mat(L.TIMBER, 0x4a3020).box(1.9, 1.1, 0, 3.4, 1.16, .1).box(1.9, 1.75, 0, 3.4, 1.81, .08); for (let i = 0; i < 6; i++) { const x = 2.02 + i * .25; g.mat(L.TIMBER, 0x6a3c22).beam([x, .92, .07], [x, 1.22, .07], .035, .07, [0, 0, 1]); g.mat(L.STEEL, 0x2f3136, 220).rod([x, 1.22, .07], [x, 1.94, .06], .012, .010, 7); } g.pop();
   sign(P, g, 'TEST YOUR AIM', l * .5 - 1.3, 3.36, 2.6, .36, z + 1.40, { bg: '#f2e6c8', fg: '#7a2018', border: '#7a2018', px: 48 });
 }

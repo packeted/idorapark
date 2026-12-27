@@ -2,10 +2,11 @@
 import * as THREE from './three.js';
 import { L, G, lit } from './mat.js';
 import { Geo, vec } from './geo.js';
-import { S, edge, walls, plain, arch, slab, coping, globe, path3, bench } from './kit.js';
+import { S, edge, walls, plain, arch, slab, coping, globe, path3 } from './kit.js';
 import { hip } from './houses.js';
 import { surf, loft, plate, curve, tufted, horse, wheel, COATS } from './forms.js';
 import { WHITE, WARM, bulbs, bulbPath, litWord } from './park1.js';
+import { WHIRL, FLOOR } from './whirlhouse.js';
 import { EE, WW, frameM, fleet } from './rides1.js';
 import { head as turningHead } from './swing.js';
 import { starLamp } from './lamps.js';
@@ -45,11 +46,10 @@ export function circleSwing(P, o) {
 const bulbsUp = (P, x, y, z, H, b = 1.5, n = .42) => { for (let k = 0; k < 4; k++) for (let i = 1; i < 24; i++) { const t = i / 24, w = lerp(b, n, Math.pow(t, .8)) + .08, a = k * PI / 2 + PI / 4; P.fit.bulbs.add(x + Math.cos(a) * w * 1.414, y + t * H, z + Math.sin(a) * w * 1.414, WARM, 1.05, .12); } };
 // ---- Social Whirl: the polished disc nobody stays on -------------------------------------------
 export function whirl(P) {
-  // the disc turns inside a fixed polished floor, where riders end up with their feet against the padding
-  const [cx, cz] = S(944, 491), y = P.H(cx, cz) + .14, g = P.g('mid'), n = 48, IN = 3.27; g.at(cx, y, cz, 0, g => { g.mat(L.PLANK, 0xe0b880, 240).lathe([[4.42, .06], [4.42, .10], [IN, .155], [IN, 0]], n); g.mat(L.PLANK, 0xcaa67c).lathe([[8.6, -.5], [8.6, .06], [4.5, .06], [4.5, -.2]], n, true); g.mat(L.CLOTH, 0x7a2a22, 190).lathe([[4.75, .06], [4.95, .30], [4.75, .55], [4.45, .45], [4.38, .06]], n); for (let i = 0; i < 12; i++) { if (i === 6 || i === 7) continue; const a = (i + 1) / 12 * TAU; bench(g, Math.cos(a) * 7.4, .06, Math.sin(a) * 7.4, -a - PI / 2, 2.6, 0x9a7a54); g.at(Math.cos(a) * 7.4, .06, Math.sin(a) * 7.4, -a - PI / 2, g => { P.solid([[-1.3, -.34], [1.3, -.34], [1.3, .26], [-1.3, .26]].map(q => P.wxz(g, ...q))); for (const e of [-.7, .1, .8]) { const q = P.wxz(g, e, 0), o = P.wxz(g, e, 1); P.seat(q[0], y + .06, q[1], Math.atan2(o[0] - q[0], o[1] - q[1])); } }); } P.ringSolid(cx, cz, 4.96, 28); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; globe(g, P.fit, Math.cos(a) * 5.6, 3.66, Math.sin(a) * 5.6, .16, { power: 6, hang: .16 }); } }); const d = new Geo(8192); d.mat(L.PLANK, 0xe8c08c, 250).lathe([[IN - .02, -.05], [IN - .02, .158], [1.6, .28], [.5, .40], [0, .42]], 48); d.mat(L.PAINT, 0x8a2a20, 250).lathe([[.52, .405], [.3, .45], [0, .47]], 24); for (let i = 0; i < 8; i++) { d.push().rotY(i / 8 * TAU); d.mat(L.PAINT, i % 2 ? 0x8a2a20 : 0xe8c050, 250); d.quad([1.9, .266, .06], [3.2, .171, .06], [3.2, .171, -.06], [1.9, .266, -.06]); d.pop(); } const mesh = still(P, d, 'disc'), units = Array.from({ length: 13 }, () => ({ m: new THREE.Matrix4(), seats: [[0, 0, 0, 0, 'floor']] })), Q = new THREE.Matrix4();
-  P.walk(Array.from({ length: 24 }, (_, i) => [cx + Math.cos(i / 24 * TAU) * 8.6, cz + Math.sin(i / 24 * TAU) * 8.6]), y + .06);
+  // the disc turns inside a fixed polished floor, where riders end up with their feet against the padding; the house around it is in whirlhouse.js
+  const [cx, cz] = WHIRL, y = P.H(cx, cz) + FLOOR - .06, g = P.g('mid'), n = 48, IN = 3.27; g.at(cx, y, cz, 0, g => { g.mat(L.PLANK, 0xe0b880, 240).lathe([[4.42, .06], [4.42, .10], [IN, .155], [IN, 0]], n); g.mat(L.CLOTH, 0x7a2a22, 190).lathe([[4.75, .06], [4.95, .30], [4.75, .55], [4.45, .45], [4.38, .06]], n); P.ringSolid(cx, cz, 4.96, 28); }); const d = new Geo(8192); d.mat(L.PLANK, 0xe8c08c, 250).lathe([[IN - .02, -.05], [IN - .02, .158], [1.6, .28], [.5, .40], [0, .42]], 48); d.mat(L.PAINT, 0x8a2a20, 250).lathe([[.52, .405], [.3, .45], [0, .47]], 24); for (let i = 0; i < 8; i++) { d.push().rotY(i / 8 * TAU); d.mat(L.PAINT, i % 2 ? 0x8a2a20 : 0xe8c050, 250); d.quad([1.9, .266, .06], [3.2, .171, .06], [3.2, .171, -.06], [1.9, .266, -.06]); d.pop(); } const mesh = still(P, d, 'disc'), units = Array.from({ length: 13 }, () => ({ m: new THREE.Matrix4(), seats: [[0, 0, 0, 0, 'floor']] })), Q = new THREE.Matrix4();
   // whirl.js turns it, and has its people
-  const W = { id: 'whirl', name: 'Social Whirl', units, pick: 4, x: cx, y, z: cz, th: 0, w: 0, phase: 'load', exit: S(903, 512), update() {}, pose() { mesh.matrix.copy(Q.makeRotationY(this.th).setPosition(cx, y + .02, cz)); } }; W.pose(); return W;
+  const W = { id: 'whirl', name: 'Social Whirl', units, pick: 4, x: cx, y, z: cz, th: 0, w: 0, phase: 'load', exit: P.places.find(p => p.id === 'whirl').top, update() {}, pose() { mesh.matrix.copy(Q.makeRotationY(this.th).setPosition(cx, y + .02, cz)); } }; W.pose(); return W;
 }
 // ---- The Tickler ------------------------------------------------------------------------------
 export function tickler(P) {

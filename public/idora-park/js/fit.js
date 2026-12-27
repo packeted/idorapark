@@ -7,7 +7,7 @@ export class Signs {
   /** Room for one sign: on the open shelf whose height fits it best, or on a new shelf below. */
   slot(w, h) {
     w = Math.ceil(w); h = Math.ceil(h); let b = null, any = null; for (const q of this.rows) { if (q.h < h || q.x + w + 4 > this.s) continue; any ||= q; if (q.h - h <= Math.max(6, h * .3) && (!b || q.h < b.h)) b = q; }
-    if (!b && this.y + h + 4 <= this.t) { b = { x: 4, y: this.y, h }; this.y += h + 4; this.rows.push(b); } b ||= any; if (!b) { console.warn('sign sheet full'); return [4, 4, w, h]; } const r = [b.x, b.y, w, h]; b.x += w + 4; return r;
+    if (!b && this.y + h + 4 <= this.t) { b = { x: 4, y: this.y, h }; this.y += h + 4; this.rows.push(b); } b ||= any; if (!b) { console.warn('sign sheet full: no room for ' + w + ' x ' + h); return [4, 4, w, h]; } const r = [b.x, b.y, w, h]; b.x += w + 4; return r;
   }
   /** Paint once; returns uv rect. draw(ctx, w, h) in pixels. */
   art(key, w, h, draw) { let r = this.cache.get(key); if (!r) { const [x, y, W, H] = this.slot(w, h), g = this.g; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.translate(x, y); draw(g, W, H); g.restore(); r = [x / this.s, 1 - (y + H) / this.t, (x + W) / this.s, 1 - y / this.t]; this.cache.set(key, r); } return r; }
