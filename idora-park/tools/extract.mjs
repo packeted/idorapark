@@ -1,12 +1,14 @@
 // Pull building footprints off a survey sheet.
-//   node extract.mjs <sheetsDir> <georef.json> <out.json> [overlayDir]
+//   node extract.mjs <sheetsDir> <georef.json> <out.json> [overlayDir] [first|second|sheet,sheet,…]
+// The first eighteen sheets are read inside hand-set rectangles, the later ones inside their own block outlines (outlines.json).
+// Several sheets at once run in processes of their own.
 // Colour -> material, connected component -> building, then the footprint is turned to its own
 // axes and broken into rectangles (main body, wings, bays, porches). Dashed outlines are porches.
 import fs from 'node:fs';
+import { execFile } from 'node:child_process';
 import { readBMP, writePNG } from './img.mjs';
-import { PX } from './sheets.mjs';
-const [,, dir, geoFile, outFile, ovDir] = process.argv;
-const { T } = JSON.parse(fs.readFileSync(geoFile));
+const [,, dir, geoFile, outFile, ovDir, which = 'first'] = process.argv;
+const { T } = JSON.parse(fs.readFileSync(geoFile)), LINES = JSON.parse(fs.readFileSync(new URL('./outlines.json', import.meta.url)));
 // region of each sheet to read, in sheet px: [x0,y0,x1,y1] plus polygons to leave out
 const ROI = {
   256:[40,190,1600,1760], 257:[60,190,1500,1520], 258:[190,190,1610,1740], 274:[60,150,1500,1830],
@@ -19,13 +21,21 @@ const SKIP = { // drawn by hand elsewhere: ball park stands, the park itself, sh
 // the inset on sheet 305: left out of the main drawing, read by itself under its own key
 const INSET = [[1286,930],[1609,930],[1609,1949],[780,1949]], OUT = { 305:INSET }, ONLY = { '305I':INSET };
 const inPoly = (p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c;}return c;};
-const out = [];
+const out = [], sheets = which==='first' ? Object.keys(ROI) : which==='second' ? Object.keys(LINES) : which.split(',');
 const inBox = (b,x,y)=>x>=b[0]&&y>=b[1]&&x<b[2]&&y<b[3];
-for (const sheet of Object.keys(ROI)) {
-  const im = readBMP(`${dir}/${sheet.replace(/[NSI]$/,'')}.bmp`), {w,h,rgb} = im, roi = ROI[sheet], N=w*h;
+if (sheets.length>1) { const todo=sheets.slice(), parts=[]; await Promise.all(Array.from({length:4},async()=>{ let s; while((s=todo.shift())){ const f=`${outFile}.${s}`; parts.push([s,f]); console.log(await new Promise((ok,no)=>execFile(process.execPath,[process.argv[1],dir,geoFile,f,ovDir||'',s],(e,o,er)=>e?no(new Error(er)):ok(o.trim())))); } }));
+  let all=[]; for(const [s,f] of parts.sort((a,b)=>sheets.indexOf(a[0])-sheets.indexOf(b[0]))){ all=all.concat(JSON.parse(fs.readFileSync(f))); fs.rmSync(f); } finish(all); process.exit(0); }
+/** The usable part of a page (strips of the neighbouring page show along the fold), what to leave out, and where a block's outline stops short of the last house drawn. */
+const PAGE = {271:[0,0,1560,1900],272:[28,0,1620,1940],281:[0,0,1590,1940],289:[0,60,1590,1940],290:[28,60,1620,1900],296:[30,0,1600,1900],301:[0,0,1558,1940],307:[0,0,1600,1900],309:[60,0,1600,1900],310:[30,0,1600,1922],312:[32,0,1600,1940],313:[0,0,1580,1940],332:[32,0,1600,1940],335:[0,0,1592,1940]};
+const DROP = {296:[[45,95,104,250]]}, WIDE = {253:[1474,1536],254:[77,22]};
+/** Ink outside the blocks (street names, margins, other sheets' keys) is never a building. Porches may reach a yard over the line. */
+const PAD=8, blockMask=(sheet,w,h)=>{ const m=new Uint8Array(w*h), b=[1e9,1e9,-1e9,-1e9]; for(const k in LINES[sheet]){ const W=WIDE[sheet], p=LINES[sheet][k].map(v=>W&&Math.abs(v.p[0]-W[0])<1?[W[1],v.p[1]]:v.p), xs=p.map(q=>q[0]), ys=p.map(q=>q[1]), x0=Math.max(2,Math.floor(Math.min(...xs))-PAD), x1=Math.min(w-3,Math.ceil(Math.max(...xs))+PAD), y0=Math.max(2,Math.floor(Math.min(...ys))-PAD), y1=Math.min(h-3,Math.ceil(Math.max(...ys))+PAD); b[0]=Math.min(b[0],x0);b[1]=Math.min(b[1],y0);b[2]=Math.max(b[2],x1);b[3]=Math.max(b[3],y1);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ if(m[y*w+x])continue; let ok=inPoly(p,x,y); for(let i=0;i<p.length&&!ok;i++){const a=p[i],c=p[(i+1)%p.length],dx=c[0]-a[0],dy=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))); ok=Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<PAD;} if(ok)m[y*w+x]=1; } } const g=PAGE[sheet]; if(g){b[0]=Math.max(b[0],g[0]);b[1]=Math.max(b[1],g[1]);b[2]=Math.min(b[2],g[2]);b[3]=Math.min(b[3],g[3]);} return {m,b}; };
+for (const sheet of sheets) {
+  const im = readBMP(`${dir}/${sheet.replace(/[NSIL]$/,'')}.bmp`), {w,h,rgb} = im, own = ROI[sheet] ? null : blockMask(sheet,w,h), roi = own ? own.b : ROI[sheet], N=w*h;
   const mat = new Uint8Array(N), lum = new Uint8Array(N);
   for (let i=0;i<N;i++){ const r=rgb[i*3],g=rgb[i*3+1],b=rgb[i*3+2]; lum[i]=(r*3+g*5+b)/9; const x=i%w,y=(i/w)|0;
-    if(!inBox(roi,x,y)||(SKIP[sheet]||[]).some(s=>inBox(s,x,y))||(OUT[sheet]&&inPoly(OUT[sheet],x,y))||(ONLY[sheet]&&!inPoly(ONLY[sheet],x,y))) continue;
+    if(!inBox(roi,x,y)||(own&&!own.m[i])||(SKIP[sheet]||DROP[sheet]||[]).some(s=>inBox(s,x,y))||(OUT[sheet]&&inPoly(OUT[sheet],x,y))||(ONLY[sheet]&&!inPoly(ONLY[sheet],x,y))) continue;
     if (r>78 && r-g>20 && b>g*0.82) mat[i]=2;            // brick, pink
     else if (r>78 && r-g>18 && b<r*0.62) mat[i]=3;       // fireproof, brown
     else if (r>70 && b<r*0.62 && g>r*0.8) mat[i]=1; }    // frame, yellow
@@ -86,9 +96,9 @@ for (const sheet of Object.keys(ROI)) {
     writePNG(`${ovDir}/o${sheet}.png`,{w,h,rgb:o}); }
 }
 // to world metres; drop a building seen on two sheets
-let world=out.filter(b=>b.rects).map(b=>{ const t=T[b.sheet],S=Math.hypot(t.a,t.b),rot=Math.atan2(t.b,t.a);
+const world=out.filter(b=>b.rects).map(b=>{ const t=T[b.sheet],S=Math.hypot(t.a,t.b),rot=Math.atan2(t.b,t.a);
   return {sheet:b.sheet,sx:+b.cx.toFixed(1),sy:+b.cy.toFixed(1),m:b.material,x:+(t.a*b.cx-t.b*b.cy+t.tx).toFixed(2),z:+(t.b*b.cx+t.a*b.cy+t.ty).toFixed(2),a:+(b.ang2+rot).toFixed(4),
     r:b.rects.map(r=>r.map(v=>+(v*S).toFixed(2))),d:b.dash.map(q=>q.map(e=>e?[e[0],+(e[1]*S).toFixed(1),+(e[2]*S).toFixed(1)]:0)),area:+(b.px*S*S).toFixed(1)}; });
-const keep=[]; world.sort((p,q)=>q.area-p.area); for(const b of world){ if(keep.some(o=>o.sheet!==b.sheet&&Math.hypot(o.x-b.x,o.z-b.z)<Math.max(3,Math.sqrt(o.area)*0.45))) continue; keep.push(b); }
-console.log('total',world.length,'unique',keep.length,'over 45 m2:',keep.filter(b=>b.area>45).length);
-fs.writeFileSync(outFile,JSON.stringify(keep));
+fs.writeFileSync(outFile,JSON.stringify(world));
+function finish(world){ const keep=[]; world.sort((p,q)=>q.area-p.area); for(const b of world){ const o=keep.find(o=>o.sheet!==b.sheet&&Math.hypot(o.x-b.x,o.z-b.z)<Math.max(3,Math.sqrt(o.area)*0.45)); if(o){ if(which!=='first'&&b.area>o.area*.35) o.twin=[b.sheet,b.sx,b.sy]; continue; } keep.push(b); }
+  console.log('total',world.length,'unique',keep.length,'over 45 m2:',keep.filter(b=>b.area>45).length); fs.writeFileSync(outFile,JSON.stringify(keep)); }

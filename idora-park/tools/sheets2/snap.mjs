@@ -1,0 +1,33 @@
+// Fit every block edge to the ink of its property line.  node snap.mjs <readings> <sheetsDir> <out.json> [overlayDir] [sheet ...]
+import fs from 'node:fs'; import path from 'node:path';
+const [,, rd, dir, outF, ov, ...only] = process.argv;
+const { readBMP, writePNG } = await import(path.resolve('../survey/idora-park/tools/img.mjs')); const { RD } = await import(path.resolve(rd));
+const K = .78, R = 16, old = fs.existsSync(outF) ? JSON.parse(fs.readFileSync(outF)) : {}, res = only.length ? old : {};
+const F = ['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
+for (const s of Object.keys(RD)) { if (only.length && !only.includes(s)) continue;
+  const im = readBMP(`${dir}/${s.replace(/[A-Z]$/, '')}.bmp`), { w, h, rgb } = im, D = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) { const l = (rgb[i*3]*3 + rgb[i*3+1]*5 + rgb[i*3+2]) / 9; D[i] = Math.max(0, Math.min(1, (118 - l) / 45)); }
+  const at = (x, y) => { const X = x|0, Y = y|0; if (X < 1 || Y < 1 || X >= w-2 || Y >= h-2) return 0; const f = x-X, g = y-Y, i = Y*w+X; return (D[i]*(1-f)+D[i+1]*f)*(1-g) + (D[i+w]*(1-f)+D[i+w+1]*f)*g; };
+  const fit = (A, B) => { const L = Math.hypot(B[0]-A[0], B[1]-A[1]), u = [(B[0]-A[0])/L, (B[1]-A[1])/L], n = [-u[1], u[0]], m = Math.min(14, L*.18), N = Math.max(6, Math.round((L-2*m)/2));
+    const sc = (d0, d1, w = 0) => { let e = 0; for (let i = 0; i <= N; i++) { const t = m + (L-2*m)*i/N, d = d0 + (d1-d0)*t/L + 4*w*(t/L)*(1-t/L); e += at(A[0]+u[0]*t+n[0]*d, A[1]+u[1]*t+n[1]*d); } return e/(N+1) - .0012*(Math.abs(d0)+Math.abs(d1)) - .006*Math.abs(w); };
+    let b = [-1, 0, 0, 0]; const r = Math.min(R, L*.2); for (let p = -r; p <= r; p++) for (let q = -r; q <= r; q++) { const e = sc(p, q); if (e > b[0]) b = [e, p, q, 0]; }
+    // paper is never quite flat: let a long edge bow a little
+    if (L > 260) for (let r = 0; r < 2; r++) { const [, p, q, w0] = b; for (let w = -7; w <= 7; w++) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const e = sc(p+i, q+j, w); if (e > b[0]) b = [e, p+i, q+j, w]; } }
+    for (const st of [.5, .25]) { const [, p, q, w] = b; for (const k of L > 260 ? [-1, 0, 1] : [0]) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const e = sc(p+i*st, q+j*st, w+k*st); if (e > b[0]) b = [e, p+i*st, q+j*st, w+k*st]; } }
+    let hit = 0; for (let i = 0; i <= N; i++) { const t = m + (L-2*m)*i/N, d = b[1] + (b[2]-b[1])*t/L + 4*b[3]*(t/L)*(1-t/L); let v = 0; for (const k of [-1.2, -.6, 0, .6, 1.2]) v = Math.max(v, at(A[0]+u[0]*t+n[0]*(d+k), A[1]+u[1]*t+n[1]*(d+k))); if (v > .35) hit++; }
+    return { a: [A[0]+n[0]*b[1], A[1]+n[1]*b[1]], b: [B[0]+n[0]*b[2], B[1]+n[1]*b[2]], q: hit/(N+1), off: [b[1], b[2], b[3]], w: b[3], n, L, u }; };
+  const end = (f, k) => { if (!f || !f.w) return f; const t = k ? 1 : 0, q = Math.min(.15, 60/f.L), d = z => 4*f.w*z*(1-z), P = z => [f.a[0]+(f.b[0]-f.a[0])*z+f.n[0]*d(z), f.a[1]+(f.b[1]-f.a[1])*z+f.n[1]*d(z)]; return k ? { a: P(1-q), b: P(1) } : { a: P(0), b: P(q) }; };
+  const X = (l, m) => { const [a, b] = [l.a, l.b], [c, d] = [m.a, m.b], r = [b[0]-a[0], b[1]-a[1]], q = [d[0]-c[0], d[1]-c[1]], k = r[0]*q[1]-r[1]*q[0]; if (Math.abs(k) < .12*Math.hypot(...r)*Math.hypot(...q)) return null; const t = ((c[0]-a[0])*q[1]-(c[1]-a[1])*q[0])/k; return [a[0]+r[0]*t, a[1]+r[1]*t]; };
+  const proj = (l, p) => { const r = [l.b[0]-l.a[0], l.b[1]-l.a[1]], t = ((p[0]-l.a[0])*r[0]+(p[1]-l.a[1])*r[1])/(r[0]*r[0]+r[1]*r[1]); return [l.a[0]+r[0]*t, l.a[1]+r[1]*t]; };
+  const O = res[s] = {}, bad = [];
+  for (const id in RD[s]) { const V = RD[s][id].split(';').map(t => { const m = t.trim().match(/^([!~]?)(\S+)\s+(f?)(-?[\d.]+),(-?[\d.]+)$/); if (!m) throw new Error(s+' '+id+': '+t); const k = m[3] ? 1 : K; return { fl: m[1], n: m[2], p: [m[4]/k, m[5]/k] }; }), n = V.length;
+    const E = V.map((v, i) => { const u = V[(i+1)%n]; if ((v.fl === '!' && u.fl === '!') || (v.fl === '~' && u.fl === '~') || (v.fl === '~' && u.fl === '!') ) return null; const f = fit(v.p, u.p); if (f.q < .8) bad.push(`${id} ${v.n}(${v.p.map(z=>z.toFixed(0))})–${u.n}(${u.p.map(z=>z.toFixed(0))}) ${(f.q*100).toFixed(0)}% off ${f.off}`); return f.q < .45 ? null : f; });
+    O[id] = V.map((v, i) => { const e = end(E[(i+n-1)%n], 1), f = end(E[i], 0); let p = v.p; if (v.fl === '~') { const a = V[(i+n-1)%n].p, b = V[(i+1)%n].p, L = Math.hypot(b[0]-a[0], b[1]-a[1]), nn = [-(b[1]-a[1])/L, (b[0]-a[0])/L]; let m = [0, 0]; for (let d = -9; d <= 9; d += .5) { const c = at(p[0]+nn[0]*d, p[1]+nn[1]*d) - .02*Math.abs(d); if (c > m[0]) m = [c, d]; } p = [p[0]+nn[0]*m[1], p[1]+nn[1]*m[1]]; } else if (e && f) { const x = X(e, f); p = x && Math.hypot(x[0]-v.p[0], x[1]-v.p[1]) < 45 ? x : proj(f, v.p); } else if (e || f) p = proj(e || f, v.p); return { n: v.n, fl: v.fl, p: p.map(z => +z.toFixed(2)) }; });
+    O[id].q = 1; }
+  console.log(s, Object.keys(RD[s]).length, 'outlines', bad.length ? '\n   ' + bad.join('\n   ') : 'all edges on ink');
+  if (ov) { const k = .8, W = Math.round(w*k), H = Math.round(h*k), o = Buffer.alloc(W*H*3); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((y/k|0)*w + (x/k|0))*3, j = (y*W+x)*3; for (let c = 0; c < 3; c++) o[j+c] = Math.min(255, rgb[i+c]*1.15+12); }
+    const dot = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) { const j = (y*W+x)*3; o[j] = c[0]; o[j+1] = c[1]; o[j+2] = c[2]; } }, num = (t, x, y) => { for (const ch of String(t)) { const g = F[+ch]; if (g) for (let j = 0; j < 10; j++) for (let i = 0; i < 6; i++) dot(x+i, y+j, g[(j>>1)*3+(i>>1)] === '1' ? [255,240,0] : [0,0,0]); x += 8; } };
+    for (let u = 0; u < w; u += 100) { for (let y = 0; y < H; y += 3) dot(u*k, y, [255,120,120]); num(u, u*k+2, 2); num(u, u*k+2, H-14); } for (let v = 0; v < h; v += 100) { for (let x = 0; x < W; x += 3) dot(x, v*k, [255,120,120]); num(v, 2, v*k+2); num(v, W-36, v*k+2); }
+    for (const id in O) { const P = O[id]; for (let i = 0; i < P.length; i++) { const a = P[i].p, b = P[(i+1)%P.length].p, L = Math.hypot(b[0]-a[0], b[1]-a[1])*k; for (let t = 0; t <= L; t += .5) { const x = (a[0]+(b[0]-a[0])*t/L)*k, y = (a[1]+(b[1]-a[1])*t/L)*k; dot(x, y, [230,0,90]); } const c = [0,90,255]; for (let d = -5; d <= 5; d++) { dot(a[0]*k+d, a[1]*k-5, c); dot(a[0]*k+d, a[1]*k+5, c); dot(a[0]*k-5, a[1]*k+d, c); dot(a[0]*k+5, a[1]*k+d, c); } } const cx = P.reduce((q, p) => q+p.p[0], 0)/P.length*k, cy = P.reduce((q, p) => q+p.p[1], 0)/P.length*k; num(id.replace(/\D/g, ''), cx-16, cy-5); }
+    writePNG(`${ov}/s${s}.png`, { w: W, h: H, rgb: o }); } }
+fs.writeFileSync(outF, JSON.stringify(res));
