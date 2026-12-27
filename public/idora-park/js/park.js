@@ -10,7 +10,8 @@ import { midwayRow, pictures } from './midway.js';
 import { socialWhirl } from './whirlhouse.js';
 import * as B from './park2.js';
 import { bandstand } from './bandstand.js';
-import { restaurant, ampGate } from './portal.js';
+import { ampGate } from './portal.js';
+import { restaurant } from './restaurant.js';
 import { amphitheatre } from './amph.js';
 import * as C from './park3.js';
 import * as D from './grounds.js';
@@ -23,7 +24,7 @@ import { lamps } from './lamps.js';
 import { interior } from './booths.js';
 export class Park {
   constructor(scene, W, ground, mat, fit) {
-    Object.assign(this, { scene, W, mat, fit, ground }); this.mask = ground.park; this.groups = new Map(); this.meshes = []; this.flags = []; this.walks = []; this.solids = []; this.seats = []; this.plants = []; this.places = []; this.shut = []; this.sellers = []; this.paths = []; this.monkeys = []; this.booths = []; this.r = RNG(1903); this.words = new Map();
+    Object.assign(this, { scene, W, mat, fit, ground }); this.mask = ground.park; this.groups = new Map(); this.meshes = []; this.flags = []; this.walks = []; this.solids = []; this.seats = []; this.roofs = []; this.plants = []; this.places = []; this.shut = []; this.sellers = []; this.paths = []; this.monkeys = []; this.booths = []; this.r = RNG(1903); this.words = new Map();
     this.H = (x, z) => W.terr(x, z) + RAISE;
   }
   /** One mesh per corner of the park. */

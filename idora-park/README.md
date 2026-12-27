@@ -103,16 +103,29 @@ Judgements worth knowing about:
   gallery, so the tent is turned about five degrees and passes the corner. Colors, inside and the talker's stand are guesses.
 - **Mlle. Marzella and her cockatoos.** Her souvenir card is a studio portrait, so her dress and birds are documented and the rest is
   not: the place, the platform, the cloth behind her, the name board, the perch and the audience are guesses.
-- **Social Whirl.** Name, round shape and height are the survey's. The entrance, the spinning floor and its padded rim
+- **Social Whirl.** `whirlhouse.js`, `whirl.js`. Name, round shape and the 14 ft to the eaves are the survey's. Walls, the two roofs and the board
+  with the name are measured from the 1910 panorama; the platform at breast height, the steps, the balustrade and the ticket booth from a tinted
+  postcard. The card prints the upper roof and the booth's roof red. In the panorama, where red comes out nearly black, both are light,
+  so they are light here. The entrance, the back, two sides of the balustrade, the spinning floor and its padded rim
   are guesses, after the Human Roulette Wheel of 1907 on Coney Island. So are the people on it and the applause for the last
   one: what I found about such wheels doesn't mention a prize. A ride called Social Whirl at Whitley Bay in England was a Virginia
   Reel (rcdb.com/1952.htm), a sloping track with spinning cars; that wouldn't fit into Idora's round house with its 14 ft eaves.
-- **The midway.** The survey letters four of the booths and a drawing of 1910 the other two. What stands in them is typical of the
-  time, not documented here: box ball after a photograph of 1910 and an advertisement of 1907, both from Indiana, a gallery with
-  ducks on chains and pump rifles, a photographer's paper moon. The striker is an addition of mine.
+- **The midway.** `midway.js`. The survey letters four of the booths and a drawing of 1910 the other two. The row's front (gables, shields, tubs,
+  tiled roof on piers, the crooked face of the crazy house) is measured from the 1910 panorama and the tinted postcard, which agree to about
+  half a metre. Guesses: the two booths the coaster hides in the panorama, all colors, the electric bulbs, and what stands in the booths. That is
+  typical of the time, not documented here: box ball after a photograph of 1910 and an advertisement of 1907, both from Indiana, a gallery with
+  ducks on chains and pump rifles, a photographer's paper moon. A strength tester, 31 ft high, is in the 1910 panorama beyond the gallery's south
+  end. The sideshow tent of 1912 stands on that spot, so the tester stands before the gallery's end, where no picture shows the ground.
+- **Moving pictures.** `midway.js`. Plan and height from the survey, the left half of the front from the panorama, the flagpole from the postcard. The
+  ornament over the arch is too blurred to read, so its scrolls are a guess. So are the right half, the posters and the inside, which stays shut.
+- **The restaurant.** `restaurant.js`. The survey gives one floor, 20 ft high. The panorama, the postcard and the photograph of the crowds show
+  30 ft in front and along the amphitheatre, and the postcard no side wall behind the west end of the front. So the front is a screen with
+  a lower hall behind it, and only a strip along the amphitheatre is as high. The photograph shows a light band and a deep shadow under
+  it there, which I read as an open gallery. The dome's panels are nearly black in 1910 and hardly darker than the walls about 1912; they are
+  something between here. Guesses: the gallery's depth and railing, the north and west walls, what the long board said, and all that is inside.
 - **The walk round the amphitheatre and its gateway.** A postcard, the 1910 panorama and the photograph of the crowds (about 1912) agree on
   the pillars, the booth and the steps to about a foot. They put the south wall of the raised walk about three metres farther out than the
-  broken line of the 1911 survey, and the walk follows them. How the steps of the south-west entrance look, the ways down to the seats, the
+  broken line of the 1911 survey, and the walk follows them. The steps beside the restaurant's bay are the survey's. How the steps of the south-west entrance look, the ways down to the seats, the
   small lyres on the pillars and the backs of whatever is seen from one side only are guesses.
 - **The Tickler's foot.** The survey writes three feet there. The photograph of about 1912 shows the deck at shoulder height behind a kerb,
   with broad steps, and it stands that way here. The lower half of those steps is hidden by hats in the picture, so their number is a guess.
@@ -148,7 +161,7 @@ Judgements worth knowing about:
   town from putting a second windmill where a landmark has built one. Shop signs share one painted sheet (`fit.js`).
 - `views.js`: the camera behind each photograph. A view can also set the light: `day` (the sun's declination), `haze` (soft
   shadows) and `ex` (exposure). `clear` keeps a stretch of street empty (through `KEEP` in `util.js`), `room` the space in front of the lens.
-- `park*.js`, `rides*.js`, `slide.js`, `bandstand.js`, `amph.js`, `portal.js`, `lamps.js`: the grounds. All twelve rides can be ridden.
+- `park*.js`, `rides*.js`, `slide.js`, `bandstand.js`, `amph.js`, `portal.js`, `midway.js`, `whirlhouse.js`, `restaurant.js`, `lamps.js`: the grounds. All twelve rides can be ridden.
 - `transit.js`, `cars.js`: streetcars and Key Route trains, stops, crossings. `player.js` lets a visitor ride or drive.
 - `fares.js`: people wait at the kerb, board when a car stops, pay, sit, and get off further on. They look before
   crossing, traffic stops for them, and a car waits a little for stragglers unless the visitor drives off early.

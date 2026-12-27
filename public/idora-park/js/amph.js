@@ -1,21 +1,24 @@
-// The raised walk round the open-air theatre, with its two entrances.
+// The raised walk round the open-air theatre, with its three entrances.
 // A postcard looks along it from beside the south-west entrance, the panorama of 1910 shows the south-east stairs, and the photograph of the crowds,
 // about 1912, has the pillar at their head in its corner. The three agree with one another to about a foot, and put the south wall three metres
-// farther out than the broken line of the survey of 1911 ("Platform 4'"). Width of the walk, and everything north of the entrances, from the survey.
+// farther out than the broken line of the survey of 1911 ("Platform 4'"). Width of the walk, the steps beside the restaurant, and everything north of the entrances, from the survey.
 // Guesses: how the steps of the south-west entrance and the way down to the seats look, the far side of whatever is seen from one side only.
 import { L } from './mat.js';
 import { S, edge, plain, arch, slab, globe } from './kit.js';
 import { curve, loft } from './forms.js';
 import { bulbs } from './park1.js';
+import { BAY } from './restaurant.js';
 import { steps } from './houses.js';
 import { lerp } from './util.js';
 const PI = Math.PI, E = (x, y) => S((x + 1720) / 2, (y + 60) / 2), ROUGH = 0xd3ccbe, SMOOTH = 0xe6e0d2, WHITE = 0xf3eee2, IRON = 0x24241f, NONE = [0, 0xf6f0e2, 0, 0], UP = { up: [0, 0, 1] };
 /** Middle of the outer wall from the restaurant round by the south to the band stand, and the edge toward the seats, station by station. */
 const N = [-80.13, -283.15], F = [-73.71, -280.01], T = [-58.40, -274.51], C = [-46.23, -270.83], C2 = [-42.81, -272.50];
-const O = { a: E(293, 133), b: [-96.7, -306.8], c: [-96.3, -298.2], d: [-93.0, -291.6], e: [-85.6, -285.83], f: N, g: F, h: [-65.0, -276.5], i: [-58.4, -274.95], j: [-49.6, -273.1], k: C, l: C2, m: [-39.3, -279.4], n: [-35.8, -299.2], o: [-36.6, -311.7], p: E(772, 258) };
+const O = { a: E(293, 133), b: [-96.7, -306.8], c: [-96.2, -297.35], d: [-93.0, -291.6], e: [-85.6, -285.83], f: N, g: F, h: [-65.0, -276.5], i: [-58.4, -274.95], j: [-49.6, -273.1], k: C, l: C2, m: [-39.3, -279.4], n: [-35.8, -299.2], o: [-36.6, -311.7], p: E(772, 258) };
 const I = { a: E(345, 170), b: [-91.4, -308.9], c: [-88.2, -299.5], d: [-88.0, -295.0], e: [-83.25, -289.6], f: [-78.1, -287.06], g: [-71.9, -284.0], h: [-63.67, -280.7], i: [-57.45, -279.25], j: [-49.4, -277.56], l: [-45.2, -276.75], m: [-43.2, -283.5], n: [-39.2, -300.2], o: [-40.0, -309.9], p: E(755, 285) };
 /* the seat wall stands on the far side of that line, so the edge itself lies a foot and a half farther in */
 { const k = Object.keys(I), q = k.map(n => I[n].slice()), nr = (a, b) => { const x = b[0] - a[0], z = b[1] - a[1], l = Math.hypot(x, z); return [z / l, -x / l]; }; for (let i = 1; i + 1 < k.length; i++) { const u = nr(q[i - 1], q[i]), v = nr(q[i], q[i + 1]), f = .47 / (1 + u[0] * v[0] + u[1] * v[1]); I[k[i]] = [q[i][0] + (u[0] + v[0]) * f, q[i][1] + (u[1] + v[1]) * f]; } }
+/** Corner of the walk at the head of the steps beside the restaurant's bay. */
+const HEAD = [-96.5, -300.55];
 /** The edge toward the seats all the way round, for whatever stands down there (bandstand.js). */
 export const PIT = [I.a, E(527, 153), E(632, 213), I.p, I.o, I.n, I.m, I.l, I.j, I.i, I.h, I.g, I.f, I.e, I.d, I.c, I.b];
 const box4 = (P, g, a, b, c, d, ...h) => P.solid([[a, c], [b, c], [b, d], [a, d]].map(q => P.wxz(g, ...q)), ...h);
@@ -112,14 +115,16 @@ function seatWall(P, g, A, B, y, y0, lampsAt = [], o = {}) {
 export function amphitheatre(P) {
   const g = P.g('amph'), y0 = P.H(...E(600, 400)), y = P.ampY = y0 + 1.22, quadY = (...p) => { g.mat(L.CONC, 0xe9dfcc); g.prism(p, y - .3, y, { sides: false, bottom: false }); P.walk(p, y); };
   // the floor, station by station
-  const st = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'], ea = ['l', 'm', 'n', 'o', 'p']; for (let i = 0; i + 1 < st.length; i++) quadY(O[st[i]], O[st[i + 1]], I[st[i + 1]], I[st[i]]); quadY(O.j, O.k, O.l, I.l, I.j); for (let i = 0; i + 1 < ea.length; i++) quadY(O[ea[i]], O[ea[i + 1]], I[ea[i + 1]], I[ea[i]]); const top = [O.a, E(527, 112), E(655, 172)], topi = [I.a, E(527, 153), E(632, 213)]; for (let i = 0; i < 2; i++) quadY(top[i], topi[i], topi[i + 1], top[i + 1]);
+  const st = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'], ea = ['l', 'm', 'n', 'o', 'p']; quadY(O.a, BAY[3], BAY[2], BAY[1], HEAD, O.c, I.c, I.b, I.a); for (let i = 2; i + 1 < st.length; i++) quadY(O[st[i]], O[st[i + 1]], I[st[i + 1]], I[st[i]]); quadY(O.j, O.k, O.l, I.l, I.j); for (let i = 0; i + 1 < ea.length; i++) quadY(O[ea[i]], O[ea[i + 1]], I[ea[i + 1]], I[ea[i]]); const top = [O.a, E(527, 112), E(655, 172)], topi = [I.a, E(527, 153), E(632, 213)]; for (let i = 0; i < 2; i++) quadY(top[i], topi[i], topi[i + 1], top[i + 1]);
   const at = (A, B, d) => { const l = Math.hypot(B[0] - A[0], B[1] - A[1]); return [lerp(A[0], B[0], d / l), lerp(A[1], B[1], d / l)]; }, flax = (s) => ['phormium', s];
   // the outer wall, west to east
-  lowWall(P, g, [-96.62, -307.3], O.c, y, [[4.5, 'bowl', flax(.40)]]); lowWall(P, g, O.c, O.d, y, [[3.7, 'bust', .5]]); lowWall(P, g, O.d, O.e, y, [[2.6, 'bowl', flax(.40)], [6.6, 'bust', .2]]); lowWall(P, g, O.e, O.f, y, [[2.97, 'bowl', flax(.62)]], { to: .3 });
+  lowWall(P, g, BAY[1], HEAD, y); lowWall(P, g, O.c, O.d, y, [[3.7, 'bust', .5]]); lowWall(P, g, O.d, O.e, y, [[2.6, 'bowl', flax(.40)], [6.6, 'bust', .2]]); lowWall(P, g, O.e, O.f, y, [[2.97, 'bowl', flax(.62)]], { to: .3 });
   lowWall(P, g, O.g, O.h, y, [[3.65, 'bowl', flax(.38)], [7.1, 'bust', .3]], { from: .3 }); lowWall(P, g, O.h, O.i, y, [[1.71, 'bowl', flax(.40)]], { to: .2 }); lowWall(P, g, O.i, O.j, y, [[5.0, 'bowl', flax(.38)], [8.7, 'bust', -.3]], { from: .2 }); lowWall(P, g, O.j, O.k, y, [[2.1, 'bowl', flax(.40)]], { to: .5 });
   const ry = Math.atan2(-.4393, .8983); tall(P, g, ...N, ry, y); tall(P, g, ...F, ry, y); plainPillar(P, g, ...T, -.26, y); plainPillar(P, g, ...C, Math.atan2(.4384, .8988), y);
   // south-west entrance: a booth in the middle, steps down to the trees
   { const c = [(N[0] + F[0]) / 2, (N[1] + F[1]) / 2]; edge(g, N, F, 0, l => stairs(P, g, y, .70, l - .70, 1.35, [[.05, .68, -1], [l - .05, .68, 1]])); booth(P, g, ...c, ry, y, 1); }
+  // the steps beside the bay of the restaurant, seven treads on the survey: its walk is four feet high there, mine nearly six, because the ground falls
+  edge(g, HEAD, O.c, 0, l => stairs(P, g, y, .28, l - .28, .9, [[.05, 1.62, -1], [l - .05, 0, 1]]));
   // south-east entrance: the stairs beside the gateway, the booth behind the wall next to the pillar
   edge(g, C, C2, 0, l => stairs(P, g, y, .44, l - .20, .62, [[.22, .60, -1], [l + .02, .10, 1]])); booth(P, g, -47.42, -273.10, -.593, y, 0);
   // between those stairs and the pylon the picture of the crowds shows a high white wall with a bowl on its end pier and a box of flowers
@@ -133,7 +138,7 @@ export function amphitheatre(P) {
   { const l = Math.hypot(I.g[0] - I.e[0], I.g[1] - I.e[1]); run(I.g, I.e, l - 11.0, l - 7.4, 3.1, [], S1); } seatWall(P, g, I.h, I.g, y, y0, [4.4], S1); seatWall(P, g, I.i, I.h, y, y0, [3.2], S1); seatWall(P, g, I.j, I.i, y, y0, [.32, 4.1], S1);
   { const l = Math.hypot(I.l[0] - I.j[0], I.l[1] - I.j[1]); run(I.l, I.j, .5, l - .5, l - 1.5, [], {}); } seatWall(P, g, I.m, I.l, y, y0, [3.4, 6.7], {}); seatWall(P, g, I.n, I.m, y, y0, [5.6, 11.6], S1); seatWall(P, g, I.o, I.n, y, y0, [4.9], S1); seatWall(P, g, I.p, I.o, y, y0, [6.2], S1);
   for (let i = 0; i < 2; i++) edge(g, topi[i], topi[i + 1], 0, l => { g.mat(L.CAST, ROUGH); g.quad([0, y0 - .7, 0], [l, y0 - .7, 0], [l, y + .02, 0], [0, y + .02, 0]); g.box(0, y, -.22, l, y + .60, 0, 'b'); g.mat(L.STUCCO, SMOOTH).box(-.02, y + .60, -.30, l + .02, y + .70, .08); box4(P, g, 0, l, -.26, .05); });
-  // back wall along 58th Street and beside the restaurant: white piers with wide heads under a white beam, gray panels, hanging baskets
-  for (const [A, B] of [[E(293, 133), E(527, 112)], [E(527, 112), E(655, 172)], [E(304, 300), E(293, 133)]]) edge(g, A, B, 0, (l) => { box4(P, g, 0, l, -.25, .3); g.mat(L.STUCCO, 0xb2aca0); const h = 3.3; g.quad([0, y0 - 1.5, 0], [l, y0 - 1.5, 0], [l, y + h, 0], [0, y + h, 0]); g.quad([l, y0 - 1.5, -.25], [0, y0 - 1.5, -.25], [0, y + h, -.25], [l, y + h, -.25]); g.mat(L.STUCCO, 0xf0eadc).box(-.05, y + h - .3, -.4, l + .05, y + h, .35); const m = Math.round(l / 4.5); for (let i = 0; i <= m; i++) { const x = l * i / m; g.mat(L.STUCCO, 0xf4eee2).box(x - .24, y0 - .5, 0, x + .24, y + h - .3, .28, 'k').box(x - .34, y + h - .52, 0, x + .34, y + h - .3, .36, 'k').box(x - .29, y + h - .62, 0, x + .29, y + h - .52, .32, 'k'); if (i < m) { const X = l * (i + .5) / m; P.plant('fern', ...P.wxz(g, X, .55), .5, y + 1.95); g.mat(L.STEEL, 0x4a4238).rod([X, y + 2.0, .55], [X, y + h - .3, .3], .01, .01, 4, false); } } bulbs(P, g, [0, y + h - .15, .38], [l, y + h - .15, .38], .45); });
+  // back wall along 58th Street: white piers with wide heads under a white beam, gray panels, hanging baskets
+  for (const [A, B] of [[E(293, 133), E(527, 112)], [E(527, 112), E(655, 172)]]) edge(g, A, B, 0, (l) => { box4(P, g, 0, l, -.25, .3); g.mat(L.STUCCO, 0xb2aca0); const h = 3.3; g.quad([0, y0 - 1.5, 0], [l, y0 - 1.5, 0], [l, y + h, 0], [0, y + h, 0]); g.quad([l, y0 - 1.5, -.25], [0, y0 - 1.5, -.25], [0, y + h, -.25], [l, y + h, -.25]); g.mat(L.STUCCO, 0xf0eadc).box(-.05, y + h - .3, -.4, l + .05, y + h, .35); const m = Math.round(l / 4.5); for (let i = 0; i <= m; i++) { const x = l * i / m; g.mat(L.STUCCO, 0xf4eee2).box(x - .24, y0 - .5, 0, x + .24, y + h - .3, .28, 'k').box(x - .34, y + h - .52, 0, x + .34, y + h - .3, .36, 'k').box(x - .29, y + h - .62, 0, x + .29, y + h - .52, .32, 'k'); if (i < m) { const X = l * (i + .5) / m; P.plant('fern', ...P.wxz(g, X, .55), .5, y + 1.95); g.mat(L.STEEL, 0x4a4238).rod([X, y + 2.0, .55], [X, y + h - .3, .3], .01, .01, 4, false); } } bulbs(P, g, [0, y + h - .15, .38], [l, y + h - .15, .38], .45); });
   P.place('amph', 'The Amphitheatre', E(560, 480), 1);
 }

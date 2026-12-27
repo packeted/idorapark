@@ -2,14 +2,14 @@
 // gable, a peacock on each side pier, temple bells, glazed jars and rows of bentwood chairs behind a rail.
 import * as THREE from './three.js';
 import { L } from './mat.js';
-import { Geo, vec } from './geo.js';
+import { Geo } from './geo.js';
 import { S, edge, slab, urn, bench } from './kit.js';
 import { steps } from './houses.js';
-import { loft, plate, curve } from './forms.js';
-import { WHITE, WARM, bulbs, bulbPath, sign, flag } from './park1.js';
+import { loft, plate, curve, bentwood } from './forms.js';
+import { WHITE, WARM, bulbPath, sign, flag } from './park1.js';
 import { fleet } from './rides1.js';
 import { PIT } from './amph.js';
-import { lerp, RNG, TAU } from './util.js';
+import { lerp, RNG } from './util.js';
 const PI = Math.PI, E = (x, y) => S((x + 1720) / 2, (y + 60) / 2), WALL = 0xe8dfcc, BAND = 0x8a7a63, FIELD = 0xb39c7c, RELIEF = 0xe9d8b2;
 /** One winged dragon in plaster relief. s = -1 is the left one; the right one is its mirror image. */
 function dragon(g, cx, s) {
@@ -58,7 +58,7 @@ export function bandstand(P) {
     P.solid([[0, .3], [cx - hw, .3], [cx - hw, -7.4], [cx + hw, -7.4], [cx + hw, .3], [l, .3], [l, D], [0, D]].map(p => g.world([p[0], 0, p[1]]))); P.solid([[cx - 5.4, .3], [cx - 5.4, 1.05], [cx + 5.4, 1.05], [cx + 5.4, .3]].map(p => g.world([p[0], 0, p[1]])));
     const o_ = P.wxz(g, 0, 0), u_ = P.wxz(g, 1, 0), v_ = P.wxz(g, 0, 1), f = (u, v) => [o_[0] + (u_[0] - o_[0]) * u + (v_[0] - o_[0]) * (v - 1), o_[1] + (u_[1] - o_[1]) * u + (v_[1] - o_[1]) * (v - 1)], ry = Math.atan2(v_[0] - o_[0], v_[1] - o_[1]); P.band = { f, y, l, ry }; P.fit.bulbs.lamps.push([...g.world([cx, y + 4.6, -2.6]), 1, .82, .58, 16]);
     // the audience: chairs, a rail with ball posts, and benches behind
-    const ch = new Geo(4096); ch.mat(L.PAINT, 0x4a2614, 225); const back = curve([[-.19, .45, -.17], [-.21, .68, -.24], [-.12, .90, -.30], [.12, .90, -.30], [.21, .68, -.24], [.19, .45, -.17]], 3), leg = [[-.17, 0, .19], [-.16, .44, .15]]; loft(ch, back, Array(back.length).fill([.015, .015]), 5); const inn = curve([[-.10, .46, -.18], [-.12, .66, -.235], [0, .80, -.275], [.12, .66, -.235], [.10, .46, -.18]], 3); loft(ch, inn, Array(inn.length).fill([.011, .011]), 4); for (const s of [-1, 1]) { ch.rod([s * .17, 0, .19], [s * .15, .45, .15], .014, .017, 5); ch.rod([s * .19, .45, -.17], [s * .20, 0, -.25], .017, .014, 5); } ch.push().move(0, .43, 0).lathe([[.19, 0], [.205, .012], [.20, .03]], 14).pop(); ch.mat(L.RATTAN, 0xd0a468).push().move(0, .455, 0).lathe([[.18, 0], [0, .004]], 14).pop(); ch.mat(L.PAINT, 0x4a2614, 225); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, b = (i + 1) / 8 * TAU; ch.rod([Math.cos(a) * .155, .24, Math.sin(a) * .155 - .01], [Math.cos(b) * .155, .24, Math.sin(b) * .155 - .01], .009, .009, 4, false); }
+    const ch = new Geo(4096); bentwood(ch);
     const spots = [], ins = PIT, w = (a, b) => { const q = P.wxz(g, a, b); return [q[0], 0, q[1]]; }; for (let row = 0; row < 15; row++) { const d = 2.95 + row * .75; for (const [a, b] of [[-9.6, 4.2], [5.2, 9.7]]) { let x0 = null, x1 = null; for (let x = a; x <= b; x += .475) { const q = P.wxz(g, cx + x, d); if (!P.inside(ins, q[0], q[1], .9) || (row < 2 && Math.abs(x) > 4.3)) continue; x0 ??= x; x1 = x; spots.push([...q, ry + PI + r.gauss() * .05, P.H(...q)]); } if (x0 !== null) P.solid([w(cx + x0 - .2, d - .16), w(cx + x1 + .2, d - .16), w(cx + x1 + .2, d + .16), w(cx + x0 - .2, d + .16)]); } }
     const m = fleet(P, ch, spots.length, 'chairs'), M4 = new THREE.Matrix4(); m.instanceMatrix.setUsage(THREE.StaticDrawUsage); spots.forEach((q, i) => { M4.makeRotationY(q[2]).setPosition(q[0] + r.gauss() * .02, q[3], q[1] + r.gauss() * .02); m.setMatrixAt(i, M4); P.seat(q[0], q[3], q[1], q[2], .86, 'aud', 1); });
     for (const [a, b] of [[-10.4, -.35], [.55, 10.2]]) { const n = Math.round((b - a) / 1.9), G = (x) => { const q = P.wxz(g, cx + x, 14.4); return P.inside(ins, q[0], q[1], .2) ? P.H(...q) : null; }; for (let i = 0; i <= n; i++) { const x = lerp(a, b, i / n), Y = G(x); if (Y === null) continue; g.mat(L.PAINT, 0x6a5846); g.box(cx + x - .07, Y - .1, 14.33, cx + x + .07, Y + 1.16, 14.47, 'b'); g.sphere(cx + x, Y + 1.24, 14.4, .085, 10, 7); if (i < n) { const X = lerp(a, b, (i + 1) / n), Z = G(X); if (Z === null) continue; for (const h of [.56, 1.05]) g.beam([cx + x, Y + h, 14.4], [cx + X, Z + h, 14.4], .06, .09); P.solid([w(cx + x, 14.35), w(cx + X, 14.35), w(cx + X, 14.45), w(cx + x, 14.45)]); } } }

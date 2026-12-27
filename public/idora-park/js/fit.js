@@ -3,11 +3,11 @@ import * as THREE from './three.js';
 import { G, lit } from './mat.js';
 /** Sign painter's shop: everything lettered in the park shares one sheet, everything in the neighborhood another. */
 export class Signs {
-  constructor(w = 4096, h = w) { this.s = w; this.t = h; const c = this.c = document.createElement('canvas'); c.width = w; c.height = h; this.g = c.getContext('2d'); this.y = 4; this.rows = []; this.cache = new Map(); this.p = []; this.n = []; this.u = []; this.e = []; this.i = []; }
-  /** Room for one sign: on the open shelf whose height fits it best, or on a new shelf below. */
+  constructor(w = 4096, h = w) { this.s = w; this.t = h; const c = this.c = document.createElement('canvas'); c.width = w; c.height = h; this.g = c.getContext('2d'); this.free = [[4, 4, w - 4, h - 4]]; this.cache = new Map(); this.p = []; this.n = []; this.u = []; this.e = []; this.i = []; }
+  /** Room for one sign, cut out of the free piece of the sheet that fits it best. What is left beside it and below it stays free for others. */
   slot(w, h) {
-    w = Math.ceil(w); h = Math.ceil(h); let b = null, any = null; for (const q of this.rows) { if (q.h < h || q.x + w + 4 > this.s) continue; any ||= q; if (q.h - h <= Math.max(6, h * .3) && (!b || q.h < b.h)) b = q; }
-    if (!b && this.y + h + 4 <= this.t) { b = { x: 4, y: this.y, h }; this.y += h + 4; this.rows.push(b); } b ||= any; if (!b) { console.warn('sign sheet full: no room for ' + w + ' x ' + h); return [4, 4, w, h]; } const r = [b.x, b.y, w, h]; b.x += w + 4; return r;
+    w = Math.ceil(w); h = Math.ceil(h); const F = this.free; let b = -1, B = 1e9; F.forEach((f, i) => { const s = Math.min(f[2] - w, f[3] - h) - 4; if (s >= 0 && s < B) { B = s; b = i; } }); if (b < 0) { console.warn('sign sheet full: no room for ' + w + ' x ' + h); return [4, 4, w, h]; }
+    const [x, y, W, H] = F.splice(b, 1)[0]; if (W - w > 12) F.push([x + w + 4, y, W - w - 4, h + 4]); if (H - h > 12) F.push([x, y + h + 4, W, H - h - 4]); return [x, y, w, h];
   }
   /** Paint once; returns uv rect. draw(ctx, w, h) in pixels. */
   art(key, w, h, draw) { let r = this.cache.get(key); if (!r) { const [x, y, W, H] = this.slot(w, h), g = this.g; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.translate(x, y); draw(g, W, H); g.restore(); r = [x / this.s, 1 - (y + H) / this.t, (x + W) / this.s, 1 - y / this.t]; this.cache.set(key, r); } return r; }

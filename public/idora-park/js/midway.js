@@ -24,9 +24,9 @@ function post(P, g, x, z, w, d, lo, fl, solid = 1) {
 }
 /** A wall between x0 and x1, its upper edge given from x0 on, with a thin light coping. */
 const wall = (g, x0, x1, y0, top, z, t = .34, o = {}) => { g.push().move(x0, 0, z); slab(g, top, x1 - x0, y0, { t, m: [L.STUCCO, o.col || PLASTER], holes: o.holes }); if (o.cap !== 0) coping(g, top, t, .045, .07, LIGHT); g.pop(); };
-/** Heater shield with a ridge down the middle, one half dark and one half light. */
-function shield(g, x, y, z, w, h) {
-  const O = [[.46, .5], [.5, .30], [.5, -.02], [.42, -.24], [.24, -.42], [0, -.56]]; for (const s of [-1, 1]) { g.mat(L.PAINT, s < 0 ? 0x6e2f26 : 0xc9a06c, 110); for (let i = 0; i + 1 < O.length; i++) { const [a, b] = O[i], [c, d] = O[i + 1], R = (v) => [x, y + v * h, z + .15], E = (u, v) => [x + s * u * w, y + v * h, z + .07]; s > 0 ? g.quad(R(d), E(c, d), E(a, b), R(b)) : g.quad(E(c, d), R(d), R(b), E(a, b)); } g.mat(L.PAINT, 0xe2d2b2); for (let i = 0; i + 1 < O.length; i++) { const [a, b] = O[i], [c, d] = O[i + 1]; g.beam([x + s * a * w, y + b * h, z + .05], [x + s * c * w, y + d * h, z + .05], .05, .10, [0, 0, 1], false); } g.beam([x, y + .5 * h, z + .06], [x + s * .46 * w, y + .5 * h, z + .06], .05, .12, [0, 0, 1], false); }
+/** Heater shield with a ridge down the middle, one half dark and one half light. only: -1 or 1, the half on one side of a corner. */
+export function shield(g, x, y, z, w, h, only = 0, ridge = .15) {
+  const O = [[.46, .5], [.5, .30], [.5, -.02], [.42, -.24], [.24, -.42], [0, -.56]]; for (const s of only ? [only] : [-1, 1]) { g.mat(L.PAINT, s < 0 ? 0x4e2c24 : 0x9c8660, 110); for (let i = 0; i + 1 < O.length; i++) { const [a, b] = O[i], [c, d] = O[i + 1], R = (v) => [x, y + v * h, z + ridge], E = (u, v) => [x + s * u * w, y + v * h, z + .07]; s > 0 ? g.quad(R(d), E(c, d), E(a, b), R(b)) : g.quad(E(c, d), R(d), R(b), E(a, b)); } g.mat(L.PAINT, 0xe2d2b2); for (let i = 0; i + 1 < O.length; i++) { const [a, b] = O[i], [c, d] = O[i + 1]; g.beam([x + s * a * w, y + b * h, z + .05], [x + s * c * w, y + d * h, z + .05], .05, .10, [0, 0, 1], false); } g.beam([x, y + .5 * h, z + .06], [x + s * .46 * w, y + .5 * h, z + .06], .05, .12, [0, 0, 1], false); }
 }
 /** A bowl on top of a pier, with what grows in it. */
 function tub(P, g, x, y, z, [sp, s, lift = 0]) { g.push().move(x, y, z).mat(L.CAST, 0x5a4638).lathe([[.20, 0], [.22, .05], [.15, .10], [.24, .18], [.40, .34], [.44, .44], [.38, .44], [.34, .38]], 16); g.mat(L.SOIL, 0xffffff).lathe([[.37, .38], [0, .42]], 12); g.pop(); const q = g.world([x, y + .36 + lift, z]); P.plant(sp, q[0], q[2], s, q[1]); }
@@ -140,5 +140,6 @@ export function pictures(P) {
     g.mat(L.SHINGLE, 0x978a7a); g.quad([x0, e, z1], [x0, e, z0], [c, rg, z0], [c, rg, z1]); g.quad([x1, e, z0], [x1, e, z1], [c, rg, z1], [c, rg, z0]); g.mat(L.VGROOVE, 0x9a8c78); g.ao = .6; g.quad([x0, e - .06, z0], [x0, e - .06, z1], [c, rg - .06, z1], [c, rg - .06, z0]); g.quad([x1, e - .06, z1], [x1, e - .06, z0], [c, rg - .06, z0], [c, rg - .06, z1]); g.ao = 1; g.mat(L.PAINT, 0x54463a).beam([c, rg + .03, z0 - .4], [c, rg + .03, z1], .26, .07); g.mat(L.PAINT, 0x6e6050); for (const x of [x0, x1]) { g.beam([x, e - .03, z0], [x, e - .03, z1], .05, .16); g.beam([x, e - .03, z1], [c, rg - .03, z1], .05, .18); }
     P.solid([[C - F, 0], [C - R, 0], [C - R, BACK + .15], [C + R, BACK + .15], [C + R, 0], [C + F, 0], [C + F, D], [C - F, D]].map(p => P.wxz(g, ...p)));
   });
+  { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; flag(P, a[0] + u[0] * 4.1 + u[1] * .35, 7.6, a[1] + u[1] * 4.1 - u[0] * .35, 6.3, 2.9); }
   P.place('pictures', 'Moving Pictures', W(1460, 510), 2);
 }

@@ -41,7 +41,7 @@ export function socialWhirl(P) {
   // the board stands across the roof and faces the people who come from the gate
   edge(g, [cx - 7.60, cz + 6.80], [cx - 4.90, cz + 2.50], y, (l) => {
     const b = 5.08, h = .74; g.mat(L.PAINT, 0x4a2019).box(0, b, -.06, l, b + h, .02); g.mat(L.PAINT, 0xcdbf9e); for (const [x0, y0, x1, y1] of [[-.05, b - .06, l + .05, b + .01], [-.05, b + h - .01, l + .05, b + h + .06], [-.05, b, .03, b + h], [l - .03, b, l + .05, b + h]]) g.box(x0, y0, -.08, x1, y1, .05); litWord(P, g, 'SOCIAL WHIRL', l / 2, b + .14, .46, .04, { center: 1, sx: 1.85, pitch: .17 }); sign(P, g, 'SOCIAL WHIRL', .06, b + .06, l - .12, h - .12, -.07, { bg: '#4a2019', fg: '#ead9b4', px: 60, spread: 2.4, two: 1 });
-    g.mat(L.TIMBER, 0x6a5a4a); for (const [x, f] of [[.62, 4.34], [l * .52, 4.55], [l - .06, 4.72]]) { g.beam([x, f, -.12], [x, b + h, -.12], .08, .08); g.beam([x, b + .5, -.14], [x, f + .02, -1.15], .06, .06); }
+    g.mat(L.TIMBER, 0x6a5a4a); for (const [x, f] of [[.14, 4.29], [l * .487, 4.545], [l - .06, 4.72]]) { g.beam([x, f, -.12], [x, b + h, -.12], .08, .08); g.beam([x, b + .5, -.14], [x, f + .02, -1.15], .06, .06); }
   });
   const f = across(l / 2 - 1.2, .95), t = across(X1 - .55, Z1 - .42); P.place('whirl', 'Social Whirl', [cx + f[0], cz + f[1]], 2); P.places[P.places.length - 1].top = [cx + t[0], cz + t[1]];
 }
@@ -65,6 +65,6 @@ function booth(P, g) {
     if (k === 2) { g.mat(L.PAINT, 0xd6bd70).box(.48, .04, 0, 1.28, 1.92, .03, 'k'); g.mat(L.PAINT, 0x8a7448).box(.40, .0, 0, .48, 1.98, .045, 'k').box(1.28, .0, 0, 1.36, 1.98, .045, 'k').box(.40, 1.92, 0, 1.36, 2.0, .045, 'k'); g.mat(L.CAST, 0x3a342c).sphere(.56, 1.0, .06, .03, 8, 6); }
     if (!k) sign(P, g, 'TICKETS', .50, 1.79, .72, .17, .045, { bg: '#f3ead0', fg: '#5a2018', px: 40 });
   });
-  g.mat(L.PLANK, 0xb09468).box(-h + .05, .02, -h + .05, h - .05, .1, h - .05, 'bfklr'); const q = h + .36, e = [[q, q], [-q, q], [-q, -q], [q, -q]].reverse(); sweepRoof(g, e, e.map(() => [0, 0]), E, E + .95, { lay: L.SHINGLE, col: 0xa9573f, pow: 1, steps: 1, under: 0x6a5238 }); g.mat(L.PAINT, 0x5c3426).sphere(0, E + .97, 0, .06, 8, 6);
+  g.mat(L.PLANK, 0xb09468).box(-h + .05, .02, -h + .05, h - .05, .1, h - .05, 'bfklr'); const q = h + .36, e = [[q, q], [-q, q], [-q, -q], [q, -q]].reverse(); sweepRoof(g, e, e.map(() => [0, 0]), E, E + .95, { lay: L.SHINGLE, col: 0xa8947a, pow: 1, steps: 1, under: 0x6a5238 }); g.mat(L.PAINT, 0x5c3426).sphere(0, E + .97, 0, .06, 8, 6);
   P.fit.bulbs.add(...g.world([0, E - .12, .2]), [1, .74, .42], 1, .5); P.seller(g, -.02, .10, .22, 'tickets'); P.solid([[-h, -h], [h, -h], [h, h], [-h, h]].map(e => P.wxz(g, ...e)));
 }
