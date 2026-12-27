@@ -16,7 +16,7 @@ export class Voices {
   /** Is it worth waiting for this one? */
   coming(id) { const k = this.kept.get(id); return this.s.on && !!k && !k.buf && !k.bad; }
   /** Say line i at the head of figure f. Gives the seconds it takes, or 0 if it can't be heard. */
-  say(id, i, f, mouth, loud = 1.5) {
+  say(id, i, f, mouth, loud = .62) {
     const { c, on } = this.s, k = this.kept.get(id), l = SPOKEN[id]?.[i], m = this.mouths[mouth]; if (!on || !m || !k?.buf || !l || c.state !== 'running') return 0;
     this.hush(mouth); const t = c.currentTime + .02, s = c.createBufferSource(); s.buffer = k.buf; m.g.gain.cancelScheduledValues(t); m.g.gain.setValueAtTime(loud, t); s.connect(m.g); s.start(t, Math.max(0, l[0] - .02), l[1] + .12); m.src = s; m.f = f; m.end = t + l[1]; this.place(m, true); return l[1];
   }

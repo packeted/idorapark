@@ -64,7 +64,8 @@ Judgements worth knowing about:
   `coalyard.js`. The first lines of each file say what is measured, from what, and what is guessed.
 - **Shops.** `stores.js` has a table of 45 buildings with their shopfronts. A name goes over a door only if the 1910 directory lists
   somebody at that house number. Otherwise the board says what the map says, or stays blank. Lettering and windows are typical.
-- **Conversations.** Every one is invented; the news in them isn't. No real person is given words they didn't say.
+- **Conversations.** Every one is invented; the news in them isn't. No real person is given words they didn't say. The voices are
+  computer-made, and the About page says so.
 - **Figure 8.** The course is the survey's. The heights of both laps are read off the 1910 panorama. The last turn is
   hidden there, so its shape is a guess. A row of low white boards and a dark, boat-like shape by its north loop in
   that photograph are unexplained and are not modelled.
@@ -110,12 +111,28 @@ Judgements worth knowing about:
   people at each sight in town. The switch is under More, or C.
 - `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
 - `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
-- `sound.js`: everything is synthesized, including the band and the carousel organ. The crowd is a murmur without words.
+- `sound.js`: synthesizes everything but the voices, the band and the carousel organ included. The crowd is a murmur mixed from
+  the recorded lines, too many at once to follow.
+- `voices.js`, `spoken.js`, `voices/`: the recordings. One file for each conversation, attendant and the conductor, fetched when it is
+  about to be needed; `spoken.js` says where each line begins. The voice sets the pace of a conversation. With the sound off, or
+  without a recording, the captions stay up for as long as they take to read.
 - `ui.js`, `map.js`, `guide.js`, `tour.js`: tickets, map (the 1911 sheet itself), cards, photo wipes, three-minute tour.
   Cards for places in town are in `TOWN`, and the visitor can open one within 17 m of its `at` line.
 
 - Walls (`P.solid`, `P.bar`) can be given a height range, so a rail stops people on a platform but not those beneath it.
   The crowd keeps to the walking map in `nav.js`; the visitor is tested against the walls themselves.
+
+## Voices
+`idora-park/tools/voices/` records them with Kokoro-82M, an open speech model (Apache 2.0) that runs in Chrome on this computer.
+`cast.js` has the 32 voices, who speaks in which conversation, and the words the model says wrong. After a change in `lines.js` or
+`cast.js`:
+
+    node idora-park/tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything (3 minutes)
+    node idora-park/tools/voices/record.mjs <kit> crowd             # the murmur, mixed from all of them
+
+The kit is about 380 MB and isn't in this repository; the first lines of `record.mjs` say what belongs in it and where it comes from.
+`takes.json` keeps a fingerprint of the words each recording was made from, so `check.mjs voices` notices when one is out of date.
+Don't use the voices that come with macOS here: Apple allows those only for personal use.
 
 ## Phones
 A phone starts on the `light` tier but gets more dots to the inch than a big screen (`resize()` in `app.js`), and the frame
@@ -127,7 +144,7 @@ depths. Apple's iPhone simulator can't, and drew everything in shade, so in that
 and takes about 45 seconds. It looks for walls you can walk through and floors you can fall through, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
 passengers for several simulated minutes. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
-the stops called.
+the stops called, and plays every recording.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
 `BENCH(n)` times frames, `PH(id)` lines up a photograph. `idora-park/tools/shot.mjs` drives either page in headless Chrome:
