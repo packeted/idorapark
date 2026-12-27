@@ -90,6 +90,8 @@ Judgements worth knowing about:
   known to me only from later midways (1942, 1957), so it is imagined for 1912.
 - **Race-course infield.** No source shows how people reached the flying swing and the balloon inside the track. Here
   they walk beneath the station platform.
+- **Room for riders.** On the survey the Figure 8 crosses over itself and the race course runs through its own pavilion. Timbers that
+  would hit a rider are left out (`sparing` and `room` in `kit.js`), and the levels of the crossings are mine.
 - **Theatre.** The survey says wood frame, a postcard shows brick. Brick is modelled and the card says so.
 - **Streetcars.** Bodies follow Oakland car 352 (St. Louis Car Co., 1911), which survives at the Western Railway
   Museum. The red comes from a tinted postcard. Double track the length of Shattuck, stop positions and headways are
@@ -162,9 +164,10 @@ depths. Apple's iPhone simulator can't, and drew everything in shade, so in that
 
 ## Checking changes
 `node idora-park/tools/check.mjs` runs the world in headless Chrome (it needs Google Chrome installed at its usual place on a Mac)
-and takes about 45 seconds. It looks for walls you can walk through and floors you can fall through, walks the visitor
+and takes about two minutes. It looks for walls you can walk through and floors you can fall through, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
-passengers for several simulated minutes. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
+passengers for several simulated minutes. It measures the room around every rider's head, and keeps the people on the sidewalks out of
+walls, trunks and poles. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
 the stops called, plays every recording, and watches three minutes of play on the midway.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,

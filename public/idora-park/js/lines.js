@@ -572,6 +572,7 @@ export const CALLS = {
   popcorn: ['Popcorn! Fresh hot popcorn!'],
   candy: ['Taffy! Salt-water taffy! Peanut brittle!'],
   tickets: ['Tickets for the Social Whirl! Have your money ready, please!'],
+  pictures: ['Moving pictures! Continuous show, one nickel! Come in any time!'],
   change: ['Change! Get your pennies here!'],
   keepsakes: ['Picture cards! Send one to the folks back home!'],
   cats: ['Three balls, five cents! And every cat that falls wins you a prize!'],

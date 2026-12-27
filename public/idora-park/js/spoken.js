@@ -115,6 +115,8 @@ export const SPOKEN = {
   'call-candy-w': [[0.12,2.75]],
   'call-tickets-m': [[0.12,3.93]],
   'call-tickets-w': [[0.12,3.85]],
+  'call-pictures-m': [[0.12,3.85]],
+  'call-pictures-w': [[0.12,3.91]],
   'call-change': [[0.12,1.92]],
   'call-keepsakes': [[0.12,2.92]],
   'call-cats': [[0.12,4.13]],
