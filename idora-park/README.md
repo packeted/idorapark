@@ -79,6 +79,9 @@ Judgements worth knowing about:
   is left open, since there is no other way on to the skating floor. The bar and benches are guesses.
 - **Social Whirl.** Name, round shape and height are the survey's. The entrance, the spinning floor and its padded rim
   are guesses.
+- **The midway.** The survey letters four of the booths and a drawing of 1910 the other two. What stands in them is typical of the
+  time, not documented here: box ball after a photograph of 1910 and an advertisement of 1907, both from Indiana, a gallery with
+  ducks on chains and pump rifles, a photographer's paper moon. The striker is an addition of mine.
 - **Race-course infield.** No source shows how people reached the flying swing and the balloon inside the track. Here
   they walk beneath the station platform.
 - **Theatre.** The survey says wood frame, a postcard shows brick. Brick is modelled and the card says so.
@@ -109,6 +112,9 @@ Judgements worth knowing about:
   `lines.js`, turns them to each other and puts each line over the speaker's head. The least heard comes first, then what
   belongs to the place. Attendants call out, and the conductor announces the stops. `COMPANY` in `crowd.js` stands a pair of
   people at each sight in town. The switch is under More, or C.
+- `booths.js`, `games.js`, `gamesound.js`: the midway. `booths.js` builds what stands still; `games.js` has the people at play and
+  everything that moves. Each game is a small script (a generator) that goes round and round, and `reach()` bends an arm until the
+  hand is where it should be. A pose that the arms can't take shows in `check.mjs games`. `gamesound.js` computes the noises.
 - `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
 - `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
 - `sound.js`: synthesizes everything but the voices, the band and the carousel organ included. The crowd is a murmur mixed from
@@ -146,7 +152,7 @@ depths. Apple's iPhone simulator can't, and drew everything in shade, so in that
 and takes about 45 seconds. It looks for walls you can walk through and floors you can fall through, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
 passengers for several simulated minutes. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
-the stops called, and plays every recording.
+the stops called, plays every recording, and watches three minutes of play on the midway.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
 `BENCH(n)` times frames, `PH(id)` lines up a photograph. `idora-park/tools/shot.mjs` drives either page in headless Chrome:
