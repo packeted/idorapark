@@ -51,7 +51,12 @@ Conjectural blocks carry `guess:1` in town.json.
 
 Judgements worth knowing about:
 - **Photographs.** `idora-park/workbench/dev/solve.js` finds the camera behind five of the photographs from points measured in both
-  picture and survey (rms 5 px for the midway view, 7.5 px for the panorama). `views.js` holds the results.
+  picture and survey (rms 3 px of 1914 for the midway view, 7.5 px for the panorama). `views.js` holds the results. The midway
+  camera rests on the race-course station, a corner of the theatre and the height of ten people. It stood on the landing of the
+  theatre's stage exit, 6.2 m up. The same tool finds the cameras of the tinted postcards.
+- **Which picture wins.** The scene is July 1912. The 1912 photographs win over the postcards, which are older, and over the survey of
+  1911 where they differ. The Oakland Tribune's drawing of 1910 wins over postcards for the garden. What a postcard shows and the
+  survey doesn't is left out: a pavilion at the corner of 56th Street, white booths beside the mall, a tower with a spiral slide.
 - **5965 Shattuck Avenue.** The one house built from its own photograph, in `bungalow.js`. About 130 shingle courses, the
   corners, the roof and the porch uprights were solved together with the camera and held to the outline on sheet 274, where the
   house is still No. 5979-5981. Nothing told the fit how deep a course is, and it came out at five inches. It puts the front at
@@ -73,10 +78,31 @@ Judgements worth knowing about:
   theatre and the reflector lamps beside the sideshow are placed from photographs. The other star lamps copy the 1912
   form, but stand where no photograph looks, so their places are guesses.
 - **Shooting the Rapids.** The front is measured from the c.1912 crowd photograph. The channel inside is imagined.
-- **Skating rink.** Built to the survey: the promenade stands on posts and is open underneath, and the north wing ends in
-  a soft-drinks counter with rounded corners. The survey says the posts are 5 ft high. Here the west side stands about
-  2.4 m up, because the ground falls away there. It also seems to draw a wall along the wing's south side; that stretch
-  is left open, since there is no other way on to the skating floor. The bar and benches are guesses.
+- **Skating rink.** `rink.js`. Outlines from the survey; ridge, walls, windows, ribs, porch and its first gable measured on two
+  postcards. The promenade stands on posts and is open underneath, and the north wing ends in a soft-drinks counter with rounded
+  corners. The survey says the posts are 5 ft high. Here the west side stands about 2.4 m up, because the ground falls away
+  there. It also seems to draw a wall along the wing's south side; that stretch is left open, since there is no other way on
+  to the skating floor. The second gable, the way in under it and everything indoors are guesses.
+- **Scenic Railway station.** `station.js`. The cameras of two postcards, solved on the survey, agree to a few inches: parapet 28 ft up,
+  as the survey says, tower tops 62 ft. The street side, the west end, the rooms and the small signs are guesses.
+- **Circle Swing.** `swing.js`. Pagoda and power from the survey, the rest from two postcards. The boats' angle in flight and the height of
+  the tower give 18 m of cable and a turn in nine and a half seconds. CIRCLE SWING over the gate, the candy stand and the
+  pagoda's door are guesses.
+- **The ground between the buildings.** `grounds.js`. The wall on Telegraph Avenue, the round lawns and the bears' pen follow the drawing of
+  1910, which is free-hand, so they may be ten metres out. The steps behind the gate are on a postcard. The old wooden band stand
+  is on another that doesn't say where it stood; no. 26 on the survey has its size and is open on all sides. The cave at no. 25
+  is a reading of the drawing.
+- **Mountain Slide.** `slide.js`. The big faces, the double chute, the open stair, the lookout under its roof of crags, the cave and the ticket
+  box are traced from the 1912 photograph. On the survey, a year older, the chute still ends on the north-east side. Guesses:
+  the way round the back, that the cave is the way in, the passage and the stair inside, the far side, the colors, riding on mats.
+- **Race-course station.** `course.js`. Plan from the survey, heights from the 1912 photograph and a postcard, which agree to about a hand's
+  breadth. Only the strip in front of the track is roofed. The dark wall and the cabin behind the arches are in the photograph,
+  but not what they were for. Guesses: the sign's colors, the place of the second stair, the inside of the shop, the lamps.
+- **Sideshow tent.** `sideshow.js`. Banners, their words, stripes, masts and the name along the foot are measured in the 1912 photograph. The
+  tent's right half stood where the survey still has the end of the shooting gallery. Both are kept, because people play in the
+  gallery, so the tent is turned about five degrees and passes the corner. Colors, inside and the talker's stand are guesses.
+- **Mlle. Marzella and her cockatoos.** Her souvenir card is a studio portrait, so her dress and birds are documented and the rest is
+  not: the place, the platform, the cloth behind her, the name board, the perch and the audience are guesses.
 - **Social Whirl.** Name, round shape and height are the survey's. The entrance, the spinning floor and its padded rim
   are guesses, after the Human Roulette Wheel of 1907 on Coney Island. So are the people on it and the applause for the last
   one: what I found about such wheels doesn't mention a prize. A ride called Social Whirl at Whitley Bay in England was a Virginia
@@ -92,12 +118,16 @@ Judgements worth knowing about:
   they walk beneath the station platform.
 - **Room for riders.** On the survey the Figure 8 crosses over itself and the race course runs through its own pavilion. Timbers that
   would hit a rider are left out (`sparing` and `room` in `kit.js`), and the levels of the crossings are mine.
-- **Theatre.** The survey says wood frame, a postcard shows brick. Brick is modelled and the card says so.
+- **Theatre.** `theatre.js`. Plan and heights from the survey, looks from three postcards. The survey says wood frame, the postcards show
+  brick. Brick is modelled and the card says so. The doors, the line under the name, the north side, the back and the looks of
+  the hose house, alarm box and transformer house behind it are guesses.
 - **Streetcars.** Bodies follow Oakland car 352 (St. Louis Car Co., 1911), which survives at the Western Railway
   Museum. The red comes from a tinted postcard. Double track the length of Shattuck, stop positions and headways are
   assumptions.
 - **Key Route.** East of Telegraph the line leaves 55th Street and crosses block 5264 on its own right of way, as
   sheet 305 shows, before joining Claremont Avenue.
+- **Clothes and crowd.** The share of soft hats, derbies, caps and boaters, dark suits and long black or white dresses follows the 1912
+  photograph of the midway, where about 64 people were placed one by one. Parasols are rare in it, so they are rare here.
 - **People.** The survey and photographs say nothing about who was let in. The About page says what is recorded about
   the swimming pool's color bar and that the mixed crowd here is not evidence.
 

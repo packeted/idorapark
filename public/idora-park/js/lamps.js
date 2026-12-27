@@ -27,8 +27,8 @@ function lantern(P, x, z, h = 2.45) {
 function reflectors(P, x, z, top, d) {
   const g = P.g('misc'), y = P.H(x, z); g.at(x, y, z, 0, g => {
     g.mat(L.TIMBER, 0x6a5a48).rod([0, -.2, 0], [0, top, 0], .085, .06, 8);
-    for (const [a, h, r, c] of d) {
-      const s = r + .16; g.push().rotY(a); g.mat(L.STEEL, 0x34362f).rod([0, h + .06, 0], [s, h + .22, 0], .022, .022, 6, false); g.rod([0, h + .34, 0], [s * .8, h + .20, 0], .012, .012, 5, false);
+    for (const [a, h, r, c, reach] of d) {
+      const s = reach ?? r + .16; g.push().rotY(a); g.mat(L.STEEL, 0x34362f).rod([0, h + .06, 0], [s, h + .22, 0], .022, .022, 6, false); g.rod([0, h + .34, 0], [s * .8, h + .20, 0], .012, .012, 5, false);
       g.push().move(s, h, 0).rotZ(-.26); g.mat(L.STEEL, 0x34362f).lathe([[.05, .04], [.07, .10], [.06, .22], [0, .24]], 10); g.mat(L.PAINT, c, 200).lathe([[r, -.05], [r * .55, .035], [.06, .07]], 20); g.mat(L.PAINT, 0xf6f2e4, 200).lathe([[.06, .05], [r * .55, .015], [r, -.06]], 20);
       const b = g.world([0, -.03, 0]); P.fit.bulbs.add(...b, [1, .80, .52], 2.6, 0); P.fit.bulbs.lamps.push([b[0], b[1] - .25, b[2], 1, .80, .55, 6]); g.pop(); g.pop();
     }
@@ -36,7 +36,7 @@ function reflectors(P, x, z, top, d) {
 }
 export function lamps(P) {
   lantern(P, -110.3, -228.1); starLamp(P, -111.7, -230.0, 5.5);
-  reflectors(P, -143.35, -238.0, 5.9, [[-.52, 5.55, .43, 0x3e443c], [.35, 4.85, .36, 0x3e443c]]); reflectors(P, -147.6, -244.2, 7.6, [[-.8, 6.05, .42, 0xe8e6dc]]);
+  reflectors(P, -145.23, -240.40, 6.2, [[-1.157, 5.75, .38, 0x3e443c], [-.267, 5.05, .31, 0x3e443c]]); reflectors(P, -150.0, -245.15, 7.31, [[1.063, 6.12, .44, 0xe8e6dc, .98]]);
   // beside the theatre, round the bears, behind the benches of the amphitheatre, by the merry-go-round, out to Shattuck Avenue, and inside the race course
   for (const [x, z] of [[-97, -216.6], [-69, -216.3], [-41.9, -215.6], [-50.6, -230.2], [-33.2, -240.2], [-21.6, -212.2], [-55.5, -291], [-72.8, -280.4], [-52.0, -150.6], [-44.6, -128.4], [-26.6, -146.4], [-163.2, -199.7], [-190.8, -180.5], [-206.8, -192.6], [-206.4, -171.6], [-230, -208.5], [-251, -210], [-169.1, -254.5], [-181.4, -269.6], [-211, -254.5], [-228.4, -271.2], [-212, -293]]) starLamp(P, x, z);
 }

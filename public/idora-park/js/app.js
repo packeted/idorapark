@@ -51,7 +51,7 @@ export class App {
     const { r, scene } = this, tier = TIERS[this.tier]; Object.assign(this, { W, THREE, G });
     yield ['Mixing the paint', .02]; const tx = makeTextures(r); G.tA.value = tx.albedo; G.tB.value = tx.normal; setTerrain(W);
     yield ['Setting the sun over the bay', .10]; const sun = this.sun = new Sun(scene, tier.shadow), sky = this.sky = new Sky(r, scene); this.post = new Post(r, tier.msaa); const mat = this.mat = uberMaterial();
-    yield ['Grading the ground', .14]; const ground = this.ground = new Ground(scene, W), fit = this.fit = { signs: new Signs(4096, 2560), town: new Signs(4096, 3328), bulbs: new Bulbs(), wires: new Wires(), townLamps: [] };
+    yield ['Grading the ground', .14]; const ground = this.ground = new Ground(scene, W), fit = this.fit = { signs: new Signs(4096, 3072), town: new Signs(4096, 3328), bulbs: new Bulbs(), wires: new Wires(), townLamps: [] };
     yield ['Raising ' + W.surveyed.toLocaleString('en-US') + ' surveyed buildings', .20]; const town = this.town = new Town(scene, W, ground, mat, fit); for (const _ of town.buildFar()) yield null;
     yield ['Paving Shattuck and Telegraph', .38]; town.streets(); town.tanks(); town.landmarks();
     yield ['Opening the gate at Telegraph', .42]; const park = this.park = new Park(scene, W, ground, mat, fit); for (const _ of park.raise()) yield null;
