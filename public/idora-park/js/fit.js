@@ -1,16 +1,16 @@
 // Fittings: painted signs, electric bulbs, and wires.
 import * as THREE from './three.js';
 import { G, lit } from './mat.js';
-/** Sign painter's shop: everything lettered shares one sheet. */
+/** Sign painter's shop: everything lettered in the park shares one sheet, everything in the neighborhood another. */
 export class Signs {
-  constructor(size = 4096) { this.s = size; const c = this.c = document.createElement('canvas'); c.width = c.height = size; this.g = c.getContext('2d'); this.y = 4; this.rows = []; this.cache = new Map(); this.p = []; this.n = []; this.u = []; this.e = []; this.i = []; }
+  constructor(w = 4096, h = w) { this.s = w; this.t = h; const c = this.c = document.createElement('canvas'); c.width = w; c.height = h; this.g = c.getContext('2d'); this.y = 4; this.rows = []; this.cache = new Map(); this.p = []; this.n = []; this.u = []; this.e = []; this.i = []; }
   /** Room for one sign: on the open shelf whose height fits it best, or on a new shelf below. */
   slot(w, h) {
     w = Math.ceil(w); h = Math.ceil(h); let b = null, any = null; for (const q of this.rows) { if (q.h < h || q.x + w + 4 > this.s) continue; any ||= q; if (q.h - h <= Math.max(6, h * .3) && (!b || q.h < b.h)) b = q; }
-    if (!b && this.y + h + 4 <= this.s) { b = { x: 4, y: this.y, h }; this.y += h + 4; this.rows.push(b); } b ||= any; if (!b) { console.warn('sign sheet full'); return [4, 4, w, h]; } const r = [b.x, b.y, w, h]; b.x += w + 4; return r;
+    if (!b && this.y + h + 4 <= this.t) { b = { x: 4, y: this.y, h }; this.y += h + 4; this.rows.push(b); } b ||= any; if (!b) { console.warn('sign sheet full'); return [4, 4, w, h]; } const r = [b.x, b.y, w, h]; b.x += w + 4; return r;
   }
   /** Paint once; returns uv rect. draw(ctx, w, h) in pixels. */
-  art(key, w, h, draw) { let r = this.cache.get(key); if (!r) { const [x, y, W, H] = this.slot(w, h), g = this.g; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.translate(x, y); draw(g, W, H); g.restore(); r = [x / this.s, 1 - (y + H) / this.s, (x + W) / this.s, 1 - y / this.s]; this.cache.set(key, r); } return r; }
+  art(key, w, h, draw) { let r = this.cache.get(key); if (!r) { const [x, y, W, H] = this.slot(w, h), g = this.g; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.translate(x, y); draw(g, W, H); g.restore(); r = [x / this.s, 1 - (y + H) / this.t, (x + W) / this.s, 1 - y / this.t]; this.cache.set(key, r); } return r; }
   text(txt, w, h, o = {}) {
     const f = o.font || '"League Gothic"', px = o.px || 56, H = Math.round(px * (o.lines || 1) * 1.35), W = Math.round(Math.min(2000, H * w / h)); return this.art(txt + '|' + W + '|' + (o.bg || '') + (o.fg || '') + f + (o.key || ''), W, H, (g) => {
       if (o.bg) { g.fillStyle = o.bg; g.fillRect(0, 0, W, H); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${i % 2 ? '255,250,230' : '60,40,20'},${.02 + .03 * Math.random()})`; g.fillRect(0, Math.random() * H, W, 1 + Math.random() * 3); } } if (o.border) { g.strokeStyle = o.border; g.lineWidth = Math.max(2, H * .035); g.strokeRect(H * .07, H * .07, W - H * .14, H - H * .14); }

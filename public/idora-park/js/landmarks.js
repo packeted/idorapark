@@ -1,7 +1,7 @@
 // Buildings outside the park that a photograph or a note on the survey describes well enough to model by hand:
 // the corner drugstore across Telegraph, the Key Route stops, the telephone substation, the ball park and the lake.
 import { L } from './mat.js';
-import { win, door } from './houses.js';
+import { win, door, frame } from './houses.js';
 import { slab, arch, tiles, hipTiles, boardFence, bench } from './kit.js';
 import { waterPoly } from './rides1.js';
 import { bungalow, cottage } from './bungalow.js';
@@ -11,6 +11,7 @@ import { farmhouse, slabHouse, platform, autoHouse, cowShed } from './farm.js';
 import { washington } from './school.js';
 import { lerp, RNG } from './util.js';
 import { stores, SHOPS, apron } from './stores.js';
+import { glasshouse } from './yards.js';
 import { coalyard, hayRange } from './coalyard.js';
 const PI = Math.PI;
 /** Walk an outline clockwise from above, with the wall plane at z=0 and the outside toward +z. */
@@ -108,6 +109,9 @@ function substation(g, h, D, S) {
 /** Surveyed buildings that get their own model, by position. */
 export const LAND = { '38.75,-222': drugstore, '-294.99,-7.2': (g, h, D, S) => shelter(g, h, D, S), '-719.9,11.47': (g, h, D, S) => { g.push().rotY(PI / 2); const o = shelter(g, h, D, S); g.pop(); return o; }, '-1.26,90.2': (g, h, D, S) => shelter(g, h, D, S, 4, 2.6), '-184.57,-17.93': substation, '-297.83,-554.95': bungalow, '-294.98,-568.4': cottage, '-240.32,-934.85': church, '-190.42,-671.59': washington, '-297.13,-753.06': farmhouse, '-323.26,-714.96': slabHouse, '-318.26,-720.66': platform, '-323.77,-729.73': autoHouse, '-344.22,-712.95': cowShed, '-306.93,59.53': chapel, '-33.23,225.57': coalyard, '-30.01,214.27': hayRange };
 for (const k in SHOPS) LAND[k] ??= stores;
+/** Florists' greenhouses on the first set of sheets, which gives no heights for them. */
+const florist = (g, h, D, S, { gy }) => { const q = frame(h).R[0]; g.push().move(0, gy(0, 0), 0); glasshouse(g, q, 3.3, D); g.pop(); return { P: [0xe6e2d4, 0xf1efe4, 0x5a6a52, 0], st: 'shed', base: 0, ridge: 4, solid: [q] }; };
+for (const k of ['361.36,166.66', '367.31,158.92', '374.74,151.16', '-33.35,351.84', '-34.06,340.28']) LAND[k] = florist;
 
 /** Rows of plank seats climbing away from the rail A-B, with the field on the right as you walk from A to B. */
 function stand(T, g, A, B, rows, roof) {

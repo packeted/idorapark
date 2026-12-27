@@ -21,16 +21,16 @@ function wall(g, l, e, M, o = {}) {
   for (const [a, b, h, d = .9] of holes) { g.mat(L.PLANK, 0x5a4f42); g.ao = .3; g.quad([a, -.4, -d], [b, -.4, -d], [b, h, -d], [a, h, -d]); g.ao = .42; g.quad([a, -.4, 0], [a, -.4, -d], [a, h, -d], [a, h, 0]); g.quad([b, -.4, -d], [b, -.4, 0], [b, h, 0], [b, h, -d]); g.quad([a, h, -d], [b, h, -d], [b, h, 0], [a, h, 0]); g.ao = 1; }
 }
 /** A leaf of planks with its ledges and a brace. */
-function leaf(g, x0, y0, x1, y1, z, col, D) { g.mat(L.VGROOVE, col); g.box(x0, y0, z, x1, y1, z + .05); if (!D) return; const m = (y0 + y1) / 2, w = .11; for (const y of [y0 + .1, m - w / 2, y1 - .1 - w]) g.box(x0 + .02, y, z + .05, x1 - .02, y + w, z + .075, 'k'); g.beam([x0 + .1, y0 + .1 + w, z + .062], [x1 - .1, m - w / 2, z + .062], .1, .024, [0, 0, 1], false); }
+export function leaf(g, x0, y0, x1, y1, z, col, D) { g.mat(L.VGROOVE, col); g.box(x0, y0, z, x1, y1, z + .05); if (!D) return; const m = (y0 + y1) / 2, w = .11; for (const y of [y0 + .1, m - w / 2, y1 - .1 - w]) g.box(x0 + .02, y, z + .05, x1 - .02, y + w, z + .075, 'k'); g.beam([x0 + .1, y0 + .1 + w, z + .062], [x1 - .1, m - w / 2, z + .062], .1, .024, [0, 0, 1], false); }
 const rail = (g, a, b, y) => g.mat(L.STEEL, 0x3a3733).box(a, y, .02, b, y + .06, .1);
 /** Boards round an opening. */
 const frameUp = (g, a, b, h, D) => { if (!D) return; g.mat(L.PAINT, 0xb9ac95); g.box(a - .12, -.4, 0, a, h + .12, .04, 'kb'); g.box(b, -.4, 0, b + .12, h + .12, .04, 'kb'); g.box(a - .12, h, 0, b + .12, h + .13, .05, 'k'); };
 
 /** Shingled roof over four corners p (front left, front right, back right, back left), its ridge from front to back. flush: no overhang at the front, where a taller front stands. */
-function gableRoof(g, p, e, rise, D, flush) {
+export function gableRoof(g, p, e, rise, D, flush, M = [L.ROOF, 0xd9d0c4]) {
   const ov = .32, og = .3, t = .07, m0 = mid(p[0], p[1]), m1 = mid(p[3], p[2]), d = unit(m0, m1), f = [-d[0] * (flush ? 0 : og), -d[1] * (flush ? 0 : og)], k = [d[0] * og, d[1] * og], half = unit(p[0], p[1])[2] / 2, y = e - ov * rise / half, top = e + rise, R0 = add(m0, f), R1 = add(m1, k);
   for (const [A, B, C, E] of [[add(p[3], out(p[3], p[0], ov), k), add(p[0], out(p[3], p[0], ov), f), R0, R1], [add(p[1], out(p[1], p[2], ov), f), add(p[2], out(p[1], p[2], ov), k), R1, R0]]) {
-    g.mat(L.ROOF, 0xd9d0c4); plane(g, [at(A, y + t), at(B, y + t), at(C, top + t), at(E, top + t)]); g.mat(L.PLANK, 0x8a7d6b); g.ao = .5; plane(g, [at(B, y), at(A, y), at(E, top), at(C, top)]); g.ao = 1; g.quad(at(A, y), at(B, y), at(B, y + t), at(A, y + t));
+    g.mat(...M); plane(g, [at(A, y + t), at(B, y + t), at(C, top + t), at(E, top + t)]); g.mat(L.PLANK, 0x8a7d6b); g.ao = .5; plane(g, [at(B, y), at(A, y), at(E, top), at(C, top)]); g.ao = 1; g.quad(at(A, y), at(B, y), at(B, y + t), at(A, y + t));
     if (D) for (const [a, b] of flush ? [A === B ? [] : [[A, E], [B, C]][unit(p[0], add(A))[2] > unit(p[0], add(B))[2] ? 0 : 1]] : [[A, E], [B, C]]) g.beam(at(a, y + t / 2 - .04), at(b, top + t / 2 - .04), .035, .17, [0, 1, 0]);
   }
   g.mat(L.PLANK, 0x8a7d6b).beam(at(R0, top + t + .015), at(R1, top + t + .015), .2, .04);
@@ -47,13 +47,13 @@ function lean(g, p, hi, lo, D, o) {
 }
 
 /** A heap of coal: rough facets, and loose lumps at its foot. */
-function heap(g, x, y, z, rx, rz, h, D, seed) {
+export function heap(g, x, y, z, rx, rz, h, D, seed) {
   const r = RNG(seed), n = D ? 34 : 10, m = D ? 13 : 4, Q = Array.from({ length: m + 1 }, (_, j) => { const q = 1 - j / m; return Array.from({ length: n }, (_, i) => { const a = (i + (j % 2) / 2) / n * 2 * PI, k = q * (j && j < m ? r.range(.9, 1.1) : 1); return [x + Math.cos(a) * rx * k, y + h * (1 - q ** 1.5) * (j && j < m ? r.range(.92, 1.06) : 1) - (j ? 0 : .3), z + Math.sin(a) * rz * k]; }); });
   g.mat(L.PAINT, 0x1b1a19, 96); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const e = (i + 1) % n, k = j % 2, a = Q[j][i], b = Q[j][e], c = Q[j + 1][k ? e : i], d = Q[j + 1][k ? i : (i + n - 1) % n]; const T = v => { const q = r.range(.6, 1.5); g.tint([17 * q, 16.5 * q, 16 * q]); g.tri(...v); }; T([b, a, c]); if (j < m - 1) T([a, d, c]); }
   if (D) for (let i = 0; i < 46; i++) { const a = r() * 2 * PI, q = r.range(.86, 1.28), s = r.range(.035, .09); g.tint(r.pick([0x141313, 0x1f1d1c, 0x2a2826])); g.sphere(x + Math.cos(a) * rx * q, y + s * .4 + Math.max(0, h * (1 - q ** 1.5)), z + Math.sin(a) * rz * q, s, 5, 4); }
 }
 /** Split cordwood ranked up from x0 to x1, cut ends toward +z (and to the back as well for a rank that stands free). */
-function cordwood(g, x0, x1, h, d, D, seed, free) {
+export function cordwood(g, x0, x1, h, d, D, seed, free) {
   const r = RNG(seed), C = [0xc6a57a, 0xb38f66, 0xd2b68b, 0xa5845f, 0xbf9a6c]; g.mat(L.BARK, 0xa08c78); g.box(x0, -.3, -d, x1, h - .06, 0, 'bf' + (free ? 'k' : '')); g.mat(L.PAINT, 0x2f261d); for (const s of free ? [0, 1] : [0]) { g.push(); if (s) g.move(x0 + x1, 0, -d).rotY(PI); g.mat(L.PAINT, D ? 0x2f261d : 0xa98a66); rect(g, x0, -.3, x1, h - .04);
     if (D) for (let y = .05, k = 0; y < h; y += .128, k++) for (let x = x0 + .07 + (k % 2) * .06; x < x1 - .03; x += .145) { const n = r.int(4, 6), q = r.range(.062, .083), a = r() * 6; g.mat(L.TIMBER, r.pick(C)); flat(g, Array.from({ length: n }, (_, i) => { const v = a + i / n * 2 * PI; return [x + r.range(-.012, .012) + Math.cos(v) * q, y + Math.sin(v) * q * .92]; }), null, r.range(.01, .06)); } g.pop(); }
   if (D) { g.mat(L.BARK, 0xa8927c); for (let x = x0 + .08; x < x1; x += .15) g.rod([x, h - .06 + r.range(-.02, .03), .03], [x, h - .06 + r.range(-.02, .03), -d - .03], .07, .07, 5); g.mat(L.TIMBER, 0x9a8a74); for (const x of [x0 - .06, x1 + .06]) for (const z of [-.2, -d + .2]) g.box(x - .045, -.4, z - .045, x + .045, h + .22, z + .045, 'b'); }
