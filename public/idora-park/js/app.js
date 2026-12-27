@@ -17,6 +17,7 @@ import { makeFigures } from './people.js';
 import { Nav } from './nav.js';
 import { Crowd } from './crowd.js';
 import { Games } from './games.js';
+import { pennies } from './pennies.js';
 import { Company } from './whirl.js';
 import { Traffic } from './traffic.js';
 import { Fares } from './fares.js';
@@ -58,7 +59,7 @@ export class App {
     const rides = this.rides = new Rides(park); let k = 0; for (const n of rides.build()) yield [names[n] || 'Raising the rides', .50 + .012 * k++];
     yield ['Running out the Shattuck Avenue cars', .64]; const transit = this.transit = new Transit(scene, W, town, fit, mat); for (const _ of transit.build()) yield null;
     yield ['Letting in the crowd', .70]; const figs = this.figs = makeFigures(scene), nav = this.nav = new Nav(park, W, town), crowd = this.crowd = new Crowd({ scene, P: park, W, nav, rides, transit, figs, mat }); for (const _ of crowd.build(tier.crowd)) yield null;
-    yield ['Loading the rifles', .78]; const games = this.games = new Games({ scene, P: park, W, nav, crowd, figs }); for (const _ of games.build(tier.crowd)) yield null; this.whirl = new Company({ P: park, ride: rides.whirl, crowd, figs, games }).build();
+    yield ['Loading the rifles', .78]; const games = this.games = new Games({ scene, P: park, W, nav, crowd, figs }); for (const _ of games.build(tier.crowd)) yield null; pennies(games); this.whirl = new Company({ P: park, ride: rides.whirl, crowd, figs, games }).build();
     yield ['Feeding the bears', .80]; this.animals = new Animals({ scene, P: park, W, nav, crowd, figs, mat }); const traffic = this.traffic = new Traffic({ scene, W, P: park, crowd, figs, transit, mat }); for (const _ of traffic.build(tier.traffic)) yield null;
     yield ['Painting the signs', .85]; ground.finish(scene); ground.grass(scene); farLand(scene, W); fit.signs.build(scene); for (const c of transit.cars) c.sign.material = fit.signs.mat; fit.bulbs.build(scene); fit.wires.build(scene);
     yield ['Planting the trees', .90]; const trees = this.trees = new Trees(scene, W); for (const t of town.trees) if (t.keep || town.open(t.x, t.z)) trees.add(t.sp, t.x, t.z, t.s, t); town.streetTrees(trees); park.finish(trees); this.farTown = new FarTown(scene, W, mat, trees); trees.build(); this.nav.posts(trees.trunks()); this.nav.posts(town.posts.map(p => [p[0], p[1], .13])); this.fares = new Fares({ transit, crowd, W, trees, town, traffic }); this.fares.build(tier.crowd);

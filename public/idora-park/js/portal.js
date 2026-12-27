@@ -7,6 +7,7 @@ import { win, door } from './houses.js';
 import { curve } from './forms.js';
 import { WHITE, WARM, PW, bulbs, bulbPath, litWord, sign, flag, lanterns } from './park1.js';
 import { starLamp } from './lamps.js';
+import { room } from './arcade.js';
 import { lerp, RNG, TAU } from './util.js';
 const PI = Math.PI, E = (x, y) => S((x + 1720) / 2, (y + 60) / 2), ROUGH = 0xd9bd97, SMOOTH = 0xeee3cc, TERRA = 0xd8a890;
 const line = (g, pts, z, w, d) => { for (let i = 0; i < pts.length - 1; i++) g.beam([...pts[i], z], [...pts[i + 1], z], w, d, [0, 0, 1], true); };
@@ -64,7 +65,7 @@ export function ampGate(P) {
     pylon(P, g, .98, 1.94, -1, 6.32, 1.62); pylon(P, g, 17.36, 1.94, -1, 6.25, 2.3); const S0 = [[1.94, 5.17], [4.4, 5.20], [6.9, 5.28], [9.0, 5.38], [10.6, 5.46], [11.6, 5.50]];
     g.push().move(1.94, 0, -1.2); const lw = 9.66, t = S0.map(p => [p[0] - 1.94, p[1]]), op = arch(4.16, -1, 6.4, 4.15, 1.09, 26).map((p, i, a) => i && i < a.length - 1 ? [p[0], 3.15 + 1.09 * Math.pow(Math.max(0, (p[1] - 3.15) / 1.09), .72)] : p); slab(g, t, lw, -1, { t: .82, m: [L.CAST, ROUGH], doors: [op] }); tileCap(g, t, .82); bulbPath(P, g, op.slice(1, -1), .09, .42); g.pop();
     // the south end of the concessions, closed up to the pylon
-    g.push().move(11.6, 0, 0); const l = 4.8, dr = arch(2.9, -1, 2.6, 3.0, .95, 14); slab(g, [[0, 5.44], [2.4, 5.46], [l, 5.62]], l, -1, { t: .5, m: [L.CAST, ROUGH], doors: [dr] }); tileCap(g, [[0, 5.44], [2.4, 5.46], [l, 5.62]], .5); bulbPath(P, g, dr.slice(1, -1), .09, .36); sign(P, g, 'PENNY ARCADE', 1.4, 3.62, 3.0, .60, .06, { bg: '#efe2c6', fg: '#6c2418', border: '#6c2418', glow: .4 }); g.mat(L.CLOTH, 0x2e241c).quad([1.2, -1, -2.6], [4.6, -1, -2.6], [4.6, 3.9, -2.6], [1.2, 3.9, -2.6]); globe(g, P.fit, 2.9, 2.9, -1.3, .16, { power: 3.2 }); g.pop();
+    g.push().move(11.6, 0, 0); const l = 4.8, dr = arch(2.9, -1, 2.6, 3.0, .95, 14); slab(g, [[0, 5.44], [2.4, 5.46], [l, 5.62]], l, -1, { t: .5, m: [L.CAST, ROUGH], doors: [dr] }); tileCap(g, [[0, 5.44], [2.4, 5.46], [l, 5.62]], .5); bulbPath(P, g, dr.slice(1, -1), .09, .36); sign(P, g, 'PENNY ARCADE', 1.4, 3.62, 3.0, .60, .06, { bg: '#efe2c6', fg: '#6c2418', border: '#6c2418', glow: .4 }); room(P, g); g.pop();
     for (const [a, b, c, d] of [[0, 1.96, -1.62, 0], [16.38, 18.34, -2.3, 0], [1.94, 2.92, -2.05, -1.2], [9.28, 11.6, -2.05, -1.2], [11.6, 13.2, -.5, 0], [15.8, 16.4, -.5, 0]]) P.solid([w(a, c), w(b, c), w(b, d), w(a, d)]);
   });
   // things that stand in front of it: flax bowls, star lamps, strings of lanterns and a long pennant

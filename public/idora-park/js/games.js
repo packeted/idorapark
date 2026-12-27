@@ -21,7 +21,7 @@ function palm(s, S, E, A, o) {
   let c = Math.cos(E), n = Math.sin(E), x = s * .013, y = -.30 * c + .006 * n, z = -.30 * n - .006 * c, t = clamp((E - .45) / .5); t = s * .62 * t * t * (3 - 2 * t); c = Math.cos(t); n = Math.sin(t); const X = c * x + n * z; z = c * z - n * x; x = X + s * .032; y -= .285;
   c = Math.cos(S); n = Math.sin(S); const Y = c * y - n * z; z = n * y + c * z; c = Math.cos(s * A); n = Math.sin(s * A); o[0] = c * x - n * Y + s * .19; o[1] = n * x + c * Y + 1.415; o[2] = z;
 }
-const STARTS = [[.3, 1, 0], [1.1, 1.8, .3], [1.7, 1, .1], [2.4, 1, .1], [.6, .2, -.3], [1.3, 2.2, .5], [1.3, 1, .9]], O = [0, 0, 0], H = [0, 0, 0], J = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], B = [0, 0, 0], N = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+const STARTS = [[.3, 1, 0], [1.1, 1.8, .3], [1.7, 1, .1], [2.4, 1, .1], [.6, .2, -.3], [1.3, 2.2, .5], [1.3, 1, .9], [.7, .7, 1.2]], O = [0, 0, 0], H = [0, 0, 0], J = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], B = [0, 0, 0], N = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
 const det = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
 /** Bend q = [S, E, A] until the palm is at T; returns by how much it misses. */
 function bend(s, T, q, n) {
@@ -119,6 +119,7 @@ class Frame {
 }
 const FLOOR = .11, NIL = new M4().makeScale(0, 0, 0), ONE = new V3(1, 1, 1), X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
 
+export { Body, Frame, make, over, wait };
 export class Games {
   /** o: scene, P (the park), crowd, figs, nav, W */
   constructor(o) { Object.assign(this, o); this.r = RNG(1890); this.ev = []; this.zones = []; this.byId = {}; this.later = []; this.t = 0; this.tick = 0; this.puffs = new Puffs(this.scene); this.people = []; this.n = 0; }

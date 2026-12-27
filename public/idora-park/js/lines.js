@@ -521,6 +521,21 @@ export const WHIRL = {
   sea: ['J Well, now you’ve been to sea.'],
   trunk: ['M You went off like a feather. I went off like a trunk.'],
 };
+/** In the Penny Arcade. These belong to the people at the machines (pennies.js); nobody else says them. */
+export const PENNY = {
+  punch: { l: [
+    'm Watch the needle.',
+    'w I’m watching it. Is it going to move?',
+    'm The spring’s worn out. Anybody can see that.',
+    'w Stand back.',
+    'm I loosened it for you.'] },
+  fortune: { l: [
+    'w What does it say?',
+    'W “You will cross water and meet a tall stranger.”',
+    'w You crossed on the ferry this morning.',
+    'W And the man who took my ticket was very tall.',
+    'w He took mine too. I want my penny back.'] },
+};
 /** What they shout while it turns. All in one recording. */
 export const CRIES = {
   set: 'B All set? Here she goes!', fast: 'B You want it faster? Here’s faster!', easy: 'B Easy getting up, folks! The floor has stopped. It’s you that’s turning!',
@@ -557,6 +572,9 @@ export const CALLS = {
   popcorn: ['Popcorn! Fresh hot popcorn!'],
   candy: ['Taffy! Salt-water taffy! Peanut brittle!'],
   tickets: ['Tickets for the Social Whirl! Have your money ready, please!'],
+  change: ['Change! Get your pennies here!'],
+  keepsakes: ['Picture cards! Send one to the folks back home!'],
+  cats: ['Three balls, five cents! And every cat that falls wins you a prize!'],
 };
 
 /** What the conductor calls a little before each stop. */

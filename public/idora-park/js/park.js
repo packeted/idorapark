@@ -33,6 +33,8 @@ export class Park {
   place(id, name, at, ev = 1) { this.places.push({ id, name, x: at[0], z: at[1], ev }); }
   /** Somebody serving behind a counter: a point and facing in the shop's own frame. */
   seller(g, x, y, z, post) { const a = g.world([x, y, z]), b = g.world([x, y, z + 1]); this.sellers.push([...a, Math.atan2(b[0] - a[0], b[2] - a[2]), post]); }
+  /** The same for somebody who has work to do there (pennies.js). */
+  keep(g, x, z, post, kind) { const a = g.world([x, 0, z]), b = g.world([x, 0, z + 1]); (this.keepers ||= []).push({ at: a, ry: Math.atan2(b[0] - a[0], b[2] - a[2]), post, kind }); }
   seat(x, y, z, ry, dy = .47, kind = 'bench', chair) { this.seats.push({ x, y, z, ry, dy, kind, chair }); }
   plant(sp, x, z, s = 1, y) { this.plants.push([sp, x, z, s, y]); }
   wxz(g, x, z) { const q = g.world([x, 0, z]); return [q[0], q[2]]; }

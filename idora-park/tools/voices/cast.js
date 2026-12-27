@@ -27,11 +27,12 @@ export const CAST = {
   sister: ['sarah', 'bud'], edward: ['nora', 'iris'], cable: ['george', 'june'], airship: ['lewis', 'ned'], schooner: ['may', 'carl'], bear: ['ivy', 'joe'], otto: ['hal', 'ruth'], shave: ['puck', 'gus'], china: ['heart', 'art'],
   portrait: ['rose', 'michael'], crazy: ['kore', 'frank'], boxing: ['tim', 'lou'], skate: ['aoede', 'puck'], pavilion: ['ned', 'bella'], houses: ['joe', 'sarah'], church: ['emma', 'june'], school: ['lou', 'bud'],
   farm: ['lewis', 'fenrir'], horses: ['tim', 'hal'], coal: ['michael', 'carl'], books: ['dot', 'emma'], soupbone: ['bella', 'ruth'], shoes: ['alma', 'roy'], soda: ['frank', 'heart'], bellcord: ['hal', 'bud'], hills: ['iris', 'gus'], late: ['rose', 'nora'],
+  punch: ['puck', 'kore'], fortune: ['aoede', 'iris'],
 };
 /** Who calls out: the attendants are men; whoever stands at a counter may be either, so those are there twice. */
 export const CALLERS = {
   talker: ['fenrir'], fig8: ['puck'], scenic: ['roy'], race: ['ned'], rapids: ['frank'], mgr: ['art'], whirl: ['gus'], slide: ['joe'], tickler: ['michael'], schooner: ['carl'], balloon: ['fenrir'], swing: ['puck'], flying: ['roy'],
-  boxball: ['fenrir', 'alma'], photos: ['michael', 'iris'], lunch: ['puck', 'kore'], shooting: ['gus', 'june'], soda: ['frank', 'aoede'], cones: ['ned', 'jess'], popcorn: ['joe', 'sarah'], candy: ['art', 'bella'], tickets: ['roy', 'rose'],
+  boxball: ['fenrir', 'alma'], photos: ['michael', 'iris'], lunch: ['puck', 'kore'], shooting: ['gus', 'june'], soda: ['frank', 'aoede'], cones: ['ned', 'jess'], popcorn: ['joe', 'sarah'], candy: ['art', 'bella'], tickets: ['roy', 'rose'], change: ['george'], keepsakes: ['emma'], cats: ['art'],
 };
 export const CONDUCTOR = 'gus';
 /** The company on the Social Whirl, by its letters: see lines.js. */
