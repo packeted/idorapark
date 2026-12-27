@@ -1,5 +1,5 @@
 // Runs the world in headless Chrome and checks that it still holds together. About 45 seconds.
-//   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot run town porch rides traffic crowd fares talk voices cars
+//   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot run town porch rides traffic crowd fares talk voices cars games
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
@@ -115,6 +115,20 @@ async function cars() {
   for (const a of [t1 + 5, t1 + 8, t1 + 11]) { const v = V[Math.round((a + .25) * 20)][0], want = 69 * v / 2.633 * (1 - v / 343); let best = 0, f0 = 0; for (let f = want * .8; f < want * 1.25; f += .5) { let x = 0, y = 0; for (let i = 0; i < 12000; i++) { const s = d[(a * 24000 | 0) + i] * (.5 - .5 * Math.cos(6.2832 * i / 12000)), w = 6.283185 * f * i / 24000; x += s * Math.cos(w); y += s * Math.sin(w); } if (x * x + y * y > best) { best = x * x + y * y; f0 = f; } } off.push(`${f0.toFixed(0)} Hz at ${v.toFixed(1)} m/s`); if (Math.abs(f0 / want - 1) > .06) bad.push(`growls at ${f0.toFixed(0)} instead of ${want.toFixed(0)} Hz`); }
   return [!bad.length, bad.join('; ') || `one bell, ${(t1 - t0).toFixed(0)} s at the stop with the pump running, two bells, gong, brakes; growl ${off.join(', ')}; loudest at ${top.toFixed(2)}`];
 }
+/** Three simulated minutes among those who play: guns, balls and mallet do what they should, hands hold what they hold, everything has its noise, and at night all have gone home. */
+async function games() {
+  const { GameSound } = await import('/js/gamesound.js'), G = idora.app.games, Z = G.byId, F = G.F, q = F[2].at(4, 1.6, 3), cam = { matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ...q, 1] } }, bad = new Set(), n = {}, hands = new Map(), lying = new Map(), N = 5400; let near = 9, who = '';
+  for (let i = 0; i < N; i++) {
+    G.update(1 / 30, G.t, cam, 14.5, 1, .6); for (const e of G.ev.splice(0)) { n[e.k] = (n[e.k] || 0) + 1; if (![...e.p, e.v, e.rate].every(isFinite)) bad.add(e.k + ' comes from nowhere'); }
+    for (const z of G.zones) for (const [j, b] of z.bodies.entries()) { const m = b.f.miss || 0, h = hands.get(b) || [0, 0, z.id + ' ' + j]; b.f.miss = 0; if (m > .03) h[0]++; h[1] = Math.max(h[1], m); hands.set(b, h); if (!b.f.a.every(isFinite)) bad.add(z.id + ' ' + j + ' is lost'); if (i % 10 || !b.pose || b.sit > 0) continue; for (const c of z.bodies.slice(j + 1)) if (c.pose && !(c.sit > 0)) { const d = Math.hypot(b.f.x - c.f.x, b.f.z - c.f.z); if (d < near) { near = d; who = z.id; } } }
+    for (const R of Z.gallery.T.rows) R.down.forEach((v, k) => { const id = R.dir * (k + 1), t = v ? (lying.get(id) || 0) + 1 / 30 : 0; lying.set(id, t); if (t > R.L / .42 + 1) bad.add('a duck stays down'); });
+    for (const s of Z.alleys.S) for (const b of s.balls) if (b.st === 'roll' ? Math.abs(b.p[0] - s.x) > .4 || b.v < 1 : !['rack', 'hand', 'pit', 'back'].includes(b.st)) bad.add('a ball is off the alley'); const c = Z.striker.S[0]; if (c.h < 0 || c.h > 4.87) bad.add('the striker runs off its wire');
+  }
+  for (const [k, lo] of Object.entries({ crack: 80, ping: 20, clay: 3, bell: 2, steel: 8, slide: 80, pins: 15, setup: 4, whack: 12, gong: 1, poof: 5, creak: 20 })) if ((n[k] || 0) < lo) bad.add(`only ${n[k] || 0} times ${k}`); if (near < .3) bad.add(`two people ${(near * 100).toFixed(0)} cm apart in ${who}`); let off = 0; for (const [m, top, name] of hands.values()) { off = Math.max(off, m / N); if (m / N > .04 || top > .16) bad.add(`${name} misses by ${(top * 100).toFixed(0)} cm, ${(m / N * 100).toFixed(1)} % of the time`); }
+  const x = new OfflineAudioContext(1, 32000, 32000), S = new GameSound(x, x.destination); let sec = 0; try { for (const _ of S.make(0)); } catch (e) { bad.add('' + e); } for (const [k, b] of Object.entries(S.b)) { let m = 0; for (const x of b.getChannelData(0)) m = isFinite(x) ? Math.max(m, Math.abs(x)) : 9; sec += b.duration; if (m > 1 || m < .3) bad.add(`${k} is ${m.toFixed(2)} loud`); } for (const k in n) if (!S.b[k]) bad.add('no noise for ' + k);
+  for (let i = 0; i < 9; i++) G.update(1 / 30, G.t, cam, 1, 0, 5); for (const z of G.zones) if (z.open || z.bodies.some(b => b.f.on) || z.posts.some(p => p[2])) bad.add(z.id + ' plays on after closing time');
+  return [!bad.size, bad.size ? [...bad].slice(0, 6).join('; ') : `${G.zones.length} games, ${G.people.length} players: ${n.crack} shots, ${n.ping + n.clay + n.bell} hits, ${n.pins} times pins, ${n.whack} blows, ${n.gong} up to the gong, ${n.poof} photographs; hands off by 3 cm at most ${(off * 100).toFixed(1)} % of the time; ${Object.keys(S.b).length} noises`];
+}
 /** Seven simulated minutes at the stops: people wait, board, ride and get off again. */
 function fares() {
   const A = idora.app, F = A.fares, T = A.transit; let bad = 0, on = 0, off = 0, hold = 0; const was = new Map(), held = new Map(); T.me = null; A.crowd.solidMe = false; A.cam.position.set(-286, A.W.terr(-286, -196) + 1.7, -196); for (let i = 0; i < 12600; i++) { A.hour = 14.5; A.world(1 / 30); T.events.length = 0; for (const f of F.list) { const m = was.get(f); if (m !== f.m) { if (m === 2) on++; if (m === 6) off++; was.set(f, f.m); } if (!isFinite(f.x + f.z)) bad++; } for (const c of T.cars) if (c.k === 's') { const t = c.v < .02 ? (held.get(c) || 0) + 1 / 30 : 0; held.set(c, t); hold = Math.max(hold, t); } }
@@ -131,7 +145,7 @@ async function files() {
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
 }
 
-const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['fares', fares], ['talk', talk], ['voices', voices]];
+const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['fares', fares], ['talk', talk], ['voices', voices]];
 const want = process.argv.slice(2), todo = JOBS.filter(j => !want.length || want.includes(j[0])); for (const j of todo) if (j[0] === 'voices') j.push(await recorded());
 const server = spawn(process.execPath, [path.join(here, 'serve.mjs'), PORT], { stdio: 'ignore' }), t0 = Date.now(); let failed = 0;
 const run = ([name, fn, ...args]) => new Promise(done => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idora-')), js = `(async()=>JSON.stringify(await (${fn})(${args.map(a => JSON.stringify(a)).join(',')})))()`, p = spawn(process.execPath, [path.join(here, 'shot.mjs'), dir, `http://localhost:${PORT}/index.html?q=light`, dir, '-', '960', '600'], { env: { ...process.env, ...(name === 'start' ? { BLOCK: '*cdn.jsdelivr.net*' } : name === 'voices' ? { AUDIO: '1' } : {}) } }); let out = '';
