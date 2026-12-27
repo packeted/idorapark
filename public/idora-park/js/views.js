@@ -3,7 +3,7 @@
 // day: the sun's declination, where it is not a summer picture. haze: how much of the sun is lost in thin cloud. ex: longer exposure. clear: a stretch of street to keep empty in front of the lens. room: nobody closer than this, metres.
 // cyl: focal length over picture width, for the 1910 panorama, which a swing-lens camera took.
 export const VIEWS = {
-  midway:   { p: [-117.16, 6.24, -216.48], r: [-.0580, 1.0632, -.0038], fov: 45.69, ar: 1500 / 1221, h: 14.6 }, // the race-course station, ten people of ordinary height, and the corner of the theatre's furnace room at the left edge
+  midway:   { p: [-108.81, 6.91, -215.74], r: [-.0675, 1.1216, -.0011], fov: 38.62, ar: 1500 / 1221, h: 14.6 }, // the race-course station and, across Shattuck Avenue and beyond, the surveyed cottages at 58th Street, no. 5806 and the flats at 5818: 18 points within about ten pixels. He stood on the low roof beside the theatre
   pano:     { p: [-88.41, 13.76, -207.26], r: [-.0289, .0700, -.0186], cyl: 1046.9 / 1920, fov: 41.4, ar: 1920 / 792, h: 14.0 },
   entrance: { p: [-14.68, 1.67, -157.61], r: [0, -.384, 0], sh: .1260, fov: 37.58, ar: 1500 / 1242, h: 14.4, room: 6.5 },
   crowds:   { p: [-.23, 2.15, -251.06], r: [0, .830, 0], sh: .0314, fov: 35.27, ar: 1400 / 1312, h: 14.9, room: 8.6 }, // shadows: sun at azimuth 260, altitude 52

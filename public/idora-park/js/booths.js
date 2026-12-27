@@ -5,7 +5,7 @@ import { sign } from './park1.js';
 import { lerp } from './util.js';
 const PI = Math.PI, TAU = PI * 2, COLS = [0xb03a2a, 0xe8c25a, 0x3f7a86, 0xf0e8d6, 0x5f8a50, 0xd8848a, 0x7a4a86];
 /** The measures the moving parts have to know, in metres, in the booth's own frame: x along the front, y up from its floor, z out toward the midway. */
-export const GALLERY = { stands: [.80, 2.15, 3.45], rows: [1.52, 2.06], pipes: .98, eyes: [[.3, 2.72], [.5, 2.72], [.7, 2.72]], hood: .98, gap: .5, line: .95 };
+export const GALLERY = { stands: [.80, 2.15, 3.45], rows: [1.52, 2.06], pipes: .98, eyes: [[.27, 2.72], [.5, 2.72], [.73, 2.72]], hood: .85, gap: .5, line: .95 };
 export const ALLEY = { x: [.19, .495, .80], w: .40, y: .62, front: -1.5, length: 10.7, pins: [-.28, -.14, 0, .14, .28], hinge: 1.04, ball: .075, tray: .36 };
 export const MOON = { z: -6.0, y: 1.74, R: 1.15, r: .90, dx: .30, dy: .20 };
 /** Where a guest of the lunch room sits: x, z and the direction from the table to the chair. */
@@ -105,7 +105,7 @@ function gallery(P, g, l, D) {
   for (const s of [0, 1]) { const a = s ? x1 : .3, b = s ? l - .3 : x0; g.mat(L.VGROOVE, 0x24483e).box(a, .5, z - .45, b, 2.5, z + .22, 'k'); [[.24, 0xe8c25a], [.19, 0x24483e], [.13, 0xf0e8d4], [.06, 0xa8322a]].forEach(([r, c], i) => g.mat(L.PAINT, c).push().move((a + b) / 2, 1.75, z + .222 + i * .003).rotX(PI / 2).lathe([[r, 0], [0, .001]], 24).pop()); }
   g.mat(L.VGROOVE, 0x7a2820).box(.3, 2.42 - .06, z - .02, l - .3, 2.42, z + .02); for (const [u, y] of eyes) { g.mat(L.STEEL, 0x2f2c28).rod([l * u, y + .30, z - .1], [l * u, y + .42, z - .1], .014, .014, 6); g.mat(L.STEEL, 0xb89a50, 230).push().move(l * u, y + .02, z - .24).rotX(PI / 2).lathe([[.14, 0], [.12, .05], [.04, .08], [0, .085]], 14).pop(); } g.mat(L.TIMBER, 0x5a3a26).box(.3, 3.12, z - .13, l - .3, 3.18, z - .07);
   // lamps behind a board, so that they light the targets and not the eyes of the marksmen
-  g.mat(L.VGROOVE, 0x7a2820).box(.3, 3.0, z + 1.35, l - .3, 3.32, z + 1.38); for (let i = 0; i < 5; i++) { const x = lerp(1.2, l - 1.2, i / 4); P.fit.bulbs.add(...g.world([x, 3.06, z + 1.25]), [1, .74, .42], 1.1, 0); P.fit.bulbs.lamps.push([...g.world([x, 2.55, z + .95]), 1, .76, .46, 4.5]); }
+  g.mat(L.VGROOVE, 0x7a2820).box(.3, 3.0, z + 1.35, l - .3, 3.32, z + 1.38); for (let i = 0, m = Math.max(3, Math.round(l / 2.2)); i < m; i++) { const x = lerp(1.1, l - 1.1, i / (m - 1)); P.fit.bulbs.add(...g.world([x, 3.06, z + 1.25]), [1, .74, .42], 1.1, 0); P.fit.bulbs.lamps.push([...g.world([x, 2.55, z + .95]), 1, .76, .46, 4.5]); }
   // a spare rifle on the counter, more in the rack, and boxes of cartridges
   for (const [x, y, a] of [[l * .40, 1.045, 0]]) { g.mat(L.TIMBER, 0x6a3c22).beam([x, y, -1.05], [x + .03, y - .005, -1.36], .035, .06); g.mat(L.STEEL, 0x2f3136, 220).beam([x + .03, y, -1.36], [x + .05, y, -1.56], .035, .05); g.rod([x + .05, y, -1.56], [x + .1, y, -2.1], .010, .010, 8); }
   g.mat(L.PAINT, 0xb03a2a); for (let i = 0; i < 5; i++) g.mat(L.PAINT, i % 2 ? 0xe8d8a0 : 0xb03a2a).box(l * .475 + (i % 3) * .085, 1.02 + Math.floor(i / 3) * .035, -1.66, l * .475 + (i % 3) * .085 + .075, 1.052 + Math.floor(i / 3) * .035, -1.60);

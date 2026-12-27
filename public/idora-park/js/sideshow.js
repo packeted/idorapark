@@ -1,7 +1,9 @@
 // The freak-show tent beside the race course, measured in the photograph of 1912: a sheet of canvas hung from three masts and falling away
-// behind, painted banners on the rope between them, a striped curtain at the left, and the first attraction's name on a board by the ground.
-// The year before, the survey still had the end of the shooting gallery where the tent's right half shows. Both are kept: the tent is turned
-// a little so that it passes the gallery's corner. Colors, the inside and the stand's shape are guesses.
+// behind, painted banners of eight by eleven feet on the rope between them, a striped curtain at the left, the names on a board along the ground,
+// a stage three feet high with a table on it, over which the man leans who talks the people in. All three banners are equally large in the picture,
+// so the front ran parallel to it. In June 1911 the survey still had the south end of the shooting gallery there; it has been cut back (midway.js).
+// At the picture's right edge a fourth banner begins. Here the tent ends with the third. Colors are guesses, and so are the word RANDION on the board,
+// of which one round letter shows in the right place, and all that is behind the stage.
 import { L } from './mat.js';
 import { edge } from './kit.js';
 import { surf, curve } from './forms.js';
@@ -9,13 +11,13 @@ import { sign } from './park1.js';
 import { globe } from './kit.js';
 import { lerp, clamp, TAU } from './util.js';
 const PI = Math.PI, WH = 0xf4f0e6, BLUE = 0x7f97b2, RED = 0x7c2a26;
-export const TENT = { A: [-145.12, -240.69], B: [-137.75, -246.85] };
+export const TENT = { A: [-146.04, -242.14], B: [-140.92, -252.76] };
 /** Height of the canvas along the front, and of the opening under it. */
-const TOP = [[0, 3.42], [.55, 3.78], [1.6, 4.45], [3.28, 5.10], [4.9, 5.04], [6.52, 5.27], [8.1, 5.18], [9.61, 5.28]], line = (P, s) => { let i = 1; while (i < P.length - 1 && P[i][0] < s) i++; const [a, b] = [P[i - 1], P[i]]; return lerp(a[1], b[1], clamp((s - a[0]) / (b[0] - a[0]), 0, 1)); }, top = (s) => line(TOP, s), low = (s) => 2.80 + .034 * s;
+const TOP = [[0, 3.11], [.37, 3.24], [1.6, 3.95], [2.9, 4.72], [3.82, 5.09], [5.6, 5.02], [7.5, 5.23], [7.95, 5.22], [9.6, 5.12], [11.4, 5.20], [11.79, 5.25]], LOW = [[0, 2.38], [1.97, 2.46], [3.84, 2.63], [7.73, 2.80], [11.79, 2.92]], line = (P, s) => { let i = 1; while (i < P.length - 1 && P[i][0] < s) i++; const [a, b] = [P[i - 1], P[i]]; return lerp(a[1], b[1], clamp((s - a[0]) / (b[0] - a[0]), 0, 1)); }, top = (s) => line(TOP, s), low = (s) => line(LOW, s);
 /** The serpent girl, lying on the sand. */
 function serpentina(c, w, h) {
   const p = (u, v) => [u * w, v * h], dot = (x, y, a, b, r = 0) => { c.beginPath(); c.ellipse(x * w, y * h, a * w, (b ?? a) * w, r, 0, 7); c.fill(); };
-  c.fillStyle = '#ece4cf'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(90,76,54,.55)'; c.lineWidth = w * .008; c.strokeRect(w * .012, w * .012, w * .976, h - w * .024);
+  c.fillStyle = '#ece4cf'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(90,76,54,.55)'; c.lineWidth = w * .008; c.strokeRect(w * .012, w * .012, w * .976, h - w * .024); c.fillStyle = '#2b2520'; c.fillRect(0, 0, w * .017, h); c.fillRect(w * .983, 0, w * .017, h);
   c.save(); c.beginPath(); c.rect(w * .09, h * .15, w * .83, h * .70); c.clip(); let g = c.createLinearGradient(0, h * .15, 0, h * .56); g.addColorStop(0, '#dfe3da'); g.addColorStop(1, '#c6d5d6'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(250,246,232,.75)'; for (const [x, y, a] of [[.68, .24, .10], [.77, .27, .08], [.24, .22, .07]]) dot(x, y, a, a * .22);
   g = c.createLinearGradient(0, h * .52, 0, h * .66); g.addColorStop(0, '#8fb0b4'); g.addColorStop(1, '#b4cac6'); c.fillStyle = g; c.fillRect(0, h * .52, w, h * .14); c.strokeStyle = 'rgba(245,248,240,.7)'; c.lineWidth = w * .003; for (let i = 0; i < 16; i++) { const x = ((i * 37) % 97) / 97 * w, y = h * (.54 + ((i * 53) % 89) / 89 * .1); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + w * .03, y - h * .008, x + w * .07, y); c.stroke(); }
   g = c.createLinearGradient(0, h * .64, 0, h * .86); g.addColorStop(0, '#dcc898'); g.addColorStop(1, '#cdb582'); c.fillStyle = g; c.beginPath(); c.moveTo(0, h * .665); for (let i = 0; i <= 20; i++) c.lineTo(w * i / 20, h * (.655 + .008 * Math.sin(i * 1.7))); c.lineTo(w, h); c.lineTo(0, h); c.fill(); c.fillStyle = 'rgba(96,78,48,.35)'; dot(.56, .735, .29, .022); c.restore();
@@ -38,34 +40,36 @@ function randion(c, w, h) {
   c.fillStyle = '#8a5a3c'; c.fillRect(x - w * .014, Y + H * .25, w * .028, H * .07); e(.195, .028, .036); c.fillStyle = '#1c1410'; e(.150, .029, .019); c.fillStyle = '#1c1410'; for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * w * .010, Y + H * .192, w * .0032, 0, 7); c.fill(); } c.fillRect(x - w * .011, Y + H * .222, w * .022, h * .006);
 }
 export function sideshow(P) {
-  const g = P.g('race'), { A, B } = TENT, y = P.H(...A), S = P.fit.signs, D = -5.01;
+  const g = P.g('race'), { A, B } = TENT, y = P.H(...A), S = P.fit.signs, D = -4.84;
   edge(g, A, B, y, (l) => {
-    const BL = [-1.29, D], BR = [6.37, D], R = l - .06, wires = (a, b, r = .006) => P.fit.wires.seg(g.world(a), g.world(b), r, [.09, .075, .055]);
+    const BL = [.40, D], BR = [l - .84, D], R = l - .02, RL = 2.44, RR = 2.62, wires = (a, b, r = .006) => P.fit.wires.seg(g.world(a), g.world(b), r, [.09, .075, .055]);
     // the roof: high in front, low behind, hanging a little between the masts
-    const roof = (u, v) => { const s = u * R; return [lerp(s, lerp(BL[0], BR[0], u), v), lerp(top(s), lerp(2.76, 3.05, u), v) - .16 * Math.sin(PI * v) - .05 * Math.sin(PI * v) * Math.cos(s * 1.93), D * v]; }, seam = (u) => { const k = Math.abs(((u * 14) % 1) - .5) * 2; return k > .93 ? [186, 180, 166] : [240, 236, 224]; };
+    const roof = (u, v) => { const s = u * R; return [lerp(s, lerp(BL[0], BR[0], u), v), lerp(top(s), lerp(RL, RR, u), v) - .16 * Math.sin(PI * v) - .05 * Math.sin(PI * v) * Math.cos(s * 1.68), D * v]; }, seam = (u) => { const k = Math.abs(((u * 14) % 1) - .5) * 2; return k > .93 ? [186, 180, 166] : [240, 236, 224]; };
     g.mat(L.PAINT, 0xffffff, 60); surf(g, 56, 10, roof, { hue: (u) => seam(u) }); g.mat(L.PAINT, 0xffffff, 60); surf(g, 28, 5, (u, v) => { const p = roof(u, v); p[1] -= .015; return p; }, { flip: true, ao: () => .42, hue: () => [190, 180, 160] });
     // hanging sheets, in stripes that sway a little: from a to b, up to the heights Y(t)
     const sheet = (a, b, Y, cut, y0 = -.12, k = .035) => { const L0 = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L0, nz = (b[0] - a[0]) / L0; let t = 0; for (const [len, col] of cut(L0)) { const t1 = Math.min(1, t + len / L0); g.mat(L.CLOTH, col, 70); for (const back of [0, 1]) surf(g, 3, 4, (u, v) => { const q = lerp(t, t1, u), f = k * Math.sin(q * L0 * 7.3 + 1) * (1 - v * .7); return [lerp(a[0], b[0], q) + nx * f, lerp(y0, Y(q), v), lerp(a[1], b[1], q) + nz * f]; }, { flip: !!back, ao: (u, v) => lerp(.72, 1, v) * (back ? .7 : 1) }); t = t1; if (t >= 1) break; } };
-    const stripes = (w = .30) => (L0) => Array.from({ length: Math.ceil(L0 / w) }, (_, i) => [w, i % 2 ? BLUE : WH]); sheet(BL, [0, 0], (t) => lerp(2.76, 3.42, t), stripes(.31)); sheet(BR, BL, (t) => lerp(3.05, 2.76, t) - .02, stripes(.36)); sheet([R, 0], BR, (t) => lerp(top(R), 3.05, t) - .03, stripes(.36));
-    // front: the curtain at the left, a narrow one at the right, and the white sheet over the opening
-    sheet([.03, -.02], [1.67, -.02], () => low(.8) - .02, () => [[.11, WH], [.21, BLUE], [.27, WH], [.34, BLUE], [.80, WH]], -.05, .05); sheet([8.72, -.02], [R, -.02], () => low(9) - .02, () => [[.26, WH], [.26, BLUE], [.5, WH]], -.05, .04);
+    const stripes = (w = .30) => (L0) => Array.from({ length: Math.ceil(L0 / w) }, (_, i) => [w, i % 2 ? BLUE : WH]); sheet(BL, [0, 0], (t) => lerp(RL, 3.11, t), stripes(.31)); sheet(BR, BL, (t) => lerp(RR, RL, t) - .02, stripes(.36)); sheet([R, 0], BR, (t) => lerp(top(R), RR, t) - .03, stripes(.36));
+    // front: the curtain at the left, and the white sheet over the opening
+    sheet([0, -.02], [1.97, -.02], () => low(.8) - .02, () => [[.29, WH], [.25, BLUE], [.28, WH], [.28, BLUE], [.25, WH], [.20, BLUE], [.50, WH]], -.05, .05);
     g.mat(L.PAINT, 0xffffff, 60); for (const back of [0, 1]) surf(g, 64, 3, (u, v) => { const s = u * R; return [s, lerp(low(s), top(s) - .01, v), .015 + .03 * Math.sin(s * 5.1) * (1 - v)]; }, { flip: !!back, ao: () => back ? .5 : 1, hue: (u) => seam(u * .72) });
-    // the scalloped edge under it
-    { const n = 40; g.mat(L.CLOTH, RED, 70); for (let i = 0; i < n; i++) { const a = i / n * R, b = (i + 1) / n * R, m = 5; for (let j = 0; j < m; j++) { const p = lerp(a, b, j / m), q = lerp(a, b, (j + 1) / m), dn = (k) => .19 + .12 * Math.sin(PI * k); g.quad2([p, low(p) - dn(j / m), .05], [q, low(q) - dn((j + 1) / m), .05], [q, low(q) + .02, .045], [p, low(p) + .02, .045]); } } }
+    // the scalloped edge under it, in half feet, from the curtain on; beside it the curtain is caught up, with a dark fringe
+    { const n = 66, C0 = 1.93; g.mat(L.CLOTH, RED, 70); for (let i = 0; i < n; i++) { const a = lerp(C0, R, i / n), b = lerp(C0, R, (i + 1) / n), m = 3; for (let j = 0; j < m; j++) { const p = lerp(a, b, j / m), q = lerp(a, b, (j + 1) / m), dn = (k) => .13 + .09 * Math.sin(PI * k); g.quad2([p, low(p) - dn(j / m), .05], [q, low(q) - dn((j + 1) / m), .05], [q, low(q) + .02, .045], [p, low(p) + .02, .045]); } } }
+    { const a = 1.28, b = 1.90, dip = (k) => .30 * Math.sin(PI * clamp(k * .92 + .04, 0, 1)); for (const [col, lay, up, dn, z] of [[WH, L.PAINT, .04, .02, .075], [0x3a2a26, L.CLOTH, -.02, .12, .07]]) { g.mat(lay, col, 70); for (let j = 0; j < 12; j++) { const p = lerp(a, b, j / 12), q = lerp(a, b, (j + 1) / 12), h = (s) => low(s) - .08 - dip((s - a) / (b - a)); g.quad2([p, h(p) - dn, z], [q, h(q) - dn, z], [q, up > 0 ? low(q) + up : h(q) - up, z - .02], [p, up > 0 ? low(p) + up : h(p) - up, z - .02]); } } }
     // masts and guys; the lamp pole at the left corner is the fourth
-    g.mat(L.TIMBER, 0x7a6450); for (const [s, h, e] of [[3.40, 5.55, -.10], [6.57, 5.80, -.06], [9.60, 5.50, 0]]) { g.rod([s - e, -.2, .12], [s + e, h, .10], .055, .040, 8); g.mat(L.STEEL, 0x3a3630).cbox(s + e, h - .16, .10, .12, .05, .12).mat(L.TIMBER, 0x7a6450); }
-    wires([-.27, 5.12, .12], [3.36, 5.16, .10]); wires([3.36, 5.18, .10], [6.55, 5.38, .10]); wires([6.55, 5.38, .10], [9.60, 5.36, .10]); wires([6.52, 5.62, .12], [9.25, .05, .34]); wires([3.40, 3.05, .12], [.62, .95, .16]); g.mat(L.TIMBER, 0x6a543e).rod([9.25, -.1, .34], [9.22, .24, .36], .025, .022, 5);
+    g.mat(L.TIMBER, 0x7a6450); for (const [s, h, e] of [[3.91, 5.35, -.16], [7.50, 5.90, -.02], [11.69, 5.65, -.04]]) { g.rod([s - e, -.2, .12], [s + e, h, .10], .055, .040, 8); g.mat(L.STEEL, 0x3a3630).cbox(s + e, h - .16, .10, .12, .05, .12).mat(L.TIMBER, 0x7a6450); }
+    wires([-.12, 4.98, .12], [3.76, 5.06, .10]); wires([3.76, 5.10, .10], [7.48, 5.22, .10]); wires([7.48, 5.24, .10], [11.65, 5.26, .10]); wires([7.49, 5.58, .12], [11.05, .05, .36]); g.mat(L.TIMBER, 0x6a543e).rod([11.05, -.1, .36], [11.02, .24, .38], .025, .022, 5).beam([3.90, 2.52, .15], [1.97, .80, .17], .035, .05, [0, 0, 1]);
     // the banners: hung from the rope by their corners, so their sides draw in
     const hang = (r, q, seed) => { const [a, b, c, d] = q, N = 8, M = 6, at = (i, j) => { const u = i / N, v = j / M, in_ = .055 * Math.sin(PI * v), x0 = lerp(d[0], a[0], v) + in_, x1 = lerp(c[0], b[0], v) - in_, y0 = lerp(d[1], c[1], u), y1 = lerp(a[1], b[1], u) - .035 * Math.sin(PI * u); return [lerp(x0, x1, u), lerp(y0, y1, v), .085 + .05 * Math.sin(PI * v) * Math.sin(PI * u) + .012 * Math.sin(u * 9 + seed) * (1 - v)]; }; for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const p = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; S.quad(...p.map(v => g.world(v)), [lerp(r[0], r[2], i / N), lerp(r[1], r[3], j / M), lerp(r[0], r[2], (i + 1) / N), lerp(r[1], r[3], (j + 1) / M)], .05); const z = (v) => [v[0], v[1], v[2] - .012]; g.mat(L.CLOTH, 0xd8cfb8, 60); g.ao = .8; g.quad(z(p[1]), z(p[0]), z(p[3]), z(p[2])); g.ao = 1; } g.mat(L.TIMBER, 0x5a4a3a).rod(at(0, 0).map((v, i) => i === 2 ? v - .02 : v), at(N, 0).map((v, i) => i === 2 ? v - .02 : v), .016, .016, 5); };
-    const girl = S.art('serpentina', 640, 488, serpentina), prince = S.art('randion', 640, 488, randion); hang(girl, [[.02, 5.05], [3.20, 5.08], [3.19, 2.70], [.16, 2.62]], 0); hang(prince, [[3.51, 5.13], [6.46, 5.28], [6.47, 2.98], [3.74, 2.85]], 2); hang(girl, [[6.81, 5.30], [9.53, 5.29], [9.42, 3.11], [6.90, 3.01]], 4);
-    // the board with her name
-    g.mat(L.PLANK, 0x4a4038).box(-.05, -.12, .08, 3.42, .93, .13); g.mat(L.PAINT, 0xe8e0cc).box(-.06, .91, .07, 3.43, .955, .145); g.box(-.06, .02, .07, 3.43, .055, .145); sign(P, g, 'SERPENTINA', .02, .08, 3.32, .80, .135, { bg: '#1c1a1a', fg: '#f4efe2', px: 118 });
-    // inside: a dark cloth, a flap over the way in, and the stand of the man who talks
-    g.mat(L.CLOTH, 0x2a201c, 60); for (let i = 0; i < 24; i++) { const a = lerp(.05, R, i / 24), b = lerp(.05, R, (i + 1) / 24), f = (k) => -2.75 + (k % 2 ? .10 : 0); g.quad([a, -.1, f(i)], [b, -.1, f(i + 1)], [b, 4.2, f(i + 1)], [a, 4.2, f(i)]); } g.mat(L.CLOTH, 0x4a2622, 60); for (let i = 0; i < 6; i++) { const a = 3.44 + i * .175, z = (k) => -.34 + (k % 2 ? .06 : 0); g.quad2([a, -.05, z(i)], [a + .175, -.05, z(i + 1)], [a + .175, 2.35, z(i + 1)], [a, 2.35, z(i)]); } g.mat(L.TIMBER, 0x7a6450).beam([3.40, 2.36, -.32], [4.54, 2.36, -.32], .05, .05);
-    g.mat(L.PLANK, 0x9a7a58).box(6.30, .90, -2.4, 8.70, .98, -.24); g.mat(L.VGROOVE, 0x8c3a30).box(6.34, -.1, -2.36, 8.66, .90, -.30, 'bt'); g.mat(L.PLANK, 0x9a7a58).box(4.92, .60, -2.2, 6.30, .66, -.36); g.mat(L.VGROOVE, 0x8c3a30).box(4.96, -.1, -2.16, 6.30, .60, -.42, 'bt'); g.mat(L.PLANK, 0x8a6a4a).box(4.52, -.1, -1.7, 4.92, .33, -.7); g.mat(L.PAINT, WH).box(6.30, .84, -.30, 8.70, .90, -.26); g.box(4.92, .54, -.42, 6.30, .60, -.38);
-    g.mat(L.VGROOVE, 0xb0402c).box(6.98, .98, -.72, 7.66, 2.10, -.36, 'b'); g.mat(L.PAINT, WH).box(6.98, 1.02, -.365, 7.66, 1.10, -.345); g.mat(L.PLANK, 0xd8c49a).box(6.88, 2.10, -.80, 7.86, 2.145, -.28);
-    for (const s of [2.4, 5.4, 8.2]) globe(g, P.fit, s, 2.72, -1.2, .14, { power: 5, hang: .5 });
+    const girl = S.art('serpentina', 640, 488, serpentina), prince = S.art('randion', 640, 488, randion); hang(girl, [[.26, 4.91], [3.67, 4.94], [3.64, 2.42], [.40, 2.47]], 0); hang(prince, [[4.06, 5.01], [7.44, 5.12], [7.46, 2.63], [4.27, 2.55]], 2); hang(girl, [[7.83, 5.14], [11.21, 5.10], [11.08, 2.65], [7.92, 2.63]], 4);
+    // the board with the names
+    g.mat(L.PLANK, 0x4a4038).box(.14, -.16, .08, 6.62, .73, .13); g.mat(L.PAINT, 0x57504a).box(.13, .70, .07, 6.63, .745, .145); sign(P, g, 'SERPENTINA', .16, .02, 3.50, .67, .135, { bg: '#1c1a1a', fg: '#f4efe2', px: 118 }); sign(P, g, 'RANDION', 4.06, .02, 2.50, .67, .135, { bg: '#1c1a1a', fg: '#f4efe2', px: 118 });
+    // inside: a dark cloth behind a stage three feet high, steps up to it, the table with a cloth to the floor, and what is asked for all this on a post
+    g.mat(L.CLOTH, 0x2a201c, 60); for (let i = 0; i < 28; i++) { const x0 = .45, x1 = R - .5, a = lerp(x0, x1, i / 28), b = lerp(x0, x1, (i + 1) / 28), f = (k) => -2.75 + (k % 2 ? .10 : 0); g.quad([a, -.2, f(i)], [b, -.2, f(i + 1)], [b, 4.0, f(i + 1)], [a, 4.0, f(i)]); }
+    const ST = .90; g.mat(L.PLANK, 0x8a6e50).box(3.98, ST - .06, -2.6, 11.2, ST, -.78); g.mat(L.CLOTH, 0x33241f, 60).box(4.0, -.2, -2.55, 11.18, ST - .06, -.82, 'b'); g.mat(L.PLANK, 0x8a6e50).box(5.84, -.2, -.44, 6.62, .30, -.10).box(5.84, -.2, -.78, 6.62, .60, -.44);
+    { const x0 = 7.89, x1 = 9.17, h = ST + .74; g.mat(L.CLOTH, 0x1f1a1c, 60).box(x0 + .03, ST, -1.42, x1 - .03, h - .04, -.86, 'b'); g.mat(L.PLANK, 0xcdbb98).box(x0, h - .04, -1.46, x1, h, -.82); }
+    g.mat(L.TIMBER, 0x6a5440).beam([10.80, ST, -.95], [10.80, 2.22, -.95], .05, .05, [0, 0, 1]); sign(P, g, 'ADMISSION 10 CTS.', 10.66, 2.19, .56, .34, -.92, { bg: '#efe8d6', fg: '#2a2420', two: 1, px: 40 });
+    for (const s of [2.9, 6.1, 9.9]) globe(g, P.fit, s, 2.72, -1.5, .14, { power: 5, hang: .5 });
     const w = (a, b) => { const q = P.wxz(g, a, b); return [q[0], 0, q[1]]; }; P.solid([w(-.08, .18), w(R + .05, .18), w(R + .05, -.4), w(...BR), w(...BL)]);
-    const face = Math.atan2(-(B[1] - A[1]) / l, (B[0] - A[0]) / l); P.talker = { at: g.world([7.30, .98, -1.16]), ry: face }; P.helper = { at: g.world([5.55, .66, -1.0]), ry: face };
-  }); P.place('sideshow', 'The Sideshow', [-138.6, -239.6], 2);
+    const face = Math.atan2(-(B[1] - A[1]) / l, (B[0] - A[0]) / l); P.talker = { at: g.world([8.40, ST, -1.78]), top: .74, ry: face }; P.helper = { at: g.world([6.22, .30, -.30]), ry: face }; P.player = { at: g.world([4.34, ST, -1.3]), ry: face };
+  }); P.place('sideshow', 'The Sideshow', [-138.83, -244.44], 2);
 }

@@ -137,7 +137,7 @@ export class Games {
   // ---- the shooting gallery -------------------------------------------------------------------------
   gallery(F) {
     const { l, D } = F, r = this.r, G = GALLERY, zt = D + G.line, len = l - 2 * G.hood, n = Math.ceil((len + 1) / G.gap), rows = G.rows.map((y, j) => ({ y, dir: j ? -1 : 1, n, L: n * G.gap, at: r() * 9, down: new Float32Array(n), m: this.fleet(duck(j ? 0xe8c25a : 0xf6f2e6), n, 'ducks' + j) }));
-    const np = 12, pipes = { m: this.fleet(pipe(), np, 'pipes'), x: Array.from({ length: np }, (_, i) => lerp(G.hood + .35, l - G.hood - .2, i / (np - 1))), up: new Float32Array(np).fill(1), gone: new Uint8Array(np) }, eyes = { m: this.fleet(eye(), 3, 'eyes'), t: [9, 9, 9] };
+    const np = Math.max(7, Math.round((l - 2 * G.hood - .55) / .42)), pipes = { m: this.fleet(pipe(), np, 'pipes'), x: Array.from({ length: np }, (_, i) => lerp(G.hood + .35, l - G.hood - .2, i / (np - 1))), up: new Float32Array(np).fill(1), gone: new Uint8Array(np) }, eyes = { m: this.fleet(eye(), 3, 'eyes'), t: [9, 9, 9] };
     const guns = this.fleet(rifle(), 3, 'rifles', true), slides = this.fleet(slide(), 3, 'slides'), cast = [['man', 'woman', { s: 1.02 }, { s: .95 }], ['boy', 'man', { s: .84 }, { s: 1.0 }], ['man', 'man', { s: .99 }, { s: 1.03 }]], SK = { man: .74, woman: .66, boy: .5 };
     const S = G.stands.map((u, i) => {
       const x = lerp(.3, l - .3, u / 4), [ka, kb, oa, ob] = cast[i], P = (dx, z) => F.at(x + dx, FLOOR, z), a = P(-.34, -.86), b = P(.42, -.70), q = { i, x, F, k: 0, grip: 0, pull: 0, kick: 0, aim: new V3(...F.at(x, 1.6, D)), goal: null, M: new M4(), rest: { p: new V3(...F.at(x - .30, 1.045, -1.40)), q: new Q4().setFromAxisAngle(Y, F.r).multiply(new Q4().setFromAxisAngle(Z, PI / 2)) } };
