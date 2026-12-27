@@ -145,6 +145,12 @@ ${o.vBegin || ''}`, vNormal: o.vNormal,
     fMap: /* glsl */`
  float K=floor(vL.x+.5); vec2 uvT=vU; vec4 ta=texture(tA,vec3(uvT,K)), tb=texture(tB,vec3(uvT,K));
  if(K==${L.LATTICE}.&&ta.a<.5) discard;
+ vec3 grN=vec3(0.); if(K==${L.CRAG}.){ /* where the photographer of 1912 saw the rock edge-on his picture gives way to plain plaster; within a few steps, creases and grain, laid on from three sides */
+  vec3 vn=normalize(vNormal),wt=(vec4(vn,0.)*viewMatrix).xyz,p=vWPos; wt*=wt; wt*=wt; wt/=wt.x+wt.y+wt.z; float nr=1.-smoothstep(5.,26.,length(vViewPosition)),own=vL.z>200.?smoothstep(.30,.64,abs(dot(vn,normalize((viewMatrix*vec4(-108.81,5.93,-215.74,1.)).xyz+vViewPosition)))):1.;
+  tb.xy=mix(vec2(.5),tb.xy,own); ta.rgb=mix(vec3(.72+.26*(nz(p.xz*1.3+p.y*.7)*.6+nz(p.zx*3.1+p.y*2.3)*.4)),ta.rgb,own);
+  if(nr>0.){ vec2 x=p.zy*.51,y=p.xz*.51,z=p.xy*.51; float g=texture(tA,vec3(x,${L.ROCK}.)).g*wt.x+texture(tA,vec3(y,${L.ROCK}.)).g*wt.y+texture(tA,vec3(z,${L.ROCK}.)).g*wt.z; ta.rgb*=mix(1.,mix(.74,1.20,clamp(g*1.9-.45,0.,1.)),nr);
+   #define GR_(q) ((texture(tB,vec3(q,${L.ROCK}.)).xy-.5)*1.1+(texture(tB,vec3(q*2.6,${L.STUCCO}.)).xy-.5)*2.6)
+   vec2 a=GR_(x)*wt.x,b=GR_(y)*wt.y,c=GR_(z)*wt.z; grN=vec3(b.x+c.x,a.y+c.y,a.x+b.y)*nr; } }
  bool isWin=K==${L.WINDOW}., isBulb=K==${L.BULB}.; float seed=vL.z/255.;
  vec3 alb=pow(ta.rgb,vec3(2.2)); alb*=mix(vec3(1.),vC.rgb,ta.a);
  float mv=nz(vWPos.xz*.31+vWPos.y*.37)*.6+nz(vWPos.zx*1.7+vWPos.y*1.3)*.4; alb*=.91+.18*mv;
@@ -166,7 +172,7 @@ ${o.vBegin || ''}`, vNormal: o.vNormal,
   winE=mix(vec3(.55,.30,.12)*(.55+.6*w.y),cloth*vec3(1.,.62,.30)*.55,cur*.75); winE=mix(winE,vec3(.70,.42,.18)*.8,shade)*step(1.-vL.y/255.,fract(seed*11.7+.13)); }
  diffuseColor.rgb=alb; ${o.fEnd || ''}`,
     fRough: `float roughnessFactor=clamp(tb.z/max(gloss,.05),.06,1.); float metalnessFactor=tb.w*clamp(gloss*2.-1.,0.,1.); /* painted or weathered sheet, gloss below 128, hardly mirrors the sky */ if(isWin){roughnessFactor=.07;metalnessFactor=0.;}`,
-    fNormal: `if(!isWin&&!isBulb){ vec2 nn=tb.xy*2.-1.; vec3 mapN=vec3(nn,sqrt(max(0.,1.-dot(nn,nn)))); normal=normalize(tbn(-vViewPosition,normal,vU)*mapN); }
+    fNormal: `if(!isWin&&!isBulb){ vec2 nn=tb.xy*2.-1.; vec3 mapN=vec3(nn,sqrt(max(0.,1.-dot(nn,nn)))); normal=normalize(tbn(-vViewPosition,normal,vU)*mapN+(viewMatrix*vec4(grN,0.)).xyz); }
  else if(isWin){ vec2 q=vWPos.xz*1.3+vWPos.y*1.9; normal=normalize(normal+.018*vec3(nz(q)-.5,nz(q+9.)-.5,0.)); }`,
     fEmis: `if(isBulb) totalEmissiveRadiance+=vC.rgb*(vL.y/255.)*(.04+9.*uLamp); else if(isWin) totalEmissiveRadiance+=winE*uLamp*.62; else totalEmissiveRadiance+=alb*(vL.y/255.)*1.5*uLamp;`,
     fPhys: `if(isWin) material.specularColor=vec3(.09);`,

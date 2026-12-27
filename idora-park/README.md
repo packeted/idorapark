@@ -99,9 +99,12 @@ Judgements worth knowing about:
   1910, which is free-hand, so they may be ten metres out. The steps behind the gate are on a postcard. The old wooden band stand
   is on another that doesn't say where it stood; no. 26 on the survey has its size and is open on all sides. The cave at no. 25
   is a reading of the drawing.
-- **Mountain Slide.** `slide.js`. The big faces, the double chute, the open stair, the lookout under its roof of crags, the cave and the ticket
-  box are traced from the 1912 photograph. On the survey, a year older, the chute still ends on the north-east side. Guesses:
-  the way round the back, that the cave is the way in, the passage and the stair inside, the far side, the colors, riding on mats.
+- **Mountain Slide.** `slide.js`, `crag.js`. The outline, the double chute, the open stair, the lookout under its roof of crags, the cave, the
+  ticket box, the railings, the gate bar and the canvas at the foot are traced from the 1912 photograph. The relief of the rock is
+  worked out from the same picture's light and shade (`tools/crag`): what leans back to the sun is bright, an overhang is dark. So the
+  shapes follow the photograph, but how far each fold stands out is an estimate. The chute ends where the survey, a year older, draws a
+  round bulge; a narrow tongue the survey has beside it is not in the photograph and is left out. Guesses: the way round the back, that
+  the cave is the way in, the passage and the stair inside, the far side, the colors, the words on the two boards, riding on mats.
 - **Race-course station.** `course.js`. Plan from the survey, heights from the 1912 photograph and a postcard, which agree to about a hand's
   breadth. Only the strip in front of the track is roofed. The dark wall and the cabin behind the arches are in the photograph,
   but not what they were for. Guesses: the sign's colors, the place of the second stair, the inside of the shop, the lamps.

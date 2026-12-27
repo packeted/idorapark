@@ -8,6 +8,6 @@ export const {
   MeshStandardMaterial, NearestFilter, NoColorSpace, NoToneMapping, Object3D, OneFactor, OneMinusSrcAlphaFactor,
   PCFShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Points, Quaternion, RGBADepthPacking, RGBAFormat,
   RedFormat, RepeatWrapping, SRGBColorSpace, Scene, ShaderChunk, ShaderMaterial, ShapeUtils, Sphere, SphereGeometry, StaticDrawUsage,
-  UnsignedByteType, UnsignedIntType, Vector2, Vector3, Vector4, WebGLArrayRenderTarget, WebGLRenderTarget,
+  Texture, UnsignedByteType, UnsignedIntType, Vector2, Vector3, Vector4, WebGLArrayRenderTarget, WebGLRenderTarget,
   WebGLRenderer
 } = globalThis.three170;

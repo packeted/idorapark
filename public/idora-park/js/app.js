@@ -1,6 +1,7 @@
 // The whole world in one object: built step by step so the page can show progress, then drawn one frame at a time.
 import * as THREE from './three.js';
 import { makeTextures } from './tex.js';
+import { face } from './crag.js';
 import { G, uberMaterial, Sun, lightVolume, setTerrain } from './mat.js';
 import { Sky } from './sky.js';
 import { Post } from './post.js';
@@ -49,7 +50,7 @@ export class App {
   /** Everything there is to build, in order. Yields a caption and how far along we are. */
   *steps(W) {
     const { r, scene } = this, tier = TIERS[this.tier]; Object.assign(this, { W, THREE, G });
-    yield ['Mixing the paint', .02]; const tx = makeTextures(r); G.tA.value = tx.albedo; G.tB.value = tx.normal; setTerrain(W);
+    yield ['Mixing the paint', .02]; const tx = makeTextures(r, this.face); G.tA.value = tx.albedo; G.tB.value = tx.normal; setTerrain(W);
     yield ['Setting the sun over the bay', .10]; const sun = this.sun = new Sun(scene, tier.shadow), sky = this.sky = new Sky(r, scene); this.post = new Post(r, tier.msaa); const mat = this.mat = uberMaterial();
     yield ['Grading the ground', .14]; const ground = this.ground = new Ground(scene, W), fit = this.fit = { signs: new Signs(4096, 3328), town: new Signs(4096, 3328), bulbs: new Bulbs(), wires: new Wires(), townLamps: [] };
     yield ['Raising ' + W.surveyed.toLocaleString('en-US') + ' surveyed buildings', .20]; const town = this.town = new Town(scene, W, ground, mat, fit); for (const _ of town.buildFar()) yield null;
@@ -69,7 +70,7 @@ export class App {
   /** Build without freezing the page; say(caption, fraction) is called as the work goes on. */
   async build(say = () => {}) {
     const rest = () => new Promise(f => { const c = new MessageChannel(); c.port1.onmessage = () => f(); c.port2.postMessage(0); }); const paint = () => new Promise(f => { let d = 0; const g = () => { if (!d) { d = 1; f(); } }; requestAnimationFrame(() => setTimeout(g)); setTimeout(g, 60); });
-    say('Unrolling the 1911 survey', .01); const W = await World.load(); W.surveyed = W.houses.length; fillNear(W); let t = performance.now(), last = t, name = 'start'; for (const s of this.steps(W)) { const n = performance.now(); if (s) { this.log.push([name, Math.round(n - last)]); last = n; name = s[0]; say(s[0], s[1]); await paint(); t = performance.now(); } else if (n - t > 40) { await rest(); t = performance.now(); } }
+    say('Unrolling the 1911 survey', .01); const [W, pic] = await Promise.all([World.load(), face()]); this.face = pic; W.surveyed = W.houses.length; fillNear(W); let t = performance.now(), last = t, name = 'start'; for (const s of this.steps(W)) { const n = performance.now(); if (s) { this.log.push([name, Math.round(n - last)]); last = n; name = s[0]; say(s[0], s[1]); await paint(); t = performance.now(); } else if (n - t > 40) { await rest(); t = performance.now(); } }
     this.resize(); return this;
   }
   /** Compile the shaders for a first view before showing it, so the curtain never rises on a stutter. */

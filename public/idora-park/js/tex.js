@@ -5,7 +5,7 @@ import * as THREE from './three.js';
 /** layer name -> [index, tile size in metres] */
 const def = [['PAINT', 2], ['CLAP', .915], ['SHINGLE', 1.2], ['ROOF', 1.28], ['TILE', 1], ['CAST', 1], ['STUCCO', 2.4], ['BRICK', .86], ['PLANK', 1.2], ['TIMBER', 1.2],
   ['CONC', 3], ['CORR', .8], ['STEEL', 1], ['CANVAS', 1], ['GOLD', 1], ['BARK', 1], ['ROCK', 5], ['VGROOVE', .6], ['WINDOW', 1], ['RATTAN', .3], ['SCALE', .9], ['TARROOF', 2], ['BULB', 1], ['CLOTH', .4], ['LATTICE', .9],
-  ['DIRT', 3], ['MACADAM', 3], ['WALK', 2.4], ['LAWN', 1.6], ['DRY', 2], ['PARKWALK', 3], ['BASALT', 1.2], ['GRAVEL', 1.6], ['SOIL', 1.6], ['LEAFLIT', 2], ['ENAMEL', 1], ['HIDE', .4], ['SHAKE', 2.54], ['CEDAR', .6]];
+  ['DIRT', 3], ['MACADAM', 3], ['WALK', 2.4], ['LAWN', 1.6], ['DRY', 2], ['PARKWALK', 3], ['BASALT', 1.2], ['GRAVEL', 1.6], ['SOIL', 1.6], ['LEAFLIT', 2], ['ENAMEL', 1], ['HIDE', .4], ['SHAKE', 2.54], ['CEDAR', .6], ['CRAG', 19]];
 export const L = {}, SIZE = []; def.forEach(([n, s], i) => { L[n] = i; SIZE[i] = s; });
 export const LAYERS = def.length;
 
@@ -19,7 +19,7 @@ float vn(vec2 p,vec2 per){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
 float fbm(vec2 p,vec2 per){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p,per);p*=2.;per*=2.;p+=per*.137;a*=.5;}return s/.97;}
 vec3 wor(vec2 p,vec2 per){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=mod(i+g,per),o=h22(c+7.3);vec2 r=g+o-f;float d=dot(r,r);if(d<a){b=a;a=d;id=h21(c+3.7);}else if(d<b)b=d;}return vec3(sqrt(a),sqrt(b),id);}
 `;
-const FRAG = /* glsl */`precision highp float;precision highp int;varying vec2 vUv;uniform int K;uniform int PASS;uniform float RES;
+const FRAG = /* glsl */`precision highp float;precision highp int;varying vec2 vUv;uniform int K;uniform int PASS;uniform float RES;uniform sampler2D FACE;
 ${NOISE}
 // short fibres lying at random: returns (coverage, brightness id)
 vec2 fib(vec2 u,float n,float sd,float w){vec2 p=u*n,i=floor(p),f=fract(p),o=vec2(0);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=mod(i+g,vec2(n))+sd*17.;vec2 r=h22(c),q=f-g-r;float a=h21(c+5.1)*6.2832;vec2 d=vec2(cos(a),sin(a));float t=clamp(dot(q,d),-.75,.75);float k=length(q-d*t-vec2(-d.y,d.x)*.12*(t*t*2.-.5)*(h21(c+2.2)-.5)*2.);float m=smoothstep(w,w*.35,k*(1.+.5*abs(t)));if(m>o.x)o=vec2(m,h21(c+9.4));}return o;}
@@ -85,17 +85,20 @@ M mat(vec2 u){M o;o.c=vec3(.85);o.h=0.;o.r=.7;o.m=0.;o.p=1.;vec2 P1=vec2(1);
    o.h=(1.-f2*.95)*.30+(s.y-.5)*.06+gr*.03-gap*.20;o.c=vec3(.90)*mix(.86,1.10,t*t*(3.-2.*t))*(.88+.18*gr)*(.93+.12*g)*mix(vec3(1.02,1.,.97),vec3(.98,1.,1.02),s.z);o.p=1.;o.r=.88;
    o.c*=1.-.62*smoothstep(.85,1.,f2);o.c*=1.-.62*gap;}
  else if(K==38){ float a=vn(vec2(u.x*3.,u.y*58.),vec2(3,58)),b=vn(vec2(u.x*7.,u.y*170.),vec2(7,170)),d=vn(vec2(u.x*2.,u.y*9.),vec2(2,9));o.h=a*.030+b*.018;o.c=vec3(.90)*(.88+.06*a+.08*b)*(.96+.07*d);o.r=.90;}
+ // the front of the Mountain Slide, out of a picture: relief on its left half (white is 8 cm out), paint on its right half
+ else if(K==39){ vec2 q=vec2(clamp(u.x,.002,.998)*.5,u.y);o.h=(texture2D(FACE,q).r-.5)*.105;o.c=vec3(.88)*(.5+texture2D(FACE,q+vec2(.5,0.)).r);o.r=.88;}
  return o;}
 void main(){vec2 u=vUv;M a=mat(u);if(PASS==0){gl_FragColor=vec4(clamp(a.c,0.,1.),a.p);return;}
  float e=1./RES;M x=mat(fract(u+vec2(e,0))),y=mat(fract(u+vec2(0,e))),x0=mat(fract(u-vec2(e,0))),y0=mat(fract(u-vec2(0,e)));float k=RES*.08;vec2 n=-vec2(x.h-x0.h,y.h-y0.h)*.5*k;n/=sqrt(1.+dot(n,n));gl_FragColor=vec4(n*.5+.5,clamp(a.r,.04,1.),a.m);}`;
 
 /** Paint the arrays. Returns {albedo, normal} textures. */
-export function makeTextures(renderer, res = 512) {
+export function makeTextures(renderer, face, res = 512) {
+  const pic = face ? new THREE.Texture(face) : new THREE.DataTexture(Uint8Array.of(128, 128, 128, 255), 1, 1); pic.colorSpace = THREE.NoColorSpace; pic.needsUpdate = true;
   const mk = () => { const rt = new THREE.WebGLArrayRenderTarget(res, res, LAYERS, { depthBuffer: false }); const t = rt.texture; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.generateMipmaps = false; return rt; };
   const A = mk(), B = mk();
-  const m = new THREE.ShaderMaterial({ uniforms: { K: { value: 0 }, PASS: { value: 0 }, RES: { value: res } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FRAG, depthTest: false, depthWrite: false });
+  const m = new THREE.ShaderMaterial({ uniforms: { K: { value: 0 }, PASS: { value: 0 }, RES: { value: res }, FACE: { value: pic } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FRAG, depthTest: false, depthWrite: false });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(), c = new THREE.Camera(); q.frustumCulled = false; s.add(q);
   for (const [i, rt] of [[0, A], [1, B]]) for (let k = 0; k < LAYERS; k++) { m.uniforms.K.value = k; m.uniforms.PASS.value = i; if (k === LAYERS - 1) rt.texture.generateMipmaps = true; renderer.setRenderTarget(rt, k); renderer.render(s, c); }
-  renderer.setRenderTarget(null); m.dispose(); q.geometry.dispose();
+  renderer.setRenderTarget(null); m.dispose(); pic.dispose(); q.geometry.dispose();
   return { albedo: A.texture, normal: B.texture };
 }
