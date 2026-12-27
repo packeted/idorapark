@@ -9,6 +9,7 @@ import * as A from './park1.js';
 import * as B from './park2.js';
 import { bandstand } from './bandstand.js';
 import { restaurant, ampGate } from './portal.js';
+import { amphitheatre } from './amph.js';
 import * as C from './park3.js';
 import * as D from './grounds.js';
 import * as SW from './swing.js';
@@ -50,7 +51,7 @@ export class Park {
   stall(g, k, l, D) { this.booths[k] = { m: g.M.slice(), l, D }; interior(this, g, k, l, D); }
   /** Build everything, in a few steps so the page can breathe. */
   *raise() {
-    const P = this, jobs = [A.gateway, D.terrace, theatre, A.mall, A.socialWhirl, A.midwayRow, A.pictures, restaurant, B.amphitheatre, bandstand, B.arcade, ampGate, B.monkeys, D.grotto, D.bearPen, rink, C.mgr, SW.swingBase, scenicStation, C.smalls, C.marzella, fireShed, SW.stripedBooth, D.cement, D.oldStand, C.fences, D.streetWall, lamps];
+    const P = this, jobs = [A.gateway, D.terrace, theatre, A.mall, A.socialWhirl, A.midwayRow, A.pictures, restaurant, amphitheatre, bandstand, B.arcade, ampGate, B.monkeys, D.grotto, D.bearPen, rink, C.mgr, SW.swingBase, scenicStation, C.smalls, C.marzella, fireShed, SW.stripedBooth, D.cement, D.oldStand, C.fences, D.streetWall, lamps];
     C.gardens(P); for (const j of jobs) { j(P); yield j.name; }
   }
   finish(trees) {

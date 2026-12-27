@@ -10,7 +10,7 @@ export const SHOTS = [
   { h: [11.6, 11.8], d: 12, a: [-26, 2.2, -181], b: [-46, 3.4, -186], la: [-80, 5, -194], lb: [-86, 6, -196], f: 52, t: 'Lanterns and willows line the mall. At the end stands the theatre, home of the Idora Park Opera Company.' },
   { h: [14.0, 14.2], d: 13, a: [-116, 6.2, -219], b: [-126, 9.5, -228], la: [-164, 7, -233], lb: [-166, 6, -236], f: 48, t: 'The Mountain Slide was canvas over a wooden frame. You rode up inside the rock and came down around the outside.' },
   { h: [14.4, 14.5], d: 14, on: 'fig8', t: 'The Figure 8 Toboggan opened in 1906. The 1911 survey draws its course to scale, and a photograph of 1910 gives the heights.' },
-  { h: [15.0, 15.2], d: 12, a: [-84.5, 7.6, -278], b: [-79, 4.4, -286], la: [-72, 3.4, -306], lb: [-72, 3.6, -308], f: 52, t: 'The band plays in the amphitheatre. After the earthquake of 1906, the refugee camp in this park held as many as 2,500 people.' },
+  { h: [15.0, 15.2], d: 12, a: [-87.8, 7.0, -281.6], b: [-84.4, 3.9, -289.6], la: [-73, 3.4, -306], lb: [-73.4, 3.7, -308], f: 52, t: 'The band plays in the amphitheatre. After the earthquake of 1906, the refugee camp in this park held as many as 2,500 people.' },
   { h: [15.8, 16.0], d: 12, a: [-59, 5, -142], b: [-68, 2.4, -134], la: [-90, 8.5, -109], lb: [-90, 9.5, -109], f: 58, t: 'The circle swing carried its six boats from a steel tower more than sixty feet high.' },
   { h: [17.2, 17.5], d: 13, on: 'scenic', t: 'L.A. Thompson’s Scenic Railway ran the whole length of 56th Street, with a brakeman aboard.' },
   { h: [18.9, 19.15], d: 13, a: [-236, 78, -290], b: [-236, 84, -276], la: [-700, 34, -430], lb: [-800, 40, -500], f: 50, t: 'From the captive balloon you could watch the sun go down over the bay and the Golden Gate.' },

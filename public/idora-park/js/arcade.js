@@ -8,9 +8,9 @@ import { lerp, RNG, TAU } from './util.js';
 const PI = Math.PI, OAK = 0x7a4a26, DARK = 0x4a2614, COLS = [0xb03a2a, 0xe8c25a, 0x3f7a86, 0xf0e8d6, 0x5f8a50, 0xd8848a, 0x7a4a86];
 
 /** The room in the frame of its front wall, in metres: x along the wall, z out to the walk, so that the room lies at minus z. Heights count from the park's datum. */
-export const ROOM = { x0: .17, x1: 4.38, z0: -.5, z1: -8, floor: .80, top: 3.72 };
-/** Its east wall runs along with the court, not quite square to the front. */
-export const east = (z) => ROOM.x1 + z * .028;
+export const ROOM = { x0: .17, x1: 4.38, x2: 6.15, zw: -3.05, z0: -.5, z1: -8, floor: .80, top: 3.72, door: [1.5, 5.9] };
+/** Its east wall runs along with the court, not quite square to the front. Behind zw the booths of the court take the last six feet of the width. */
+export const east = (z) => (z > ROOM.zw ? ROOM.x2 : ROOM.x1) + z * .028;
 /** The parts of a machine a hand or an eye has to find, in the machine's own frame: standing on the floor, its face at plus z. */
 export const MUTO = { eye: [0, 1.413, .229], crank: [.225, .98, .27], arm: .06, slot: [-.07, 1.04, .24], rest: [-.05, 1.155, .15], in: .27 };
 export const BAG = { top: 1.76, len: .34, z: .10, dial: [0, 2.03, -.02], in: .30 };
@@ -86,20 +86,20 @@ const BUILD = { muto, scale, cards, seer, bag, grip, piano };
 
 /** The room behind the arch. g stands in the frame of the front wall. */
 export function room(P, g) {
-  const { x0, z0, z1, floor: F, top: T } = ROOM, e0 = east(z0), e1 = east(z1); P.pennies = { m: g.M.slice() };
-  g.mat(L.PLANK, 0xb08c64); g.ao = .72; g.quad([x0, F, z0], [e0, F, z0], [e1, F, z1], [x0, F, z1]); g.quad([1.6, F, 0], [4.2, F, 0], [4.2, F, z0], [1.6, F, z0]); g.ao = 1; g.mat(L.TIMBER, 0x8a6a48).box(1.6, -.6, -.06, 4.2, F + .012, .03, 'kb');
-  g.ao = .55; g.mat(L.VGROOVE, 0xe8dcc0).quad([x0, T, z1], [e1, T, z1], [e0, T, z0], [x0, T, z0]); g.ao = 1;
+  const { x0, z0, z1, zw, floor: F, top: T, door: [d0, d1] } = ROOM, e0 = east(z0), e1 = east(z1), f1 = ROOM.x2 + zw * .028, ew = east(zw); P.pennies = { m: g.M.slice() };
+  g.mat(L.PLANK, 0xb08c64); g.ao = .72; g.quad([x0, F, z0], [e0, F, z0], [f1, F, zw], [x0, F, zw]); g.quad([x0, F, zw], [ew, F, zw], [e1, F, z1], [x0, F, z1]); g.quad([d0, F, 0], [d1, F, 0], [d1, F, z0], [d0, F, z0]); g.ao = 1; g.mat(L.TIMBER, 0x8a6a48).box(d0, -.6, -.06, d1, F + .012, .03, 'kb');
+  g.ao = .55; g.mat(L.VGROOVE, 0xe8dcc0).quad([x0, T, z1], [e1, T, z1], [ew, T, zw], [x0, T, zw]); g.quad([x0, T, zw], [f1, T, zw], [e0, T, z0], [x0, T, z0]); g.ao = 1;
   const wall = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az); g.push().move(ax, F, az).rotY(Math.atan2(-(bz - az), bx - ax)); g.ao = .62; g.mat(L.VGROOVE, 0x4f6a58).quad([0, 0, 0], [l, 0, 0], [l, 1.0, 0], [0, 1.0, 0], undefined, [.45, .45, .7, .7]); g.mat(L.PAINT, 0xeadbb8).quad([0, 1.0, 0], [l, 1.0, 0], [l, T - F, 0], [0, T - F, 0], undefined, [.72, .72, .55, .55]); g.ao = .8; g.mat(L.TIMBER, 0x8a5a34, 190).box(0, .98, 0, l, 1.05, .035, 'k').box(0, 0, 0, l, .14, .022, 'kb').box(0, T - F - .12, 0, l, T - F, .05, 'kt'); g.ao = 1; g.pop(); };
-  wall(x0, z0, x0, z1); wall(x0, z1, e1, z1); wall(e1, z1, e0, z0);
+  wall(x0, z0, x0, z1); wall(x0, z1, e1, z1); wall(e1, z1, ew, zw); wall(ew, zw, f1, zw); wall(f1, zw, e0, z0);
   const west = (z, d, fn) => g.push().move(x0 + d, F, z).rotY(PI / 2) && (fn(), g.pop()), EASTW = (z, d, fn) => g.push().move(east(z) - d, F, z).rotY(-PI / 2) && (fn(), g.pop()), north = (x, d, fn) => g.push().move(x, F, z1 + d) && (fn(), g.pop());
   const D = { muto: MUTO.in, bag: BAG.in, seer: SEER.in + .02, piano: .33, scale: .27, cards: .22, grip: .24 }; for (const [k, z, t, c] of WEST) west(z, D[k], () => BUILD[k](P, g, t, c)); for (const [k, z, t, c] of EAST) EASTW(z, D[k], () => BUILD[k](P, g, t, c)); for (const [k, x, t, c] of NORTH) north(x, D[k], () => BUILD[k](P, g, t, c));
   // a step for those who can't reach the hood
   west(WEST[3][1], MUTO.in, () => { g.mat(L.PLANK, 0x9a7048).box(-.24, 0, .42, .24, .20, .86, 'b'); }); EASTW(-1.42, .98, () => desk(P, g));
   west(-2.6, .0, () => { g.mat(L.PAINT, 0x5c1822).box(-1.72, 2.22, 0, 1.72, 2.64, .03, 'k'); sign(P, g, 'LIVING PICTURES  ·  TURN THE CRANK', -1.68, 2.25, 3.36, .36, .034, { bg: '#5c1822', fg: '#f0d890', border: '#d8b868' }); }); EASTW(-4.25, 0, () => sign(P, g, 'HOW STRONG ARE YOU?', -1.0, 2.50, 2.0, .26, .012, { bg: '#eadbb8', fg: '#5c1f16' })); north(2.3, 0, () => { g.mat(L.PAINT, 0x5c1822).box(-1.32, 2.02, 0, 1.32, 2.50, .03, 'k'); sign(P, g, 'ONE PENNY  ·  ONE LOOK', -1.28, 2.05, 2.56, .42, .034, { bg: '#5c1822', fg: '#f0d890', border: '#d8b868', glow: .2 }); });
-  bulbs(P, g, [x0 + .12, T - .16, z0 - .2], [x0 + .12, T - .16, z1 + .2], .42, { power: .03 }); bulbs(P, g, [e0 - .12, T - .16, z0 - .2], [e1 - .12, T - .16, z1 + .2], .42, { power: .03 }); bulbs(P, g, [x0 + .2, T - .16, z1 + .12], [e1 - .2, T - .16, z1 + .12], .42, { power: .03 }); for (const [x, z, p] of [[2.9, -1.35, 1.2], [2.2, -3.7, 1.4], [2.2, -6.3, 1.4]]) { globe(g, P.fit, x, 3.0, z, .15, { power: p, hang: .39 }); }
+  bulbs(P, g, [x0 + .12, T - .16, z0 - .2], [x0 + .12, T - .16, z1 + .2], .42, { power: .03 }); bulbs(P, g, [ew - .12, T - .16, zw], [e1 - .12, T - .16, z1 + .2], .42, { power: .03 }); bulbs(P, g, [ew - .1, T - .16, zw + .12], [f1 - .12, T - .16, zw + .12], .42, { power: .03 }); bulbs(P, g, [x0 + .2, T - .16, z1 + .12], [e1 - .2, T - .16, z1 + .12], .42, { power: .03 }); for (const [x, z, p] of [[3.4, -1.55, 1.4], [2.2, -3.7, 1.4], [2.2, -6.3, 1.4]]) { globe(g, P.fit, x, 3.0, z, .15, { power: p, hang: .39 }); }
   // where feet may go, and where not
-  const w = (x, z) => P.wxz(g, x, z), block = (a, b, c, d) => P.solid([w(a, b), w(c, b), w(c, d), w(a, d)]); P.walk([w(x0, z1), w(e1, z1), w(e0, z0), w(4.2, z0), w(4.2, .03), w(1.6, .03), w(1.6, z0), w(x0, z0)], F); block(x0 - .19, z1, x0, 0); P.solid([w(e0, 0), w(6.5, 0), w(6.28, z1), w(e1, z1)]);
-  block(x0, -6.25, x0 + .52, -.93); block(x0 + .52, WEST[3][1] - .24, x0 + .86, WEST[3][1] + .24); block(x0, z1, e1, z1 + .70); block(east(-3.6) - .62, -6.25, 4.4, -3.25); block(east(-1.42) - 1.24, -2.09, 4.4, -.52); for (const z of [-2.0, -4.2, -6.4]) P.shut.push([...w(2.2, z), 2.35]);
+  const w = (x, z) => P.wxz(g, x, z), block = (a, b, c, d) => P.solid([w(a, b), w(c, b), w(c, d), w(a, d)]); P.walk([w(x0, z1), w(e1, z1), w(ew, zw), w(f1, zw), w(e0, z0), w(d1, z0), w(d1, .03), w(d0, .03), w(d0, z0), w(x0, z0)], F); block(x0 - .19, z1, x0, 0); block(x0, z0, d0, z0 + .16); block(d1, z0, 6.5, z0 + .16); P.solid([w(e0, 0), w(6.5, 0), w(6.40, zw), w(f1, zw)]); P.solid([w(ew, zw), w(6.40, zw), w(6.28, z1), w(e1, z1)]);
+  block(x0, -6.25, x0 + .52, -.93); block(x0 + .52, WEST[3][1] - .24, x0 + .86, WEST[3][1] + .24); block(x0, z1, e1, z1 + .70); block(east(-3.6) - .62, -6.25, 4.4, -3.25); block(east(-1.42) - 1.24, -2.09, 6.2, -.52); for (const z of [-2.0, -4.2, -6.4]) P.shut.push([...w(2.2, z), 2.35]); P.shut.push([...w(4.9, -2.0), 1.6]);
 }
 
 // ---- the four booths ----------------------------------------------------------------------------------

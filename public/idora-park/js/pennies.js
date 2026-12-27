@@ -37,7 +37,7 @@ export function pennies(G) {
   const { P, nav } = G, r = G.r, F = new Frame({ m: P.pennies.m, l: 4.3, D: ROOM.z1 }), m1 = new M4(), m2 = new M4(), groups = G.groups ||= [];
   /** The frame of a machine against a wall: at() takes a point of the machine into the world, m does the same for a mesh, r is where somebody looks who stands before it. */
   const west = (z, d) => ({ at: (a, b, c) => F.at(ROOM.x0 + d + c, FL + b, z - a), m: F.M.clone().multiply(m1.makeRotationY(PI / 2).setPosition(ROOM.x0 + d, FL, z)), r: F.r + PI / 2 }), eastW = (z, d) => ({ at: (a, b, c) => F.at(east(z) - d - c, FL + b, z + a), m: F.M.clone().multiply(m1.makeRotationY(-PI / 2).setPosition(east(z) - d, FL, z)), r: F.r - PI / 2 }), north = (x, d) => ({ at: (a, b, c) => F.at(x + a, FL + b, ROOM.z1 + d + c), m: F.M.clone().multiply(m1.makeTranslation(x, FL, ROOM.z1 + d)), r: F.r });
-  const face = (a, b) => F.r + Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])), put = (kind, x, z, R, o, h = 0) => G.body(kind, ...F.at(x, FL + h, z), R, o), sees = (px, pz) => { const m = F.m, dx = px - m[9], dz = pz - m[11], x = m[0] * dx + m[2] * dz, z = m[6] * dx + m[8] * dz; return z > ROOM.z1 && x > ROOM.x0 && x < ROOM.x1 && z < .2 || z >= .2 && z < 5 && Math.abs(x - 2.9) < 1.1 + z * .35; };
+  const face = (a, b) => F.r + Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])), put = (kind, x, z, R, o, h = 0) => G.body(kind, ...F.at(x, FL + h, z), R, o), sees = (px, pz) => { const m = F.m, dx = px - m[9], dz = pz - m[11], x = m[0] * dx + m[2] * dz, z = m[6] * dx + m[8] * dz; return z > ROOM.z1 && x > ROOM.x0 && x < east(z) && z < .2 || z >= .2 && z < 5 && Math.abs(x - 3.7) < 2 + z * .35; };
   const say = (k, p, v, rate, at) => G.say(k, p, v, rate, at);
 
   // ---- the picture machines ----

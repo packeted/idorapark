@@ -110,6 +110,12 @@ Judgements worth knowing about:
 - **The midway.** The survey letters four of the booths and a drawing of 1910 the other two. What stands in them is typical of the
   time, not documented here: box ball after a photograph of 1910 and an advertisement of 1907, both from Indiana, a gallery with
   ducks on chains and pump rifles, a photographer's paper moon. The striker is an addition of mine.
+- **The walk round the amphitheatre and its gateway.** A postcard, the 1910 panorama and the photograph of the crowds (about 1912) agree on
+  the pillars, the booth and the steps to about a foot. They put the south wall of the raised walk about three metres farther out than the
+  broken line of the 1911 survey, and the walk follows them. How the steps of the south-west entrance look, the ways down to the seats, the
+  small lyres on the pillars and the backs of whatever is seen from one side only are guesses.
+- **The Tickler's foot.** The survey writes three feet there. The photograph of about 1912 shows the deck at shoulder height behind a kerb,
+  with broad steps, and it stands that way here. The lower half of those steps is hidden by hats in the picture, so their number is a guess.
 - **Penny Arcade.** The survey letters the whole wing "Concessions". Which hall was the arcade is a guess, and so is everything in it.
   The machines are of kinds in a guide by the Mills Novelty Company, Chicago, of about 1907 (its dearest set, for $5,000), without
   their makers' names. The picture machines are 75 in tall, 18 in wide, like one in The Henry Ford. The ball game with canvas cats is
@@ -142,7 +148,7 @@ Judgements worth knowing about:
   town from putting a second windmill where a landmark has built one. Shop signs share one painted sheet (`fit.js`).
 - `views.js`: the camera behind each photograph. A view can also set the light: `day` (the sun's declination), `haze` (soft
   shadows) and `ex` (exposure). `clear` keeps a stretch of street empty (through `KEEP` in `util.js`), `room` the space in front of the lens.
-- `park*.js`, `rides*.js`, `slide.js`, `bandstand.js`, `portal.js`, `lamps.js`: the grounds. All twelve rides can be ridden.
+- `park*.js`, `rides*.js`, `slide.js`, `bandstand.js`, `amph.js`, `portal.js`, `lamps.js`: the grounds. All twelve rides can be ridden.
 - `transit.js`, `cars.js`: streetcars and Key Route trains, stops, crossings. `player.js` lets a visitor ride or drive.
 - `fares.js`: people wait at the kerb, board when a car stops, pay, sit, and get off further on. They look before
   crossing, traffic stops for them, and a car waits a little for stragglers unless the visitor drives off early.
