@@ -23,7 +23,8 @@ function drugstore(g, h, D, S, { T: town, gy, wp }) {
   apron(g, [-6.5, 5.3], [6.5, 5.3], { gy, wp, T: town, base: 0 });
   const W = 6.5, F = 5.3, T = 12, ST = 0xdacdb2, CL = 0xe6ddc8, TR = 0x5e564a, P = [ST, TR, 0x43352a, 0xffffff], STONE = [L.CAST, 0xb9b3a6];
   // plain clapboard sides and back
-  sides(g, [[W, F], [W, -7.5], [3, -7.5], [3, -3.9], [-1.8, -3.9], [-1.8, -5.7], [-3.3, -5.7], [-3.3, -7.5], [-W, -7.5], [-W, F]], (l, i) => {
+  const V = W - .012; // the stone front laps over the ends of the clapboard
+  sides(g, [[V, F], [V, -7.5], [3, -7.5], [3, -3.9], [-1.8, -3.9], [-1.8, -5.7], [-3.3, -5.7], [-3.3, -7.5], [-V, -7.5], [-V, F]], (l, i) => {
     wall(g, L.CLAP, CL, l, -1, T); if (l > 1) g.mat(L.PAINT, TR).box(-.05, T - .12, -.05, l + .05, T + .06, .14, 'k');
     if (i === 0) for (const y of [6.25, 9.55]) win(g, 1.05, y, 1.15, .55, P, D, { mun: 5, rows: 1, meet: .02 });
     if (i === 0) for (const x of [7.6, 10.6]) for (const y of [4.7, 7.9]) win(g, x, y, .9, 1.6, P, D);

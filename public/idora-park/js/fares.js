@@ -1,9 +1,9 @@
 // Passengers. People wait at the kerb, walk out when a car stops for them, pay the conductor and find a seat, and get
 // off again further along. The same figures go round: whoever sits down joins the seated passengers that crowd.js looks
 // after, and whoever stands up is taken from them. Nobody appears or vanishes within sight of the visitor.
-import { Figures, Pose } from './people.js';
+import { Figures, Pose, seat, HIP } from './people.js';
 import { RNG, clamp, lerp, KEEP } from './util.js';
-const PI = Math.PI, DOOR = 6.38, PF = .82, FL = .98, HIP = .10;
+const PI = Math.PI, DOOR = 6.38, PF = .82, FL = .98;
 const WAIT = 0, OUT = 1, UP = 2, AISLE = 3, RISE = 4, STAND = 5, DOWN = 6, KERB = 7, LEAVE = 8, GONE = 9, COME = 10, BACK = 11;
 const STEPS = [[1.98, 0, DOOR], [1.24, .42, DOOR], [.62, PF, DOOR - .05]], PLATFORM = [[.62, PF, DOOR], [.12, PF, 6.02], [-.02, PF, 6.62], [.42, PF, 6.86]];
 const NEAR = 130, along = (P, u) => { const n = P.length - 1, t = clamp(u) * n, i = Math.min(n - 1, Math.floor(t)), k = t - i; return P[i].map((v, j) => lerp(v, P[i + 1][j], k)); };
@@ -42,7 +42,7 @@ export class Fares {
   /** Move inside a car along [x, y, z] points, facing the way of travel. */
   carry(f, p, ry) { f.lp = p; Figures.ride(f, f.c.m, p[0], p[1], p[2], ry); }
   toward(f, q, dt, v = 1.05) { const p = f.lp, dx = q[0] - p[0], dz = q[2] - p[2], d = Math.hypot(dx, dz); if (d < .05) { p[1] = q[1]; return true; } const st = Math.min(d, v * dt), k = st / d; p[0] += dx * k; p[1] += (q[1] - p[1]) * k; p[2] += dz * k; f.lr ??= 0; const R = Math.atan2(-dx, -dz); f.lr += Math.atan2(Math.sin(R - f.lr), Math.cos(R - f.lr)) * Math.min(1, dt * 7); f.ph += st * 3.7 / f.s; Pose.walk(f.a, f.ph, .75); this.carry(f, p, f.lr); return false; }
-  sitting(f, k, t) { const s = f.st, a = f.a, A = this.tmp; Pose.idle(a, t, f.sd); Pose.sit(A, t, f.sd); for (let i = 12; i < 24; i++) a[i] = lerp(a[i], A[i], k); const R = s[3] || 0; f.lr ??= 0; const ry = f.lr + Math.atan2(Math.sin(R - f.lr), Math.cos(R - f.lr)) * Math.min(1, k * 1.6); Figures.ride(f, f.c.m, lerp(Math.sign(s[0]) * .12, s[0], k), lerp(FL, s[1] + HIP - .92 * f.s, k), s[2], ry); }
+  sitting(f, k, t) { const s = f.st, a = f.a, A = this.tmp; Pose.idle(a, t, f.sd); if (!f.knee) seat(f, .475); Pose.sit(A, t, f.sd); Pose.knees(f, A); for (let i = 12; i < 24; i++) a[i] = lerp(a[i], A[i], k); const R = s[3] || 0; f.lr ??= 0; const ry = f.lr + Math.atan2(Math.sin(R - f.lr), Math.cos(R - f.lr)) * Math.min(1, k * 1.6); Figures.ride(f, f.c.m, lerp(Math.sign(s[0]) * .12, s[0], k), lerp(FL, s[1] + HIP - .92 * f.s, k), s[2], ry); }
   free(c) { const C = this.crowd, taken = new Set(); for (const f of C.carfolk) if (f.c === c && f.k !== undefined) taken.add(f.k); for (const f of this.list) if (f.c === c && f.k !== undefined) taken.add(f.k); if (C.me?.c === c && C.me.k !== undefined) taken.add(C.me.k); return c.seats.map((_, k) => k).filter(k => !taken.has(k)); }
   update(dt, t, cam, lv) {
     const { transit: T, crowd: C, r } = this, px = cam.position.x, pz = cam.position.z, ce = cam.matrixWorld.elements, seen = (x, z, near) => { const dx = x - px, dz = z - pz, d = Math.hypot(dx, dz); return d < near || (d < 75 && dx * -ce[8] + dz * -ce[10] > d * .25); }; this.eye = T.me; this.road.length = 0; const e = Math.min(.1, dt);
