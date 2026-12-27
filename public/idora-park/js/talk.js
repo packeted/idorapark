@@ -1,22 +1,22 @@
-// Who is talking near you: picks people close by who fit a conversation, turns them to each other and puts the words over the speaker's head.
+// Who is talking near you: picks people close by who fit a conversation, turns them to each other, lets them speak and puts the words over the speaker's head.
 import * as THREE from './three.js';
 import { clamp, lerp, smooth, segDist, inPoly } from './util.js';
 import { Figures } from './people.js';
 import { GUIDE, TOWN } from './guide.js';
 import { TALKS, CALLS, STREETS } from './lines.js';
+import { SPOKEN } from './spoken.js';
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), KIND = { m: 'man', w: 'woman', b: 'boy', g: 'girl' };
 /** Metres: near enough to overhear, near enough for a call, and too far to follow. */
 const NEAR = 6.5, SHOUT = 11, LOST = 13;
 /** Seconds a line stays up when nobody can be heard saying it: time to read it at an easy pace. */
 const reading = (s) => 1.1 + s.length * .056;
-/** The numbered streets as they are spoken. */
-const spoken = (s) => s.replace(/^(5|6)(\d)\w\w/, (_, t, n) => n === '0' ? 'Sixtieth' : (t === '5' ? 'Fifty-' : 'Sixty-') + ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][n]);
+const CALLED = Object.keys(STREETS);
 /** Head height above the feet, hat included. */
 const top = (f) => 1.84 * f.s + .1;
 
 export class Talk {
   constructor(app, player, root) {
-    Object.assign(this, { app, p: player, t: 0, wait: 2.5, cur: null, heard: {}, n: 0, on: true, called: null, turning: new Set(), v: new THREE.Vector3() });
+    Object.assign(this, { app, p: player, t: 0, wait: 2.5, cur: null, heard: {}, n: 0, on: true, called: null, voices: app.sound?.voices, turning: new Set(), v: new THREE.Vector3() });
     this.el = document.createElement('div'); this.el.id = 'talk'; this.el.setAttribute('aria-hidden', 'true'); root.prepend(this.el); this.cards = [0, 1, 2].map(() => { const e = document.createElement('p'); this.el.append(e); return { e, o: 0, want: 0, f: null, w: 0, h: 0 }; });
   }
   /** Everybody who is together with somebody: walking, on a bench, side by side at a ride, on the street, in the same car. Attendants stand alone. */
@@ -41,29 +41,31 @@ export class Talk {
   /** Somebody near and in sight who has not spoken for a while. */
   find() {
     const { app, p } = this, e = app.cam.matrixWorld.elements, px = e[12], pz = e[14], py = e[13] - 1.6, l = Math.hypot(e[8], e[10]) || 1, fx = -e[8] / l, fz = -e[10] / l, car = p.car; let best = null, bs = 1e9;
-    for (const g of this.groups || this.gather()) { const f = g.m[0], dx = f.x - px, dz = f.z - pz, d = Math.hypot(dx, dz), post = g.k === 'post'; if (d > (post ? SHOUT : f.co ? NEAR + 1.5 : NEAR) || (g.k === 'car' ? f.c !== car : car) || Math.abs(f.y - py) > 2 || this.t - g.at < (post ? 40 : 75) || g.m.some(q => !q.on)) continue; const see = (dx * fx + dz * fz) / (d || 1); if (see < .4) continue; if (!post && g.k !== 'car' && !this.clear(px, pz, f.x, f.z)) continue; const s = d * (1.5 - .5 * see) + Math.random() * 2 + (post ? 2.5 : 0); if (s < bs) { bs = s; best = g; } } return best;
+    for (const g of this.groups || this.gather()) { const f = g.m[0], dx = f.x - px, dz = f.z - pz, d = Math.hypot(dx, dz), post = g.k === 'post'; if (d > (post ? SHOUT : f.co ? NEAR + 1.5 : NEAR) || (g.k === 'car' ? f.c !== car : car) || Math.abs(f.y - py) > 2 || this.t - g.at < (post ? 40 : 75) || g.m.some(q => !q.on)) continue; const see = (dx * fx + dz * fz) / (d || 1); if (see < .4 && !(g.k === 'car' && this.app.sound.c && this.app.sound.on)) continue; if (!post && g.k !== 'car' && !this.clear(px, pz, f.x, f.z)) continue; const s = d * (1.5 - .5 * see) + Math.random() * 2 + (post ? 2.5 : 0); if (s < bs) { bs = s; best = g; } } return best;
   }
   /** Begin: they stop where they are and turn to each other. */
   begin(g) {
-    g.at = this.t; if (g.k === 'post') { const f = g.m[0], L = CALLS[f.post], i = f.said = ((f.said ?? Math.floor(Math.random() * L.length)) + 1) % L.length; this.cur = { g, who: { m: f }, l: ['m ' + L[i]], i: -1, t: .1, call: 1 }; return; }
-    const c = this.choose(g); if (!c) return; this.heard[c.id] = (this.heard[c.id] || 0) + 1; this.cur = { g, id: c.id, who: c.who, l: c.T.l, i: -1, t: .5 }; if (g.k === 'walk') (g.m[0].lead || g.m[0]).halt = 1; const all = Object.values(c.who); all.forEach((f, i) => { f.to = all[(i + 1) % all.length]; f.face = f.r; if (g.k === 'stand') { f.r0 ??= f.r; this.turning.add(f); } });
+    g.at = this.t; if (g.k === 'post') { const f = g.m[0], L = CALLS[f.post], i = f.said = ((f.said ?? Math.floor(Math.random() * L.length)) + 1) % L.length; const k = 'call-' + f.post; this.cur = { g, id: SPOKEN[k] ? k : k + (f.kind.name === 'man' ? '-m' : '-w'), who: { m: f }, l: ['m ' + L[i]], n: i, i: -1, t: .1, call: 1, slow: 1.5 }; this.voices.load(this.cur.id); return; }
+    const c = this.choose(g); if (!c) return; this.heard[c.id] = (this.heard[c.id] || 0) + 1; this.cur = { g, id: c.id, who: c.who, l: c.T.l, i: -1, t: .5, slow: 1.5 }; this.voices.load(c.id); if (g.k === 'walk') (g.m[0].lead || g.m[0]).halt = 1; const all = Object.values(c.who); all.forEach((f, i) => { f.to = all[(i + 1) % all.length]; f.face = f.r; if (g.k === 'stand') { f.r0 ??= f.r; this.turning.add(f); } });
   }
-  end(sec = 4 + Math.random() * 4) { const c = this.cur; if (!c) return; for (const f of Object.values(c.who)) { f.to = null; f.hy = f.hp = undefined; } if (c.g.k === 'walk') (c.g.m[0].lead || c.g.m[0]).halt = 0; this.cards[0].want = this.cards[1].want = 0; c.g.at = this.t; this.cur = null; this.wait = sec; }
+  end(sec = 4 + Math.random() * 4) { const c = this.cur; if (!c) return; for (const f of Object.values(c.who)) { f.to = null; f.hy = f.hp = undefined; } if (c.g.k === 'walk') (c.g.m[0].lead || c.g.m[0]).halt = 0; this.cards[0].want = this.cards[1].want = 0; this.voices.hush(0); this.voices.hush(1); c.g.at = this.t; this.cur = null; this.wait = sec; }
   /** The next line, or nothing more to say. */
   next() {
-    const c = this.cur; if (++c.i >= c.l.length) { this.end(); return; } const s = c.l[c.i], f = c.f = c.who[s[0]], text = s.slice(2), o = c.l[c.i + 1]?.[0], p = c.l[c.i - 1]?.[0]; c.to = c.who[o && o !== s[0] ? o : p] || null; c.t = reading(text); c.gap = .25; this.n++;
-    const [a, b] = this.cards, k = a.want ? b : a; a.want = b.want = 0; this.card(k, f, text, c.call ? SHOUT + 4 : LOST);
+    const c = this.cur; if (++c.i >= c.l.length) { this.end(); return; } const s = c.l[c.i], f = c.f = c.who[s[0]], text = s.slice(2), o = c.l[c.i + 1]?.[0], p = c.l[c.i - 1]?.[0]; c.to = c.who[o && o !== s[0] ? o : p] || null; c.said = this.voices.say(c.id, c.call ? c.n : c.i, f, c.mouth = this.n++ % 2, c.call ? 2.4 : undefined); c.t = c.said ? c.said + (o ? 0 : .5) : reading(text); c.gap = c.said ? Math.max(.28, .95 - c.said) : .25;
+    const [a, b] = this.cards, k = a.want ? b : a; a.want = b.want = 0; this.card(k, f, text, c.call ? SHOUT + 4 : LOST); k.keep = c.g.k === 'car';
   }
   card(k, f, text, far) { const e = k.e, r = document.createRange(); e.style.width = ''; e.textContent = text; r.selectNodeContents(e); e.style.width = Math.ceil(r.getBoundingClientRect().width) + 25 + 'px'; k.w = e.offsetWidth; k.h = e.offsetHeight; k.f = f; k.want = 1; k.far = far; }
   /** The conductor calls the stop the car is coming to, whoever else is talking. */
-  stops(dt) { const { p, app } = this, k = this.cards[2]; if (k.want && ((this.calling -= dt) <= 0 || p.car !== k.f.c)) k.want = 0; const c = p.car, s = c && c.k === 's' && !c.skip ? c.next : null; if (!s || s === this.called) return; const d = s.s - c.s; if (d > 62 || d < 6 || c.v < 1) return; const f = app.crowd.carfolk.find(f => f.c === c && f.crew === 1); this.called = s; if (!f) return; const text = STREETS[s.name] || spoken(s.name) + '!'; this.calling = reading(text) + .6; this.card(k, f, text, SHOUT + 4); k.keep = 1; }
+  stops(dt) { const { p, app } = this, k = this.cards[2]; if (k.want && ((this.calling -= dt) <= 0 || p.car !== k.f.c)) k.want = 0; const c = p.car, s = c && c.k === 's' && !c.skip ? c.next : null; if (!s || s === this.called) return; this.voices.load('stops'); const d = s.s - c.s; if (d > 62 || d < 6 || c.v < 1) return; const f = app.crowd.carfolk.find(f => f.c === c && f.crew === 1); this.called = s; if (!f) return; const text = STREETS[s.name]; this.calling = Math.max(reading(text), this.voices.say('stops', CALLED.indexOf(s.name), f, 2, 1.8)) + .6; this.card(k, f, text, SHOUT + 4); k.keep = 1; }
   /** Everything about the talk for this frame. Comes after the crowd has moved and before the picture is drawn. */
   update(dt, quiet) {
     this.t += dt; const { p, app } = this, c = this.cur, talk = (p.mode === 'walk' || p.mode === 'car' || p.mode === 'drive') && !quiet;
-    if (talk) this.stops(dt); else this.cards[2].want = 0; if (c) { const f = c.who[Object.keys(c.who)[0]], q = app.cam.position, d = Math.hypot(f.x - q.x, f.z - q.z), gone = Object.values(c.who).some(f => !f.on); if (!talk || gone || d > (c.call ? SHOUT + 4 : LOST) || (c.g.k === 'car' && p.car !== f.c)) { if (c.id && c.i < c.l.length / 2) this.heard[c.id]--; this.end(1.2); } else if ((c.t -= dt) <= 0) { if (c.gap > 0 && c.i < c.l.length - 1) { c.t = c.gap; c.gap = 0; } else this.next(); } }
+    if (talk) this.stops(dt); else this.cards[2].want = 0; if (c) { const f = c.who[Object.keys(c.who)[0]], q = app.cam.position, d = Math.hypot(f.x - q.x, f.z - q.z), gone = Object.values(c.who).some(f => !f.on); if (!talk || gone || d > (c.call ? SHOUT + 4 : LOST) || (c.g.k === 'car' && p.car !== f.c)) { if (!c.call && c.i < c.l.length / 2) this.heard[c.id]--; this.end(1.2); } else if ((c.t = this.timing(c, dt)) <= 0) { if (c.gap > 0 && c.i < c.l.length - 1) { c.t = c.gap; c.gap = 0; } else this.next(); } }
     else if (talk && (this.wait -= dt) <= 0) { this.wait = .35; if (Math.hypot(p.vx, p.vz) < 4) { const g = this.find(); if (g) this.begin(g); } }
     this.act(dt); for (const k of this.cards) this.put(k, dt);
   }
+  /** Seconds left of this line. The first one waits a moment for its recording; after that the voice sets the pace. */
+  timing(c, dt) { if (c.i < 0 && c.slow > 0 && this.voices.coming(c.id)) { c.slow -= dt; return Math.max(.02, c.t - dt); } const end = c.i === c.l.length - 1 ? .5 : 0; return c.said && c.gap ? Math.min(c.t - dt, this.voices.left(c.mouth) + end) : c.t - dt; }
   /** Bodies and heads: whoever speaks moves a hand, whoever listens looks at them. */
   act(dt) {
     const c = this.cur, cam = this.app.cam.position, t = this.t; if (c) { const lead = c.g.k === 'walk' && (c.g.m[0].lead || c.g.m[0]); if (lead && lead.wait < 1.2) lead.wait = 1.2; const all = Object.values(c.who), nav = this.app.nav; if (lead) for (const f of all) for (const o of all) { if (f === o || f === lead) continue; const dx = f.x - o.x, dz = f.z - o.z, l = Math.hypot(dx, dz) || 1; if (l < .86) { const X = f.x + dx / l * dt * .35, Z = f.z + dz / l * dt * .35; if (nav.free(f.x, f.z, X, Z)) { f.x = X; f.z = Z; } } }

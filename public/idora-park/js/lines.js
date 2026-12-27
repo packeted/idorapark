@@ -513,5 +513,19 @@ export const CALLS = {
   tickets: ['Tickets for the Social Whirl! Have your money ready, please!'],
 };
 
-/** The conductor, a little before each stop. Other stops are called by their own names. */
-export const STREETS = { 'Idora Park': 'Idora Park! All out for Idora Park!', '55th Street, Key Route crossing': 'Fifty-fifth Street! Change here for the Key Route and the city!' };
+/** What the conductor calls a little before each stop. */
+export const STREETS = {
+  'Alcatraz Avenue': 'Alcatraz Avenue!',
+  '62nd Street': 'Sixty-second Street!',
+  '60th Street': 'Sixtieth Street!',
+  '59th Street': 'Fifty-ninth Street!',
+  '58th Street': 'Fifty-eighth Street!',
+  '57th Street': 'Fifty-seventh Street!',
+  'Idora Park': 'Idora Park! All out for Idora Park!',
+  '56th Street': 'Fifty-sixth Street!',
+  '55th Street, Key Route crossing': 'Fifty-fifth Street! Change here for the Key Route and the city!',
+  '54th Street': 'Fifty-fourth Street!',
+  '53rd Street': 'Fifty-third Street!',
+  '51st Street': 'Fifty-first Street!',
+  'Claremont Avenue': 'Claremont Avenue!',
+};
