@@ -105,6 +105,14 @@ Judgements worth knowing about:
 - **Race-course station.** `course.js`. Plan from the survey, heights from the 1912 photograph and a postcard, which agree to about a hand's
   breadth. Only the strip in front of the track is roofed. The dark wall and the cabin behind the arches are in the photograph,
   but not what they were for. Guesses: the sign's colors, the place of the second stair, the inside of the shop, the lamps.
+- **Race course and Shattuck Avenue.** The 1912 photograph looks past the station across the course. It shows a dry, pale field inside
+  the track, a low kerb instead of a railing along Shattuck Avenue, white planks outside the north-west curve, dark boards at the finish
+  incline, and no lamps and no high fence. So the world has none there; the seven lamps stand where the photograph does not look, and
+  the fence is open wire, which is my guess.
+- **Board building across Shattuck Avenue.** `boards` in `landmarks.js`. In the same photograph a gable of plain upright boards closes the
+  view behind the course. Its foot falls on the west line of Shattuck Avenue to within a hand's breadth; it was about 73 ft wide, 22 ft
+  high at the eave and 27 ft at the ridge, and about 50 ft deep, judging by the strip of roof in view. The survey of April 1911 still
+  has a cottage there (5783-5793). Its use is unknown and its doors are a guess.
 - **Sideshow tent.** `sideshow.js`. Banners, their words, stripes, masts and the name along the foot are measured in the 1912 photograph. The
   tent's right half stood where the survey still has the end of the shooting gallery. Both are kept, because people play in the
   gallery, so the tent is turned about five degrees and passes the corner. Colors, inside and the talker's stand are guesses.
