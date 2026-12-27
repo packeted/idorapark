@@ -165,7 +165,7 @@ ${o.vBegin || ''}`, vNormal: o.vNormal,
   vec3 room=mix(vec3(.018,.015,.013),vec3(.05,.042,.034),(1.-w.y)*.6); vec3 cloth=vC.rgb*fold; alb=mix(room,cloth*.55,cur*.85); alb=mix(alb,mix(vec3(.62,.55,.40),vec3(.30,.36,.26),step(.6,fract(seed*5.1)))*.6,shade);
   winE=mix(vec3(.55,.30,.12)*(.55+.6*w.y),cloth*vec3(1.,.62,.30)*.55,cur*.75); winE=mix(winE,vec3(.70,.42,.18)*.8,shade)*step(1.-vL.y/255.,fract(seed*11.7+.13)); }
  diffuseColor.rgb=alb; ${o.fEnd || ''}`,
-    fRough: `float roughnessFactor=clamp(tb.z/max(gloss,.05),.06,1.); float metalnessFactor=tb.w; if(isWin){roughnessFactor=.07;metalnessFactor=0.;}`,
+    fRough: `float roughnessFactor=clamp(tb.z/max(gloss,.05),.06,1.); float metalnessFactor=tb.w*clamp(gloss*2.-1.,0.,1.); /* painted or weathered sheet, gloss below 128, hardly mirrors the sky */ if(isWin){roughnessFactor=.07;metalnessFactor=0.;}`,
     fNormal: `if(!isWin&&!isBulb){ vec2 nn=tb.xy*2.-1.; vec3 mapN=vec3(nn,sqrt(max(0.,1.-dot(nn,nn)))); normal=normalize(tbn(-vViewPosition,normal,vU)*mapN); }
  else if(isWin){ vec2 q=vWPos.xz*1.3+vWPos.y*1.9; normal=normalize(normal+.018*vec3(nz(q)-.5,nz(q+9.)-.5,0.)); }`,
     fEmis: `if(isBulb) totalEmissiveRadiance+=vC.rgb*(vL.y/255.)*(.04+9.*uLamp); else if(isWin) totalEmissiveRadiance+=winE*uLamp*.62; else totalEmissiveRadiance+=alb*(vL.y/255.)*1.5*uLamp;`,
