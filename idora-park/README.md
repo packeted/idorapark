@@ -22,7 +22,8 @@ sheet 293, 25% pixel (1490,1730), just south-east of the park; the park's middle
 
 ## Sources
 - Buildings, blocks, tracks, creek, ground levels: Sanborn Fire Insurance Map, Oakland, vol. 3, 1911
-  (Library of Congress, item sanborn00727_007), sheets 256-258, 274-277, 291-295, 302-306, 311.
+  (Library of Congress, item sanborn00727_007), sheets 253-260, 271-278, 281, 289-296, 301-307, 309-313, 332, 335.
+  A few houses that were new in 1912, and the church, from the edition of 1950 (sanborn00727_017).
 - Looks: photographs and postcards of 1905-1915. Seven are reproduced in `public/idora-park/photos/`. Six are public
   domain. The seventh, `house.jpg` (5965 Shattuck), is from a private copy, photographer unknown; the site's owner agreed to
   its use here in December 2026.
@@ -37,7 +38,13 @@ sheet 293, 25% pixel (1490,1730), just south-east of the park; the park's middle
 2. `georef.mjs`: one similarity transform per sheet, solved together (rms 0.27 to 1.23 m)
 3. `extract.mjs`: colour to material, footprints broken into rectangles
 4. `contact.mjs`: contact sheets; storeys and uses read by eye into `storeys.txt`
-5. `compile.mjs`: writes `public/idora-park/data/town.json`
+5. `compile.mjs`: writes `town.json` for the first 18 sheets
+
+`sheets2/` did the same for 21 sheets farther out: `georef2.mjs` places them on the first 18, `read.mjs` has the block corners, `merge.mjs`
+joins the traced buildings, `hand.mjs` holds what was read by eye (churches, tanks, ground levels, car lines, corrections), `rows.txt.mjs` the
+rows of shops. `build.mjs` adds all that to the first plan and writes `public/idora-park/data/town.json`; it takes the first plan's
+`town.json` as input (commit `d1e4dd8` has it). `mapsvg.mjs` draws the map that visitors see. Berkeley north of Alcatraz Avenue and the
+streets east of Hillegass Avenue are on no sheet used here, so the town there is made up.
 
 `305I` is the inset on sheet 305: blocks along Claremont Avenue that the surveyor moved to an empty corner of the sheet.
 `georef.mjs` puts them back where they belong.
@@ -51,9 +58,11 @@ Conjectural blocks carry `guess:1` in town.json.
 
 Judgements worth knowing about:
 - **Photographs.** `idora-park/workbench/dev/solve.js` finds the camera behind five of the photographs from points measured in both
-  picture and survey (rms 3 px of 1914 for the midway view, 7.5 px for the panorama). `views.js` holds the results. The midway
-  camera rests on the race-course station, a corner of the theatre and the height of ten people. It stood on the landing of the
-  theatre's stage exit, 6.2 m up. The same tool finds the cameras of the tinted postcards.
+  picture and survey (rms 7.5 px of 1914 for the panorama). `views.js` holds the results. The same tool finds the cameras of the tinted
+  postcards. The midway camera was solved a second time, because the first answer rested on things close by and put the far side of Shattuck
+  Avenue in the wrong place. It now rests on eighteen points on both sides of the avenue, among them the row of cottages at 58th Street and
+  two houses that are only on the 1950 edition of the survey, and meets them within about ten pixels. The photographer stood on the low roof
+  beside the theatre, 5.9 m up. Everything on the race course, the slide, the tent and the houses behind them was measured again with it.
 - **Which picture wins.** The scene is July 1912. The 1912 photographs win over the postcards, which are older, and over the survey of
   1911 where they differ. The Oakland Tribune's drawing of 1910 wins over postcards for the garden. What a postcard shows and the
   survey doesn't is left out: a pavilion at the corner of 56th Street, white booths beside the mall, a tower with a spiral slide.
@@ -94,7 +103,8 @@ Judgements worth knowing about:
   named in a newspaper of 1928 and in an undated list, not for 1912, so there is none.
 - **Circle Swing.** `swing.js`. Pagoda and power from the survey, the rest from two postcards. The boats' angle in flight and the height of
   the tower give 18 m of cable and a turn in nine and a half seconds. CIRCLE SWING over the gate, the candy stand and the
-  pagoda's door are guesses.
+  pagoda's door are guesses. The second one, the Flying Swing inside the race course, is 80 ft high with white canopies over a round
+  platform in the 1912 photograph. The platform's steps and its far side are guesses.
 - **The ground between the buildings.** `grounds.js`. The wall on Telegraph Avenue, the round lawns and the bears' pen follow the drawing of
   1910, which is free-hand, so they may be ten metres out. The steps behind the gate are on a postcard. The old wooden band stand
   is on another that doesn't say where it stood; no. 26 on the survey has its size and is open on all sides. The cave at no. 25
@@ -105,20 +115,34 @@ Judgements worth knowing about:
   shapes follow the photograph, but how far each fold stands out is an estimate. The chute ends where the survey, a year older, draws a
   round bulge; a narrow tongue the survey has beside it is not in the photograph and is left out. Guesses: the way round the back, that
   the cave is the way in, the passage and the stair inside, the far side, the colors, the words on the two boards, riding on mats.
-- **Race-course station.** `course.js`. Plan from the survey, heights from the 1912 photograph and a postcard, which agree to about a hand's
-  breadth. Only the strip in front of the track is roofed. The dark wall and the cabin behind the arches are in the photograph,
-  but not what they were for. Guesses: the sign's colors, the place of the second stair, the inside of the shop, the lamps.
+- **Race-course station.** `course.js`. Plan from the survey, measures from the 1912 photograph: four bays of eleven feet, eighteen feet deep, a
+  square ticket booth beside it. The floor and the track beside it climb about one foot in twenty-nine to the right under a level roof, so
+  that the cars roll off by themselves. Behind the platform the deck falls about one foot in seven, with dark lane rails. The survey's shop
+  stands under that deck and would stick up through it with the eight feet written there, so its walls follow the boards. The dark wall and the
+  cabin behind the arches are in the photograph, but not what they were for. The photograph shows no stair at the right end. Guesses: the
+  sign's colors, the little stand at the right, the way out, the inside of the shop, the lamps.
 - **Race course and Shattuck Avenue.** The 1912 photograph looks past the station across the course. It shows a dry, pale field inside
   the track, a low kerb instead of a railing along Shattuck Avenue, white planks outside the north-west curve, dark boards at the finish
   incline, and no lamps and no high fence. So the world has none there; the seven lamps stand where the photograph does not look, and
-  the fence is open wire, which is my guess.
-- **Board building across Shattuck Avenue.** `boards` in `landmarks.js`. In the same photograph a gable of plain upright boards closes the
-  view behind the course. Its foot falls on the west line of Shattuck Avenue to within a hand's breadth; it was about 73 ft wide, 22 ft
-  high at the eave and 27 ft at the ridge, and about 50 ft deep, judging by the strip of roof in view. The survey of April 1911 still
-  has a cottage there (5783-5793). Its use is unknown and its doors are a guess.
-- **Sideshow tent.** `sideshow.js`. Banners, their words, stripes, masts and the name along the foot are measured in the 1912 photograph. The
-  tent's right half stood where the survey still has the end of the shooting gallery. Both are kept, because people play in the
-  gallery, so the tent is turned about five degrees and passes the corner. Colors, inside and the talker's stand are guesses.
+  the fence is open wire, which is my guess. The fence on 58th Street is only breast-high at the Shattuck end, as in the picture.
+- **Board shed in the infield.** `boardShed` in `grounds.js`. In the same photograph a gable of plain upright boards closes the view behind the
+  station. It looks like a barn across the avenue, but its foot lies inside the track's west curve. The picture shows 33 ft of its front,
+  16 ft high at the left eave and 19 ft at the ridge. The station hides the rest, so its right end, its depth and the doors are guesses.
+  The survey of April 1911 has nothing there yet, and what it was for is not known.
+- **The houses behind the race course.** `across.js`. The photograph looks over 58th Street and Shattuck Avenue. Outlines from the survey, and
+  from the 1950 edition for three houses that were new; roof lines, windows, porches and which parts are light or dark were read off
+  the photograph line by line and agree within a few inches to a foot. The cottage beside the flats is on neither survey, so its place and
+  size come from the photograph alone. Colors, and every side the photograph doesn't show, are guesses. No. 5806 stands on a lot four to
+  five feet above the street: the photograph shows the bank, and today's ground heights (USGS lidar) agree (`bank()` in `world.js`).
+  Utility poles, the narrow cypress and the two fruit trees stand where the photograph has them. Above its roofs there are hardly any
+  trees, so those the world had invented there are gone (`bare` and `low` in `across.js`).
+- **Water towers.** The surveyor marks each tank with a circle in a square and writes how many feet up it stood. The first plan had
+  missed 24 of them on the first 18 sheets (`FOUND` in `tools/sheets2/hand.mjs`). Five windmills of the photograph stand on masts of their
+  own. Which of the other tanks had a windmill is on the survey too; the look of tanks, roofs and wheels is typical.
+- **Sideshow tent.** `sideshow.js`. Banners, their words, stripes, masts, the stage and the name along the foot are measured in the 1912
+  photograph. The tent's right half stands where the survey still has the end of the shooting gallery, so the gallery is fifteen feet
+  shorter than surveyed. It is kept because people play in it. At the edge of the picture a fourth banner begins; here the tent ends with
+  the third. Colors, the second name on the board and the inside are guesses.
 - **Mlle. Marzella and her cockatoos.** Her souvenir card is a studio portrait, so her dress and birds are documented and the rest is
   not: the place, the platform, the cloth behind her, the name board, the perch and the audience are guesses.
 - **Social Whirl.** `whirlhouse.js`, `whirl.js`. Name, round shape and the 14 ft to the eaves are the survey's. Walls, the two roofs and the board
@@ -157,7 +181,8 @@ Judgements worth knowing about:
   would hit a rider are left out (`sparing` and `room` in `kit.js`), and the levels of the crossings are mine.
 - **Theatre.** `theatre.js`. Plan and heights from the survey, looks from three postcards. The survey says wood frame, the postcards show
   brick. Brick is modelled and the card says so. The doors, the line under the name, the north side, the back and the looks of
-  the hose house, alarm box and transformer house behind it are guesses.
+  the hose house, alarm box and transformer house behind it are guesses. The back room and the transformer house stand 2.5 ft and
+  4.5 ft farther back than surveyed, because the 1912 photograph looks past both.
 - **Streetcars.** Bodies follow Oakland car 352 (St. Louis Car Co., 1911), which survives at the Western Railway
   Museum. The red comes from a tinted postcard. Double track the length of Shattuck, stop positions and headways are
   assumptions.
@@ -172,8 +197,10 @@ Judgements worth knowing about:
 - `app.js` builds everything in steps (so the page keeps painting), then `world(dt)` moves it and `draw()` renders.
   Three quality tiers; `tuner.js` picks one, then trades picture size and tier against the frame time and climbs back.
 - `mat.js`, `tex.js`: one material for the whole world, with procedural texture layers. No image textures.
-- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 1,947 surveyed buildings and 43 water towers, the rest filled in.
-  `LAND` in `landmarks.js` lists the 61 buildings made by hand by the position of their footprint, `bungalow.js` among them.
+- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 4,429 surveyed buildings and 131 water towers, the rest filled in.
+  `LAND` in `landmarks.js` lists the 199 buildings with a form of their own by the position of their footprint, `bungalow.js` among them:
+  shops and works from the tables in `stores.js` and `rows.js`, the others by hand. `LOOKS` in `across.js` gives an ordinary house a roof or
+  a wall that a photograph shows.
   Each gets the frame of the surveyed footprint (street front toward +z) and is called twice, for close up and for far away.
   Such a building can add its own walls, floors and steps, and keep poles, fences and trees off its walk. `T.towers` keeps the
   town from putting a second windmill where a landmark has built one. Shop signs share one painted sheet (`fit.js`).

@@ -1,4 +1,4 @@
-// The station of the Auto Race Course: a shelter on posts beside the raised track, with a boarded stair at either end.
+// The station of the Auto Race Course: a shelter on posts beside the raised track, with a boarded stair at its left end and the start ramp behind it.
 // Plan from the survey of 1911, heights from the photograph of 1912. There and on an older postcard the floor climbs to the right under a
 // level roof, about a foot and a half in all, which lets the cars roll off by themselves.
 import { L } from './mat.js';
