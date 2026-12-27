@@ -188,6 +188,13 @@ Judgements worth knowing about:
   the pillars, the booth and the steps to about a foot. They put the south wall of the raised walk about three metres farther out than the
   broken line of the 1911 survey, and the walk follows them. The steps beside the restaurant's bay are the survey's. How the steps of the south-west entrance look, the ways down to the seats, the
   small lyres on the pillars and the backs of whatever is seen from one side only are guesses.
+- **The stage.** `bandstand.js`, `makeBand` in `crowd.js`. The San Francisco Call of June 23, 1912 has the stage rebuilt for the opera season that opened
+  on June 28, nineteen days before the day of the visit. The only picture of it after that is from 1915, so the world shows that state: gable, towers, shell, lyre,
+  bells, bowls, beds and the seating of the band are measured in it. It also shows what stood behind: the round bay of the concessions, with a
+  pointed roof, and the twenty-foot hall, both on the 1911 survey and in the right place to about a foot. New against the survey are the two walls with
+  wide openings beside the stage, on the line of the raised walk's outer wall. No walk is to be seen there, so it stops seven metres from the stage;
+  that distance lies outside the picture and is a guess, like the insides of the two openings. The pale box on the front of the roof is in the photograph of the crowds (about 1912)
+  and not in that of 1915. Whether the band sat like this in 1912, and what the opera company set up on the stage, is not known.
 - **The Tickler's foot.** The survey writes three feet there. The photograph of about 1912 shows the deck at shoulder height behind a kerb,
   with broad steps, and it stands that way here. The lower half of those steps is hidden by hats in the picture, so their number is a guess.
 - **Penny Arcade.** The survey letters the whole wing "Concessions". Which hall was the arcade is a guess, and so is everything in it.
