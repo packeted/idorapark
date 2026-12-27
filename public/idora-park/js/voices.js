@@ -6,8 +6,8 @@ const REF = 1.5, ROLL = 1.05;
 
 export class Voices {
   constructor(sound) { this.s = sound; this.kept = new Map(); this.mouths = []; }
-  /** Two mouths for people who are talking to each other, one for the conductor. */
-  open() { const { c, master } = this.s; this.mouths = [0, 1, 2].map(() => { const n = c.createPanner(), g = c.createGain(); n.panningModel = 'HRTF'; n.distanceModel = 'inverse'; n.refDistance = REF; n.rolloffFactor = ROLL; n.maxDistance = 2000; g.connect(n).connect(master); return { n, g, f: null, src: null, end: 0 }; }); }
+  /** Two mouths for people who are talking to each other, one for the conductor, two for shouts from the Social Whirl. */
+  open() { const { c, master } = this.s; this.mouths = [0, 1, 2, 3, 4].map(() => { const n = c.createPanner(), g = c.createGain(); n.panningModel = 'HRTF'; n.distanceModel = 'inverse'; n.refDistance = REF; n.rolloffFactor = ROLL; n.maxDistance = 2000; g.connect(n).connect(master); return { n, g, f: null, src: null, end: 0 }; }); }
   /** Fetch a recording ahead of its first line. The last few stay in memory. */
   load(id) {
     const { c } = this.s; if (!c || !SPOKEN[id]) return; let k = this.kept.get(id); if (k && !k.bad) { this.kept.delete(id); this.kept.set(id, k); return; }

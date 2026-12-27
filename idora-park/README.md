@@ -78,7 +78,9 @@ Judgements worth knowing about:
   2.4 m up, because the ground falls away there. It also seems to draw a wall along the wing's south side; that stretch
   is left open, since there is no other way on to the skating floor. The bar and benches are guesses.
 - **Social Whirl.** Name, round shape and height are the survey's. The entrance, the spinning floor and its padded rim
-  are guesses.
+  are guesses, after the Human Roulette Wheel of 1907 on Coney Island. So are the people on it and the applause for the last
+  one: what I found about such wheels doesn't mention a prize. A ride called Social Whirl at Whitley Bay in England was a Virginia
+  Reel (rcdb.com/1952.htm), a sloping track with spinning cars; that wouldn't fit into Idora's round house with its 14 ft eaves.
 - **The midway.** The survey letters four of the booths and a drawing of 1910 the other two. What stands in them is typical of the
   time, not documented here: box ball after a photograph of 1910 and an advertisement of 1907, both from Indiana, a gallery with
   ducks on chains and pump rifles, a photographer's paper moon. The striker is an addition of mine.
@@ -115,6 +117,10 @@ Judgements worth knowing about:
 - `booths.js`, `games.js`, `gamesound.js`: the midway. `booths.js` builds what stands still; `games.js` has the people at play and
   everything that moves. Each game is a small script (a generator) that goes round and round, and `reach()` bends an arm until the
   hand is where it should be. A pose that the arms can't take shows in `check.mjs games`. `gamesound.js` computes the noises.
+- `whirl.js`: the company on the Social Whirl, eleven riders and a mother on the bench. They go through six rounds (`ROUNDS`), each with
+  its own talk and its own winner. Where somebody will come to rest is worked out before they let go, so that nobody slides into
+  anybody else, and on foot they find their way round those who sit on a small net of rings and spokes. A visitor who rides gets the
+  place next to the sailor. What they say is `WHIRL` and `CRIES` in `lines.js`, with a letter for each of them.
 - `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
 - `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
 - `sound.js`: synthesizes everything but the voices, the band and the carousel organ included. The crowd is a murmur mixed from

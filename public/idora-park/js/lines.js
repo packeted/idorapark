@@ -487,6 +487,52 @@ export const TALKS = {
     'W It goes past everything. That’s why I’m late.'] },
 };
 
+/**
+ * The company on the Social Whirl. Its members keep their voices, so a line begins with a letter that stands for one of them:
+ * J a sailor on leave, W Walter and G Grace, who are courting, P a father and D his small daughter Dolly, M Mae and F Flo from the
+ * telephone exchange, E Eddie and S Sam, R Ruth and L Ellen, N their mother on the bench, B the attendant. whirl.js has the rounds.
+ */
+export const WHIRL = {
+  // ---- before it starts
+  gale: ['J There’s nothing to it, miss. I’ve stood watch in a gale.', 'M And did you stay on?', 'J I’m here, aren’t I?', 'F Make the most of it, sailor.'],
+  middle: ['G Is this a good place?', 'W The best. It hardly moves in the middle.', 'G You said that about the rowboat.'],
+  gum: ['E You have to lick your hands. Then they stick.', 'S I put gum on my shoes.', 'E That’s cheating!', 'S That’s science.'],
+  skirts: ['M My good skirt, on a public floor!', 'F We’re polishing it for them. That’s why it’s so slippery.', 'M Then they ought to be paying us.'],
+  hand: ['D What do I do, Papa?', 'P Hold on to my hand, and sit still.', 'D And what do you do?', 'P I hold on to my hat.'],
+  chain: ['R You hold on to me, and I’ll hold on to you.', 'L That’s how we both went off last time.', 'R Then hold on to that boy.', 'L I’d sooner go off.'],
+  // ---- against the padding, while it still turns
+  rail: ['M What became of the gale?', 'J The ship had a rail.'],
+  moved: ['G It hardly moves, you said.', 'W It didn’t move. We did.'],
+  science: ['E How’s the science?', 'S It wants more gum.'],
+  hat: ['M How’s my hat?', 'F It’s on.', 'M Is it straight?', 'F It’s my hat.'],
+  red: ['D Papa, your face is all red.', 'P That’s the exercise.', 'D You only sat there.'],
+  wave: ['L You let go!', 'R I had to wave to Mama.', 'L What did Mama do?', 'R She shut her eyes.'],
+  // ---- when it has stopped
+  still: ['G Is it still turning?', 'W No. It’s stopped.', 'G Then it’s me.'],
+  trees: ['D Can we go again, Papa?', 'P Ask me when the trees stop.', 'D They have stopped.', 'P Not mine.'],
+  button: ['E Have you got another nickel?', 'S I’ve got a nickel and a button.', 'E Let’s see the button.'],
+  flour: ['W Did you see me? I never moved an inch.', 'G Neither does a sack of flour, Walter.'],
+  legs: ['F Can you stand up?', 'M I could if the floor would.'],
+  first: ['J I’ll go again if you will, miss.', 'M Oh, you’ll go. You’ll go first.'],
+  // ---- to a visitor who sits down between the sailor and Mae
+  me1: ['J First time? Sit close, and don’t grab hold of me. You’d only come along.'],
+  me2: ['M Sit here, won’t you? Before that sailor does.'],
+  me3: ['J You again? They’ll be charging you rent.'],
+  sea: ['J Well, now you’ve been to sea.'],
+  trunk: ['M You went off like a feather. I went off like a trunk.'],
+};
+/** What they shout while it turns. All in one recording. */
+export const CRIES = {
+  set: 'B All set? Here she goes!', fast: 'B You want it faster? Here’s faster!', easy: 'B Easy getting up, folks! The floor has stopped. It’s you that’s turning!',
+  lady: 'B Give the lady a hand, folks! She stayed on!', man: 'B Give the gentleman a hand, folks! He stayed on!', girl: 'B Give the little girl a hand, folks! She stayed on!', none: 'B Everybody off! The floor wins, folks!',
+  going: 'D It’s going! Papa, it’s going!', here: 'E Here we go!', my: 'M Oh! Oh, my!', steady: 'J Steady as she goes!', tight: 'N Ruth! Ellen! Hold on tight!',
+  faster: 'E Faster, mister! Faster!', dare: 'G Don’t you dare let go of me!', got: 'W I’ve got you! I’ve got you!', brake: 'P Where do they keep the brake?', who: 'F Who’s pushing?', hands: 'S Look! No hands!', slip: 'L I’m slipping! Ruth, I’m slipping!', whoa: 'P Whoa! Whoa, there!',
+  over: 'J Man overboard!', there: 'R There I go!', wait: 'L Wait for me!', solong: 'E So long, Sam!', come: 'S Hey! Come back here!', catch: 'M Catch me, Flo!', again: 'F Oh, not again!', hat: 'W My hat! My hat!', walter: 'G Walter! Walter!', below: 'P Look out below!', fly: 'D Papa! I’m flying!',
+  seat: 'J Is this seat taken?', pardon: 'W I beg your pardon, ma’am.', foot: 'F That’s my foot!', look: 'N I can’t look!', well: 'N Are you all right, girls?', right: 'R We’re all right, Mama!', more: 'S Let’s do that again!',
+  hang: 'E Hang on! Hang on!', letgo: 'S Let go, mister! Let go!', her: 'F Look at her! She’s still on!', him: 'F Look at him! He’s still on!', papa: 'D Don’t let go, Papa!', grace: 'W That’s the way, Grace!',
+  mine: 'G Look at me, Walter! I’m still on!', won: 'D I won! Papa, I won!', weight: 'P It’s all in the weight, folks!', told: 'W What did I tell you? The middle!',
+};
+
 /** What the attendants, the talker and the sellers call out, by their post. */
 export const CALLS = {
   talker: ['Step up, step up! Prince Randion, ladies and gentlemen! He shaves, he cuts hair, he threads a needle, and he’ll play you a tune!', 'Serpentina! See Serpentina! She’s here, she’s alive, and she’s on the inside!', 'One thin dime, folks, the tenth part of a dollar!'],

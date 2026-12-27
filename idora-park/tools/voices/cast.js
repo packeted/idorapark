@@ -34,6 +34,8 @@ export const CALLERS = {
   boxball: ['fenrir', 'alma'], photos: ['michael', 'iris'], lunch: ['puck', 'kore'], shooting: ['gus', 'june'], soda: ['frank', 'aoede'], cones: ['ned', 'jess'], popcorn: ['joe', 'sarah'], candy: ['art', 'bella'], tickets: ['roy', 'rose'],
 };
 export const CONDUCTOR = 'gus';
+/** The company on the Social Whirl, by its letters: see lines.js. */
+export const COMPANY = { J: 'roy', W: 'ned', P: 'carl', G: 'heart', M: 'jess', F: 'alma', E: 'tim', S: 'bud', R: 'dot', L: 'may', D: 'ivy', N: 'emma', B: 'gus' };
 
 /** The speller's alphabet turned into the one the voices learned from. */
 const LETTERS = [['ʔn', 'tᵊn'], ['ʔ', 't'], ['aɪ', 'I'], ['aʊ', 'W'], ['dʒ', 'ʤ'], ['eɪ', 'A'], ['tʃ', 'ʧ'], ['ɔɪ', 'Y'], ['əl', 'ᵊl'], ['ɚ', 'əɹ'], ['r', 'ɹ'], ['ɐ', 'ə'], ['ɬ', 'l'], ['zn̩t', 'zᵊnt'], ['dnt', 'dᵊnt'], ['oʊ', 'O'], ['ɜːɹ', 'ɜɹ'], ['ɜː', 'ɜɹ'], ['ɪə', 'iə'], ['ː', ''], ['ɾ', 'T'], ['ɹɹ', 'ɹ']];
@@ -46,5 +48,7 @@ export const sounds = (s) => { for (const [a, b] of [...LETTERS, ...APART, ...WO
 export const SAY = {
   'I asked about you.': 'I ˈæskt əbˌWt jˈu.', 'It’s my rule.': 'ɪts mˈI ɹˌul.', 'And me home with the mumps.': 'ænd mˈi hˈOm wɪð ðə mˈʌmps.', 'I’ve seen the variations. That’s the turkey trot.': 'Iv sˈin ðə vˌɛɹiˈAʃənz. ðˈæts ðə tˈɜɹki tɹˌɑt.',
   'You vote how you like, Albert. I’ll do the same.': 'ju vˈOt hˌW jˈu lˌIk, ˈælbəɹt. ˈIl dˌu ðə sˈAm.', 'So do you, and nobody pays a dime to watch.': 'sˌO dˌu jˈu, ænd nˈObɑdi pˈAz ə dˈIm tə wˈɑʧ.', 'I want to be him.': 'I wˈɔnt tə bi hˈɪm.', 'That’s because of you.': 'ðæts bɪkˈʌz əv jˈu.',
+  'Then it’s me.': 'ðˈɛn ɪts mˈi.', 'It didn’t move. We did.': 'ɪt dˈɪdᵊnt mˈuv. wˈi dɪd.', 'It’s my hat.': 'ɪts mˈI hˌæt.', 'And what do you do?': 'ænd wʌt dˌu jˈu dˌu?', 'I could if the floor would.': 'I kˈʊd ɪf ðə flˈɔɹ wʊd.', 'Not mine.': 'nˈɑt mˈIn.',
+  'Easy getting up, folks! The floor has stopped. It’s you that’s turning!': 'ˈizi ɡˌɛTɪŋ ˈʌp, fˈOks! ðə flˈɔɹ həz stˈɑpt. ɪts jˈu ðæts tˈɜɹnɪŋ!',
   'What is it, whist?': 'wˌʌt ˈɪz ɪt, wˈɪst?', 'That he should have seen the finish.': 'ðæt hi ʃˈʊd əv sˈin ðə fˈɪnɪʃ.', 'I expect hers was easier to see.': 'I ɛkspˈɛkt hˈɜɹz wʌz ˈiziəɹ tə sˈi.',
 };

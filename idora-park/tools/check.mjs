@@ -1,5 +1,5 @@
 // Runs the world in headless Chrome and checks that it still holds together. About 45 seconds.
-//   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot run town porch rides traffic crowd fares talk voices cars games
+//   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot run town porch rides traffic crowd fares talk voices cars games whirl
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
@@ -129,6 +129,20 @@ async function games() {
   for (let i = 0; i < 9; i++) G.update(1 / 30, G.t, cam, 1, 0, 5); for (const z of G.zones) if (z.open || z.bodies.some(b => b.f.on) || z.posts.some(p => p[2])) bad.add(z.id + ' plays on after closing time');
   return [!bad.size, bad.size ? [...bad].slice(0, 6).join('; ') : `${G.zones.length} games, ${G.people.length} players: ${n.crack} shots, ${n.ping + n.clay + n.bell} hits, ${n.pins} times pins, ${n.whack} blows, ${n.gong} up to the gong, ${n.poof} photographs; hands off by 3 cm at most ${(off * 100).toFixed(1)} % of the time; ${Object.keys(S.b).length} noises`];
 }
+/** Sixteen rounds on the Social Whirl and five with a visitor: nobody goes through the padding or through anybody else, nobody jumps, everybody finds a place again, and all there is to say gets said. */
+async function whirl() {
+  const { WHIRL, CRIES } = await import('/js/lines.js'), { SPOKEN } = await import('/js/spoken.js'), C = idora.app.whirl, R = C.ride, cam = { matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, C.x + 6, C.y + 1.7, C.z, 1] } }, bad = new Set(), said = new Set(), cried = new Set(), was = new Map(), D = 1 / 30; let talk = 0, near = 9, who = '', slips = 0, close = 0, n = 0, long = 0;
+  const low = q => q.st === 'sit' || q.st === 'slip' || q.st === 'rim', step = () => {
+    C.near = true; C.update(D, 0, cam, 14.5, 1); n++; if (C.want && !C.saying) { const w = C.take(); said.add(w.id); const l = SPOKEN[w.id].at(-1); talk = l[0] + l[1] + 1; } else if (C.saying && (talk -= D) <= 0) C.saying.done(); for (const c of C.cries.splice(0)) cried.add(c.k);
+    for (const q of C.crew) { const f = q.f, o = was.get(q); if (![f.x, f.y, f.z, f.r].every(isFinite) || !f.a.every(isFinite)) bad.add(q.id + ' is lost'); if (o) { const v = Math.hypot(f.x - o.x, f.z - o.z) / D, top = q.st === 'slip' || (q.st === 'sit' && R.w) ? 7 : q.st === 'rim' ? 2.6 : 1.6; if (v > top) bad.add(`${q.id} jumps at ${v.toFixed(1)} m/s (${o.st} to ${q.st})`); if (Math.abs(f.y - o.y) / D > 2.6) bad.add(`${q.id} drops (${o.st} to ${q.st})`); if (o.st !== 'slip' && q.st === 'slip') slips++; } was.set(q, { x: f.x, y: f.y, z: f.z, st: q.st });
+      if (q.r + (low(q) || q.st === 'rise' ? .125 * f.s : .19) > 4.40) bad.add(`${q.id} is in the padding (${q.st}, ${q.r.toFixed(2)})`); }
+    for (let i = 0; i < C.crew.length; i++) for (let j = i + 1; j < C.crew.length; j++) { const a = C.crew[i], b = C.crew[j], d = Math.hypot(a.f.x - b.f.x, a.f.z - b.f.z), min = .20 * (a.f.s + b.f.s); if (d < min * 1.15) close++; if (d - min < near) { near = d - min; who = `${a.id} ${a.st} and ${b.id} ${b.st}, ${(d * 100).toFixed(0)} cm in round ${C.round}`; } } };
+  for (let k = 0; k < 16; k++) { const at = C.round; let i = 0; while (C.round === at && i++ < 4500) step(); long = Math.max(long, i * D); if (i >= 4500) { bad.add(`round ${at} never ends: ${R.phase} ${C.stage} ${C.all.filter(q => q.st !== 'sit').map(q => q.id + ' ' + q.st).join()}`); break; } }
+  const plain = slips; let ride = 0; for (let k = 0; k < 5; k++) { was.clear(); C.board(); let i = 0; while (!R.home && i++ < 3600) step(); ride = Math.max(ride, i * D); if (!R.home) bad.add('the visitor is never let off'); was.clear(); C.leave(); for (let j = 0; j < 300; j++) step(); }
+  for (const k in WHIRL) if (!said.has('whirl-' + k)) bad.add('never said: ' + k); for (const k in CRIES) if (!cried.has(k)) bad.add('never shouted: ' + k); if (near < -.03) bad.add('through each other: ' + who); if (long > 110 || ride > 75) bad.add(`${long.toFixed(0)} s a round, ${ride.toFixed(0)} s a ride`);
+  for (let i = 0; i < 9; i++) C.update(D, 0, cam, 2, 0); if (C.all.some(q => q.f.on)) bad.add('they ride on after closing time');
+  return [!bad.size, bad.size ? [...bad].slice(0, 8).join('; ') : `${plain} slid off in 16 rounds of up to ${long.toFixed(0)} s, ${said.size} talks and ${cried.size} shouts, closest: ${who}; a visitor's ride takes ${ride.toFixed(0)} s`];
+}
 /** Seven simulated minutes at the stops: people wait, board, ride and get off again. */
 function fares() {
   const A = idora.app, F = A.fares, T = A.transit; let bad = 0, on = 0, off = 0, hold = 0; const was = new Map(), held = new Map(); T.me = null; A.crowd.solidMe = false; A.cam.position.set(-286, A.W.terr(-286, -196) + 1.7, -196); for (let i = 0; i < 12600; i++) { A.hour = 14.5; A.world(1 / 30); T.events.length = 0; for (const f of F.list) { const m = was.get(f); if (m !== f.m) { if (m === 2) on++; if (m === 6) off++; was.set(f, f.m); } if (!isFinite(f.x + f.z)) bad++; } for (const c of T.cars) if (c.k === 's') { const t = c.v < .02 ? (held.get(c) || 0) + 1 / 30 : 0; held.set(c, t); hold = Math.max(hold, t); } }
@@ -145,7 +159,7 @@ async function files() {
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
 }
 
-const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['fares', fares], ['talk', talk], ['voices', voices]];
+const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['whirl', whirl], ['fares', fares], ['talk', talk], ['voices', voices]];
 const want = process.argv.slice(2), todo = JOBS.filter(j => !want.length || want.includes(j[0])); for (const j of todo) if (j[0] === 'voices') j.push(await recorded());
 const server = spawn(process.execPath, [path.join(here, 'serve.mjs'), PORT], { stdio: 'ignore' }), t0 = Date.now(); let failed = 0;
 const run = ([name, fn, ...args]) => new Promise(done => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idora-')), js = `(async()=>JSON.stringify(await (${fn})(${args.map(a => JSON.stringify(a)).join(',')})))()`, p = spawn(process.execPath, [path.join(here, 'shot.mjs'), dir, `http://localhost:${PORT}/index.html?q=light`, dir, '-', '960', '600'], { env: { ...process.env, ...(name === 'start' ? { BLOCK: '*cdn.jsdelivr.net*' } : name === 'voices' ? { AUDIO: '1' } : {}) } }); let out = '';
