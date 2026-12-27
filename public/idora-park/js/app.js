@@ -76,7 +76,7 @@ export class App {
   /** Fit the drawing buffer to the element, within the tier's budget and the current adaptive scale. A phone's screen is small and fine, so it gets more dots to the inch. */
   resize() {
     const c = this.canvas, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight, q = this.q || TIERS[this.tier]; let k = Math.min(devicePixelRatio || 1, w * h < 5e5 ? Math.max(q.dpr, 1.8) : q.dpr) * this.scale; k = Math.min(k, Math.sqrt(q.px * 1e6 / (w * h))); const W = Math.max(64, Math.round(w * k)), H = Math.max(64, Math.round(h * k));
-    this.r.setSize(W, H, false); this.post?.size(W, H); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.bw = W; this.bh = H; if (this.fit?.bulbs?.mat) this.fit.bulbs.mat.uniforms.H.value = H; Wires.mat.uniforms.res.value.set(W, H);
+    this.r.setSize(W, H, false); this.post?.size(W, H); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.bw = W; this.bh = H; if (this.fit?.bulbs?.mat) this.fit.bulbs.mat.uniforms.H.value = H; Wires.mat.uniforms.res.value.set(W, H); G.uRes.value.set(W, H);
   }
   /** Move the world on by dt seconds. The camera must already be placed. */
   world(dt, all) {

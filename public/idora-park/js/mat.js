@@ -8,7 +8,7 @@ export const CASC = 4, MOVING = 6;
 /** Uniforms every material shares by reference. */
 export const G = {
   uTime: { value: 0 }, uWind: { value: new V4(.8, .35, 1, 0) }, uNight: { value: 0 }, uLamp: { value: 0 }, uWet: { value: 0 },
-  uSunDir: { value: new V3(0, 1, 0) }, uTerr: { value: new Float32Array(10) },
+  uRes: { value: new THREE.Vector2(1600, 900) }, uSunDir: { value: new V3(0, 1, 0) }, uTerr: { value: new Float32Array(10) },
   skyT: { value: null }, fogP: { value: new V4(1.2e-4, .004, 0, 1) },
   csmM: { value: [0, 1, 2, 3].map(() => new THREE.Matrix4()) }, csmI: { value: [0, 1, 2, 3].map(() => new V4()) },
   csmT0: { value: null }, csmT1: { value: null }, csmT2: { value: null }, csmT3: { value: null },
@@ -131,7 +131,7 @@ export function uberMaterial(o = {}) {
  vC.rgb*=instanceColor;
 #endif
 ${o.vBegin || ''}`, vNormal: o.vNormal,
-    fPars: `precision highp sampler2DArray; uniform sampler2DArray tA; uniform sampler2DArray tB; varying vec4 vC; flat varying vec4 vL; varying vec2 vU; uniform float uLamp; ${TERR}${TBN}`,
+    fPars: `precision highp sampler2DArray; uniform sampler2DArray tA; uniform sampler2DArray tB; varying vec4 vC; flat varying vec4 vL; varying vec2 vU; uniform float uLamp; ${TERR}${TBN}${o.fPars || ''}`,
     fMap: /* glsl */`
  float K=floor(vL.x+.5); vec2 uvT=vU; vec4 ta=texture(tA,vec3(uvT,K)), tb=texture(tB,vec3(uvT,K));
  if(K==${L.LATTICE}.&&ta.a<.5) discard;
@@ -154,7 +154,7 @@ ${o.vBegin || ''}`, vNormal: o.vNormal,
   float cur=smoothstep(open-.05,open+.05,side+.10*sin(w.y*5.+seed*9.)); float shade=step(1.-mix(.12,.62,fract(seed*3.7)),w.y);
   vec3 room=mix(vec3(.018,.015,.013),vec3(.05,.042,.034),(1.-w.y)*.6); vec3 cloth=vC.rgb*fold; alb=mix(room,cloth*.55,cur*.85); alb=mix(alb,mix(vec3(.62,.55,.40),vec3(.30,.36,.26),step(.6,fract(seed*5.1)))*.6,shade);
   winE=mix(vec3(.55,.30,.12)*(.55+.6*w.y),cloth*vec3(1.,.62,.30)*.55,cur*.75); winE=mix(winE,vec3(.70,.42,.18)*.8,shade)*step(1.-vL.y/255.,fract(seed*11.7+.13)); }
- diffuseColor.rgb=alb;`,
+ diffuseColor.rgb=alb; ${o.fEnd || ''}`,
     fRough: `float roughnessFactor=clamp(tb.z/max(gloss,.05),.06,1.); float metalnessFactor=tb.w; if(isWin){roughnessFactor=.07;metalnessFactor=0.;}`,
     fNormal: `if(!isWin&&!isBulb){ vec2 nn=tb.xy*2.-1.; vec3 mapN=vec3(nn,sqrt(max(0.,1.-dot(nn,nn)))); normal=normalize(tbn(-vViewPosition,normal,vU)*mapN); }
  else if(isWin){ vec2 q=vWPos.xz*1.3+vWPos.y*1.9; normal=normalize(normal+.018*vec3(nz(q)-.5,nz(q+9.)-.5,0.)); }`,

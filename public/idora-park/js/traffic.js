@@ -69,5 +69,5 @@ export class Traffic {
     }
     for (const [k, m] of Object.entries(this.inst)) { m.count = (cnt[k] ?? -1) + 1; m.instanceMatrix.needsUpdate = m.count > 0; m.visible = m.count > 0; } for (const [k, m] of Object.entries(this.wh)) { m.count = (wc[k] ?? -1) + 1; m.instanceMatrix.needsUpdate = m.count > 0; m.visible = m.count > 0; }
   }
-  trainAt(x) { const T = this.transit; for (const id of ['s55+', 's55-']) for (const c of T.lanes[id].cars) { if (c.lead) continue; const e = c.m.elements, dir = id === 's55+' ? 1 : -1, d = (x - e[12]) * dir; if (d < 100 && d > -62 && (c.v > .5 || d < 24)) return true; } return false; }
+  trainAt(x) { const T = this.transit; for (const id of ['s55+', 's55-']) for (const c of T.lanes[id].cars) { if (c.lead) continue; const e = c.m.elements, dir = id === 's55+' ? 1 : -1, d = (x - e[12]) * dir; if (d < 100 && d > -50 && (c.v > .5 || d < 18)) return true; } return false; }
 }
