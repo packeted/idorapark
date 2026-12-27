@@ -16,7 +16,7 @@ const BRICK = 0x90695c, TERRA = 0xefe6d2, GREY = 0xcfc8ba, SASH = 0xe9e2cf, GATE
 function pierced(g, x0, y0, x1, y1, H, z = 0, deep = 0) {
   const ys = [...new Set([y0, y1, ...H.flatMap(h => [h[1], h[3]])])].filter(y => y >= y0 && y <= y1).sort((a, b) => a - b);
   for (let i = 0; i < ys.length - 1; i++) for (const [a, b] of spans(x0, x1, (ys[i] + ys[i + 1]) / 2, H)) rect(g, a, ys[i], b, ys[i + 1], z);
-  if (!deep) return; const e = z - deep; g.ao = .7; for (const [a, b, c, d] of H) { if (b < y0 - .01 || d > y1 + .01) continue; g.quad([a, b, z], [a, b, e], [a, d, e], [a, d, z]); g.quad([c, b, e], [c, b, z], [c, d, z], [c, d, e]); g.quad([a, b, z], [c, b, z], [c, b, e], [a, b, e]); g.quad([a, d, e], [c, d, e], [c, d, z], [a, d, z]); } g.ao = 1;
+  if (!deep) return; const e = z - deep; g.ao = .7; for (const [a, b, c, d] of H) { if (b < y0 - .01 || d > y1 + .01) continue; g.quad([a, b, z], [a, b, e], [a, d, e], [a, d, z]); g.quad([c, b, e], [c, b, z], [c, d, z], [c, d, e]); g.quad([a, b + .004, z], [c, b + .004, z], [c, b + .004, e], [a, b + .004, e]); g.quad([a, d + .004, e], [c, d + .004, e], [c, d + .004, z], [a, d + .004, z]); } g.ao = 1;
 }
 /** The stretches of wall left at height y. */
 function spans(x0, x1, y, H) { const o = []; let x = x0; for (const h of H.filter(h => h[1] < y && h[3] > y).sort((a, b) => a[0] - b[0])) { if (h[0] > x + 1e-4) o.push([x, h[0]]); x = Math.max(x, h[2]); } if (x < x1 - 1e-4) o.push([x, x1]); return o; }
@@ -51,12 +51,12 @@ function front(g, S, D) {
   // name band, cornice and the stepped gable of the parapet
   g.box(-7.8, Y.frieze, -.1, 7.8, 13.1, .05, 'k'); g.push(); for (const s of [-1, 1]) g.at(s * 6.5, 12.72, .05, 0, g => g.rotX(PI / 2).lathe([[.2, 0], [.17, .06], [.06, .09]], 14)); g.pop();
   if (S) S.on(g, S.art('washington', 1180, 72, (c, w, h) => { c.fillStyle = '#e6dcc6'; c.fillRect(0, 0, w, h); c.font = `600 ${h * .8}px Georgia, "Times New Roman", serif`; c.textBaseline = 'middle'; c.textAlign = 'center'; const T = [...'WASHINGTON  SCHOOL'], k = w / (T.length + .4); T.forEach((l, i) => { const x = (i + .7) * k; c.fillStyle = '#6f6552'; c.fillText(l, x + 2, h * .54 + 2); c.fillStyle = '#a3977e'; c.fillText(l, x, h * .54); }); }), -5.2, 12.41, 10.4, .63, .06);
-  g.mat(L.BRICK, BRICK).box(-3.42, Y.top, -.5, 3.42, 15.25, .04, 'b'); g.box(-1.8, 15.25, -.5, 1.8, 15.85, .04, 'b'); g.mat(L.CAST, 0x9a7a6a).box(-3.46, 15.25, -.54, 3.46, 15.31, .08); g.box(-1.84, 15.85, -.54, 1.84, 15.91, .08, 'b');
+  g.mat(L.BRICK, BRICK).box(-3.42, Y.top, -.5, 3.42, 15.25, .055, 'b'); g.box(-1.8, 15.25, -.5, 1.8, 15.85, .055, 'b'); g.mat(L.CAST, 0x9a7a6a).box(-3.46, 15.25, -.54, 3.46, 15.31, .08); g.box(-1.84, 15.85, -.54, 1.84, 15.91, .08, 'b');
   // the gate, and behind it the stairs up to the school floor
   const q = -.28; g.mat(L.VGROOVE, GATE, 90); rect(g, -a, foot, a, 3.84, q); g.mat(L.PAINT, GATE, 90); if (D) for (const s of [-1, 1]) { for (const [x0, x1, y0, y1] of [[.02, .16, foot, 3.84], [a - .14, a, foot, 3.84], [.02, a, foot + .02, foot + .2], [.02, a, 2.6, 2.74], [.02, a, 3.7, 3.88]]) g.box(s > 0 ? x0 : -x1, y0, q, s > 0 ? x1 : -x0, y1, q + .05, 'k'); g.mat(L.STEEL, 0x8a8478).sphere(s * .1, 2.68, q + .09, .045, 8, 6); g.mat(L.PAINT, GATE, 90); }
   if (!D) { g.mat(L.PAINT, 0x5a5346); flat(g, [[-a, 3.84], [a, 3.84], ...arc(a, 3.84).slice(1, -1).reverse()], undefined, q - .02); return; }
   g.mat(L.STUCCO, 0xe9e1cc); for (let i = 0; i < I.length - 1; i++) { const [p, r] = [I[i], I[i + 1]]; g.quad([p[0], p[1], -.3], [p[0], p[1], -7.4], [r[0], r[1], -7.4], [r[0], r[1], -.3], undefined, [.8, .4, .4, .8]); } g.ao = .5; flat(g, [[-a, Y.floor], [a, Y.floor], ...arc(a, Y.floor).slice(1, -1).reverse()], undefined, -7.4); g.ao = .6;
-  g.mat(L.PAINT, 0x4d3828); rect(g, -.95, Y.floor, .95, 6.3, -7.37); g.mat(L.WINDOW, 0xd9d2bb); g.glow = 40; for (const s of [-1, 1]) rect(g, s > 0 ? .12 : -.82, 5, s > 0 ? .82 : -.12, 6.15, -7.35); g.glow = 0; g.mat(L.CONC, GREY); for (let i = 0; i < 14; i++) g.box(-a, foot, i < 13 ? -1.2 - i * .28 : -7.4, a, foot + (i + 1) * (Y.floor - foot) / 14, -.92 - i * .28, 'kblr'); g.box(-a, foot - .1, -.95, a, foot, .1, 'kb'); g.ao = 1;
+  g.mat(L.PAINT, 0x4d3828); rect(g, -.95, Y.floor, .95, 6.3, -7.37); g.mat(L.WINDOW, 0xd9d2bb); g.glow = 40; for (const s of [-1, 1]) rect(g, s > 0 ? .12 : -.82, 5, s > 0 ? .82 : -.12, 6.15, -7.35); g.glow = 0; g.mat(L.CONC, GREY); for (let i = 0; i < 14; i++) g.box(-a, foot, i < 13 ? -1.2 - i * .28 : -7.4, a, foot + (i + 1) * (Y.floor - foot) / 14, -.92 - i * .28, 'kblr'); g.box(-a, foot - .1, -.95, a, foot + .003, .1, 'kb'); g.ao = 1;
 }
 export function washington(g, h, D, S, { T, gy, wp, y }) {
   const y0 = gy(WEST, 0), hole = (c, w, y0, y1) => [c - w / 2, y0, c + w / 2, y1], both = (c, w) => [hole(c, w, Y.s1, Y.h1), hole(c, w, Y.s2, Y.h2), hole(c, w * .8, 1.72, 3.42)]; g.push().move(0, y0, 0);
@@ -72,4 +72,4 @@ export function washington(g, h, D, S, { T, gy, wp, y }) {
 }
 /** The front steps: how far each one starts and ends from the wall, and its height. */
 const RUN = Array.from({ length: 8 }, (_, i) => [0, 1.35 + i * .36, ARCH.foot * (8 - i) / 8]).reverse();
-function steps(g) { g.mat(L.CONC, 0xeae3d4); for (const [z0, z1, v] of RUN) g.box(-PAV, v - ARCH.foot / 8 - (v < .3 ? .6 : .02), .05, PAV, v, z1, 'kb'); }
+function steps(g) { g.mat(L.CONC, 0xeae3d4); for (const [z0, z1, v] of RUN) g.box(-PAV, v - ARCH.foot / 8 - (v < .3 ? .6 : .02), .05, PAV, v + .006, z1, 'kb'); }

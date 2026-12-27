@@ -114,7 +114,7 @@ function stand(T, g, A, B, rows, roof) {
   const l = Math.hypot(B[0] - A[0], B[1] - A[1]), y = T.H((A[0] + B[0]) / 2, (A[1] + B[1]) / 2);
   g.at(A[0], y, A[1], -Math.atan2(B[1] - A[1], B[0] - A[0]), g => {
     const dp = rows * .78, n = Math.max(1, Math.round(l / 3.2)), tp = .55 + rows * .4;
-    for (let i = 0; i < rows; i++) { const z = -i * .78, yy = .55 + i * .40; g.mat(L.PLANK, 0xb9a88e).box(0, yy - .05, z - .30, l, yy, z, 'k'); g.mat(L.PLANK, 0x9a8a72).box(0, yy - .45, z - .78, l, yy - .41, z - .06, 'k'); }
+    for (let i = 0; i < rows; i++) { const z = -i * .78, yy = .55 + i * .40; g.mat(L.PLANK, 0xb9a88e).box(.02, yy - .05, z - .30, l - .02, yy, z, 'k'); g.mat(L.PLANK, 0x9a8a72).box(.02, yy - .45, z - .78, l - .02, yy - .41, z - .06, 'k'); }
     g.mat(L.VGROOVE, 0x5d6d58).quad([l, -.4, -dp - .3], [0, -.4, -dp - .3], [0, tp + .9, -dp - .3], [l, tp + .9, -dp - .3]); g.quad([0, -.4, .35], [l, -.4, .35], [l, .9, .35], [0, .9, .35]); g.quad([l, -.4, .30], [0, -.4, .30], [0, .9, .30], [l, .9, .30]); for (const x of [0, l]) g.quad2([x, -.4, 0], [x, -.4, -dp - .3], [x, tp, -dp - .3], [x, .5, 0]);
     if (!roof) return; const y1 = tp + 3.3; g.mat(L.TIMBER, 0xe6dcc4); for (let i = 0; i <= n; i++) { const x = lerp(.15, l - .15, i / n); g.beam([x, 0, -.2], [x, y1 - .6, -.2], .16, .16); g.beam([x, 0, -dp - .2], [x, y1, -dp - .2], .16, .16); g.beam([x, y1 - .6, .8], [x, y1 + .02, -dp - .5], .12, .2); g.beam([x, y1 - 1.4, -.2], [x, y1 - .6, .7], .08, .1); }
     g.mat(L.ROOF, 0xf0e8dc).quad2([-.3, y1 - .45, 1.0], [l + .3, y1 - .45, 1.0], [l + .3, y1 + .2, -dp - .8], [-.3, y1 + .2, -dp - .8]); g.mat(L.PAINT, 0xe6dcc4).box(-.3, y1 - .75, .98, l + .3, y1 - .42, 1.05);
