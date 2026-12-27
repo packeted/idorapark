@@ -103,7 +103,7 @@ Judgements worth knowing about:
 - `app.js` builds everything in steps (so the page keeps painting), then `world(dt)` moves it and `draw()` renders.
   Three quality tiers; `tuner.js` picks one, then trades picture size and tier against the frame time and climbs back.
 - `mat.js`, `tex.js`: one material for the whole world, with procedural texture layers. No image textures.
-- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 1,973 surveyed buildings, the rest filled in.
+- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 1,947 surveyed buildings and 43 water towers, the rest filled in.
   `LAND` in `landmarks.js` lists the 61 buildings made by hand by the position of their footprint, `bungalow.js` among them.
   Each gets the frame of the surveyed footprint (street front toward +z) and is called twice, for close up and for far away.
   Such a building can add its own walls, floors and steps, and keep poles, fences and trees off its walk. `T.towers` keeps the

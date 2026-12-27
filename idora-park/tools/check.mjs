@@ -1,8 +1,13 @@
 // Runs the world in headless Chrome and checks that it still holds together. About 45 seconds.
-//   node idora-park/tools/check.mjs [name ...]      names: files start walls reach foot run town porch rides traffic crowd fares talk voices cars games whirl
+//   node idora-park/tools/check.mjs [name ...]      names: files start seats walls reach foot run town porch rides traffic crowd fares talk voices cars games arcade whirl
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
+/** Whoever sits down has the backrest behind them, a seat under them and the floor under their feet. */
+async function seats() {
+  const T = await import('/dev/audit.js'), q = T.seats(idora.app, new T.Solid(idora.app, T.PARK));
+  return [!q.bad.length && q.of > 700, `${q.of} seats, ${q.n.back} with a backrest${q.bad.length ? `; ${q.bad.length} wrong: ` + q.bad.slice(0, 5).map(b => `${b.kind} ${b.x},${b.z} backrest ${b.what}, seat ${b.seat}, floor ${b.foot}`).join('; ') : ', all sit the right way round'}`];
+}
 /** Go everywhere a visitor's feet can go. Anywhere that is closed to the crowd is a wall you can walk through, or a floor you can fall through. */
 function walls() {
   const A = idora.app, N = A.nav, P = A.park, R = A.rides, s = .4, X = i => -290 + i * s, Z = j => -350 + j * s, K = (i, j) => i * 4096 + j, gate = P.places.find(p => p.id === 'gate'), poly = A.W.park.p;
@@ -43,7 +48,8 @@ function town() {
   for (let i = 0; i < 700; i++) { const h = H[Math.floor(R() * H.length)], a = R() * 6.283, d = 14 + R() * 18, x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d; if (within(x, z, -.4) || N.inSolid(x, z)) continue; n++; go(x, z, h.x, h.z, i % 2); for (let t = 0, k = 0; t < 12; t += 1 / 60) { P.update(1 / 60); if (within(P.x, P.z, .12) && ++k > 3) { bad.push(`house at ${P.x.toFixed(0)},${P.z.toFixed(0)}`); break; } } }
   for (const v of A.traffic.list) { const e = v.m.elements, [w, a, b] = v.K.box; if (e[12] < -900 || e[12] > 480 || e[14] < -900 || e[14] > 450) continue; A.cam.position.set(e[12] + 12, W.terr(e[12], e[14]) + 1.7, e[14]); A.world(.02); for (const s of [1, -1]) for (const o of [a * .6, 0, b * .6]) { m++; const x = e[12] + e[0] * s * 5 + e[8] * o, z = e[14] + e[2] * s * 5 + e[10] * o; go(x, z, x - e[0] * s, z - e[2] * s); for (let t = 0; t < 4; t += 1 / 60) { P.update(1 / 60); A.traffic.update(1 / 60, t, A.cam, 14.5, 1); const dx = P.x - e[12], dz = P.z - e[14], u = Math.abs(dx * e[0] + dz * e[2]), q = dx * e[8] + dz * e[10]; if (Math.min(w - u, q - a, b - q) > .1) { bad.push(`${v.kind} at ${e[12].toFixed(0)},${e[14].toFixed(0)}`); break; } } } }
   for (const [x, z] of A.town.posts) { const q = N.push(x + .05, z, .34); if (Math.hypot(q[0] - x, q[1] - z) < .4) bad.push(`pole at ${x.toFixed(0)},${z.toFixed(0)}`); } for (const f of A.town.fences) { const u = (f.r[0] + f.r[2]) / 2, v = (f.r[1] + f.r[3]) / 2, x = f.x + u * f.c - v * f.s, z = f.z + u * f.s + v * f.c, q = N.push(x, z, .34); if (Math.hypot(q[0] - x, q[1] - z) < .3) bad.push(`fence at ${x.toFixed(0)},${z.toFixed(0)}`); }
-  P.keys.clear(); return [!bad.length && n > 500, `${n} walks at houses, ${m} at vehicles, ${A.town.posts.length} poles, ${A.town.fences.length} fences${bad.length ? '; went through ' + bad.slice(0, 5).join(', ') : ''}`];
+  const at = (x, z) => `${x.toFixed(0)},${z.toFixed(0)}`, L = A.trees.list.filter(t => Math.abs(t.y - A.W.h(t.x, t.z) + .03) < .01), grown = L.filter(t => A.town.wallNear(t.x, t.z, 0)), stuck = A.town.posts.filter(p => A.town.wallNear(p[0], p[1], -.02)); // pots on a porch are not on the ground
+  P.keys.clear(); return [!bad.length && n > 500 && !grown.length && !stuck.length, `${n} walks at houses, ${m} at vehicles, ${A.town.posts.length} poles, ${A.town.fences.length} fences${bad.length ? '; went through ' + bad.slice(0, 5).join(', ') : ''}; ${grown.length ? 'plants inside houses: ' + grown.length + ', first ' + grown[0].sp + ' ' + at(grown[0].x, grown[0].z) : L.length + ' plants, none inside a house'}${stuck.length ? '; poles inside houses: ' + stuck.length + ', first ' + at(...stuck[0]) : ''}`];
 }
 /** 5965 Shattuck: up the walk and the steps to the front door, then lean on the door and on the rail. Places are in feet from the corner of the house, as in bungalow.js. */
 function porch() {
@@ -55,8 +61,8 @@ function porch() {
 }
 /** Take each ride to its end: it must finish by itself and put the visitor back on their feet. */
 async function rides(part, of) {
-  const A = idora.app, P = idora.player, fail = [], L = A.rides.list.filter((_, i) => i % of === part), rest = ms => new Promise(r => setTimeout(r, ms)), c = A.cam.position;
-  for (const R of L) { P.board(R.id); await rest(1500); const on = P.mode === 'ride' && P.ride?.id === R.id; let t = 0, ok = on; for (; t < 420 && P.mode === 'ride' && !P.then; t += .05) { if (R.id === 'race') P.keys.add('ArrowUp'); P.update(.05); A.world(.05); if (!isFinite(c.x + c.y + c.z)) { ok = false; break; } } P.keys.clear(); await rest(1500); if (!ok || t >= 420 || P.mode !== 'walk') fail.push(`${R.id} (${on ? P.mode + ' after ' + t.toFixed(0) + ' s' : 'would not board'})`); if (P.mode === 'ride') { P.getOff(); await rest(1300); } }
+  const A = idora.app, P = idora.player, fail = [], L = A.rides.list.filter((_, i) => i % of === part), fade = () => { for (let i = 0; i < 90 && P.then; i++) P.update(.05); }, c = A.cam.position; // see every fade through, however busy the computer is
+  for (const R of L) { fade(); P.board(R.id); fade(); const on = P.mode === 'ride' && P.ride?.id === R.id; let t = 0, ok = on; for (; t < 420 && P.mode === 'ride' && !P.then; t += .05) { if (R.id === 'race') P.keys.add('ArrowUp'); P.update(.05); A.world(.05); if (!isFinite(c.x + c.y + c.z)) { ok = false; break; } } P.keys.clear(); fade(); if (!ok || t >= 420 || P.mode !== 'walk') fail.push(`${R.id} (${on ? P.mode + ' after ' + t.toFixed(0) + ' s' : 'would not board'})`); if (P.mode === 'ride') { P.getOff(); fade(); } }
   return [!fail.length, `${L.length - fail.length} of ${L.length} rides${fail.length ? '; not ' + fail.join(', ') : ': ' + L.map(r => r.id).join(', ')}`];
 }
 /** Fifteen simulated minutes: streetcars, coasters and walkers keep moving, and nothing goes to infinity. */
@@ -66,9 +72,9 @@ function traffic(hour) {
 }
 /** Five simulated minutes of the crowd: nobody in a wall, nobody stuck, nobody inside anybody else. */
 function crowd() {
-  const A = idora.app, N = A.nav, C = A.crowd.strollers, from = C.map(f => [f.x, f.z]), far = C.map(() => 0), W = A.crowd, near = [0, 0], where = []; let n = 0, all = 0, deep = 0; for (let i = 0; i < 6000; i++) { A.hour = 15; A.world(.05); A.transit.events.length = 0; if (i % 100 || i < 200) continue; C.forEach((f, j) => { far[j] = Math.max(far[j], Math.hypot(f.x - from[j][0], f.z - from[j][1])); if (!f.on) return; all++; if (N.inSolid(f.x, f.z)) { n++; const p = N.push(f.x, f.z, 0); deep = Math.max(deep, Math.hypot(p[0] - f.x, p[1] - f.z)); } });
+  const A = idora.app, N = A.nav, C = A.crowd.strollers, from = C.map(f => [f.x, f.z]), far = C.map(() => 0), W = A.crowd, near = [0, 0], where = []; let n = 0, all = 0, deep = 0; for (let i = 0; i < 6000; i++) { A.hour = 15; A.world(.05); A.transit.events.length = 0; if (i % 10 || i < 200) continue; if (i % 100 === 0) C.forEach((f, j) => { far[j] = Math.max(far[j], Math.hypot(f.x - from[j][0], f.z - from[j][1])); if (!f.on) return; all++; if (N.inSolid(f.x, f.z)) { n++; const p = N.push(f.x, f.z, 0); deep = Math.max(deep, Math.hypot(p[0] - f.x, p[1] - f.z)); } });
     const c = A.cam.position, H = new Map(), L = [...C, ...W.watch, ...W.street, ...W.staff, ...(W.kerb || [])].filter(f => f.on && Math.hypot(f.x - c.x, f.z - c.z) < 60); for (const f of L) { const a = Math.floor(f.x), b = Math.floor(f.z); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (const o of H.get((a + u) * 4096 + b + v) || []) { const d = Math.hypot(o.x - f.x, o.z - f.z); if (d > .9 || Math.abs(o.y - f.y) > .9) continue; near[0]++; if (d < .15 * (f.s + o.s)) { near[1]++; where.push(`${f.x.toFixed(0)},${f.z.toFixed(0)}`); } } const k = a * 4096 + b, l = H.get(k); l ? l.push(f) : H.set(k, [f]); } }
-  const still = C.filter((f, j) => f.on && far[j] < 3).length; return [n / all < .003 && deep < .4 && still < 4 && near[1] < near[0] * .004, `${n} of ${all} samples touch a wall, deepest ${deep.toFixed(2)} m, ${still} stuck, ${near[1]} of ${near[0]} pairs inside each other ${where.slice(0, 3).join(' ')}`];
+  const still = C.filter((f, j) => f.on && far[j] < 3).length; return [n / all < .003 && deep < .4 && still < 4 && near[1] < near[0] * .002, `${n} of ${all} samples touch a wall, deepest ${deep.toFixed(2)} m, ${still} stuck, ${near[1]} of ${near[0]} pairs inside each other ${where.slice(0, 3).join(' ')}`];
 }
 /** The talk: every line is well formed, people near the visitor start by themselves and turn to each other, the words stand over whoever says them, the switch hides them, and the conductor calls the stops. */
 async function talk() {
@@ -177,7 +183,7 @@ async function files() {
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
 }
 
-const JOBS = [['start', start], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['arcade', arcade], ['whirl', whirl], ['fares', fares], ['talk', talk], ['voices', voices]];
+const JOBS = [['start', start], ['seats', seats], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['arcade', arcade], ['whirl', whirl], ['fares', fares], ['talk', talk], ['voices', voices]];
 const want = process.argv.slice(2), todo = JOBS.filter(j => !want.length || want.includes(j[0])); for (const j of todo) if (j[0] === 'voices') j.push(await recorded());
 const server = spawn(process.execPath, [path.join(here, 'serve.mjs'), PORT], { stdio: 'ignore' }), t0 = Date.now(); let failed = 0;
 const run = ([name, fn, ...args]) => new Promise(done => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idora-')), js = `(async()=>JSON.stringify(await (${fn})(${args.map(a => JSON.stringify(a)).join(',')})))()`, p = spawn(process.execPath, [path.join(here, 'shot.mjs'), dir, `http://localhost:${PORT}/index.html?q=light`, dir, '-', '960', '600'], { env: { ...process.env, ...(name === 'start' ? { BLOCK: '*cdn.jsdelivr.net*' } : name === 'voices' ? { AUDIO: '1' } : {}) } }); let out = '';
