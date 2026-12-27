@@ -84,6 +84,10 @@ Judgements worth knowing about:
 - **The midway.** The survey letters four of the booths and a drawing of 1910 the other two. What stands in them is typical of the
   time, not documented here: box ball after a photograph of 1910 and an advertisement of 1907, both from Indiana, a gallery with
   ducks on chains and pump rifles, a photographer's paper moon. The striker is an addition of mine.
+- **Penny Arcade.** The survey letters the whole wing "Concessions". Which hall was the arcade is a guess, and so is everything in it.
+  The machines are of kinds in a guide by the Mills Novelty Company, Chicago, of about 1907 (its dearest set, for $5,000), without
+  their makers' names. The picture machines are 75 in tall, 18 in wide, like one in The Henry Ford. The ball game with canvas cats is
+  known to me only from later midways (1942, 1957), so it is imagined for 1912.
 - **Race-course infield.** No source shows how people reached the flying swing and the balloon inside the track. Here
   they walk beneath the station platform.
 - **Theatre.** The survey says wood frame, a postcard shows brick. Brick is modelled and the card says so.
@@ -117,6 +121,9 @@ Judgements worth knowing about:
 - `booths.js`, `games.js`, `gamesound.js`: the midway. `booths.js` builds what stands still; `games.js` has the people at play and
   everything that moves. Each game is a small script (a generator) that goes round and round, and `reach()` bends an arm until the
   hand is where it should be. A pose that the arms can't take shows in `check.mjs games`. `gamesound.js` computes the noises.
+- `arcade.js`, `pennies.js`, `rag.js`: the Penny Arcade and the four booths beside it. `arcade.js` builds the room and the counters,
+  `pennies.js` the people and whatever moves, with the same scripts as the midway's games. Some talks wait for what is done: a group may
+  have `ready`, `cue`, `hold` and `done`, which `talk.js` calls. `rag.js` holds the piano's roll, and its keys go down with the notes.
 - `whirl.js`: the company on the Social Whirl, eleven riders and a mother on the bench. They go through six rounds (`ROUNDS`), each with
   its own talk and its own winner. Where somebody will come to rest is worked out before they let go, so that nobody slides into
   anybody else, and on foot they find their way round those who sit on a small net of rings and spokes. A visitor who rides gets the

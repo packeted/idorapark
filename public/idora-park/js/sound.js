@@ -74,7 +74,7 @@ export class Sound {
   nickel(mute) {
     const { c, app } = this, q = app.games.piano; if (!q || !this.rag) return; const z = app.games.byId.arcade, near = z.near && z.open, L = this.rag.duration;
     if (near && q.on && !this.roll) { const s = c.createBufferSource(), g = c.createGain(), n = this.pan(q.at, 2.6, 1.5), t0 = c.currentTime + .02 - q.t; s.buffer = this.rag; s.loop = true; g.gain.value = 0; s.connect(g).connect(n).connect(this.master); s.start(c.currentTime + .02, q.t % L); s.stop(t0 + 2 * L); const me = this.roll = { g: g.gain, s }; q.play = () => c.currentTime - t0; s.onended = () => { n.disconnect(); if (this.roll === me) { this.roll = null; q.play = null; } }; }
-    if (this.roll) { this.roll.g.setTargetAtTime(near ? .62 * mute : 0, c.currentTime, .1); if (!near) { this.roll.s.stop(c.currentTime + .6); this.roll = null; q.play = null; } }
+    if (this.roll) { this.roll.g.setTargetAtTime(near ? .42 * mute : 0, c.currentTime, .1); if (!near) { this.roll.s.stop(c.currentTime + .6); this.roll = null; q.play = null; } }
   }
   update(dt) {
     const { app, c } = this; for (const e of app.transit.events.splice(0)) { if (!c || !this.on) continue; const m = e.c.m.elements, p = [m[12], m[13] + 1.5, m[14]]; if (e.c.d > 160) continue; if (e.t === 'warn') this.cars.gong(e.c); else if (e.t === 'fare') this.gong(p, 2350, .07, .28); }
