@@ -4,6 +4,7 @@ import { G, lit, L, SIZE, TERR } from './mat.js';
 import { RAISE, WALK, NEAR, STREETS, LANES, SEA, far, toEN, lot, lotGrain } from './world.js';
 import { LAT } from './suburb.js';
 import { SHOPS, fronts } from './stores.js';
+import { squares } from './geo.js';
 import { clamp, lerp, smooth, RNG, polyArea, inPoly, segDist, polyDist, vnoise, hash2 } from './util.js';
 export const TM = [NEAR[0], NEAR[1], NEAR[2] - NEAR[0], NEAR[3] - NEAR[1]], PM = [-280, -352, 330, 330];   // mask rectangles: x, z, width, depth
 export class Mask {
@@ -55,7 +56,8 @@ void ground(vec3 P){vec2 p=P.xz,dx=dFdx(p),dy=dFdy(p);float n1=gfb(p*.55),n2=gfb
   float ruts=0.;for(int i=0;i<2;i++){float o=mac>.5?(i==0?3.4:5.9):(i==0?1.2:2.7);ruts+=smoothstep(.36,.0,abs(d-o+.35*(n1-.5)*2.-.15));}
   a.a*=mix(vec3(1.),vec3(.80,.77,.72),ruts*.55);a.a=mix(a.a,a.a*vec3(1.16,1.12,1.04),smoothstep(.45,.8,n2)*.5);a.r=mix(a.r,a.r*.86,ruts*.5);
   float oil=smoothstep(.62,.85,gfb(p*.31+20.))*mac;a.a*=1.-.28*oil; // oiled against the dust
-  float dung=smoothstep(.985,.993,hs(floor(p*1.6)))*smoothstep(.30,.12,length(fract(p*1.6)-.5+.15*(n3-.5)));a.a=mix(a.a,vec3(.085,.062,.030)*(.7+.6*n3),dung*step(dist,90.)*.9);gs=a;}
+  float wild=smoothstep(.0032,.0006,m.r)*smoothstep(.30,.46,n1*.5+n2*.4);if(wild>.01){S b=SG(${L.DRY});b.a*=vec3(.96,.86,.74)*mix(vec3(1.),vec3(.88,.97,.80),smoothstep(.4,.7,gfb(p*.03)));a=mixS(a,b,wild);} // past the last streets: open land
+  float dung=smoothstep(.985,.993,hs(floor(p*1.6)))*smoothstep(.30,.12,length(fract(p*1.6)-.5+.15*(n3-.5)))*(1.-wild);a.a=mix(a.a,vec3(.085,.062,.030)*(.7+.6*n3),dung*step(dist,90.)*.9);gs=a;}
  else if(vK<1.5){ // sidewalk zone; vG.y metres from the curb, vG.z along, vG.w 1 = paved to the building line
   float d=vG.y,s=vG.z;float full=vG.w;float e=(gnz(p*3.1)-.5)*.16+(n3-.5)*.05;float walk=max(full*smoothstep(.10,.12,d),smoothstep(1.32,1.36,d+e*.35)*smoothstep(3.25,3.21,d+e*.35));
   if(d<.155){S a=SG(${L.CONC});a.a*=.80+.1*n1;gs=a;}
@@ -81,6 +83,8 @@ export class Ground {
     const ramp = (p, hw, lo) => { const n = 22; for (let i = 0; i < n; i++) { const v = Math.round(lo + 126 * i / (n - 1)); T.line(p, 2 * hw * (1 - i / n), `rgb(${v},0,0)`, true); } };
     for (const S of Object.values(STREETS)) if (!S.rail && !S.rr) ramp(S.p, Math.min(7, S.w / 2 - 1.6), 1); for (const p of LANES) ramp(p, 7, 1);
     for (const S of Object.values(STREETS)) if (S.rail || S.rr) ramp(S.p, S.w / 2, 128);
+    // a street's width round every block is roadway, whether or not a sheet gives it a name; what is left over is open land
+    { const g = T.g; g.globalCompositeOperation = 'lighten'; g.strokeStyle = g.fillStyle = 'rgb(1,0,0)'; g.lineWidth = 2 * 15.5; for (const b of W.blocks) { g.beginPath(); b.p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); g.stroke(); } }
     // road surface
     const near = new GM(), H = (x, z) => W.terr(x, z), N = 236, M = 200; const x0 = NEAR[0], z0 = NEAR[1], w = NEAR[2] - x0, d = NEAR[3] - z0; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const x = x0 + w * i / N, z = z0 + d * j / M; near.v(x, H(x, z) - lot(x, z), z, 0, 0, 0); } for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; near.i.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
     this.raised = near;
@@ -109,7 +113,7 @@ export class Ground {
     return lit(m, 'ground', { uniforms: this.uni, vPars: 'attribute vec4 aG; flat varying float vK; varying vec4 vG;', vBegin: 'vK=aG.x; vG=aG;', fPars: GROUND_FRAG.replace('uSize[35]', `uSize[${SIZE.length}]`),
       fMap: 'ground(vWPos); diffuseColor.rgb=gs.a;', fRough: 'float roughnessFactor=clamp(gs.r,.08,1.); float metalnessFactor=0.;', fNormal: `{ vec3 T_=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),B_=normalize((viewMatrix*vec4(0.,0.,-1.,0.)).xyz); normal=normalize(normal+(T_*gs.n.x+B_*gs.n.y)*(vK>.5&&abs(normal.y)<0.?0.:1.)); }`, fAO: 'reflectedLight.indirectDiffuse*=gAO;' });
   }
-  finish(scene) { this.uT.value = this.town.tex(); this.uP.value = this.park.tex(); const me = this.mesh = new THREE.Mesh(this.near.geo(), this.mat); me.receiveShadow = true; me.castShadow = false; me.matrixAutoUpdate = false; scene.add(me); this.near = null; return this; }
+  finish(scene) { this.uT.value = this.town.tex(); this.uP.value = this.park.tex(); this.meshes = squares(this.near.geo(), 600).map(g => { const me = new THREE.Mesh(g, this.mat); me.receiveShadow = true; me.castShadow = false; me.matrixAutoUpdate = false; me.name = 'ground'; scene.add(me); return me; }); this.near = null; return this; }
   /** Grass that follows the camera and grows only where the masks say so. */
   grass(scene, count = 42000, R = 30) {
     const blades = 4, vp = [], ix = [], rnd = RNG(77); for (let b = 0; b < blades; b++) { const a = rnd() * 6.28, ox = (rnd() - .5) * .10, oz = (rnd() - .5) * .10, l = .7 + rnd() * .5, lean = .25 + rnd() * .5, w = .0042 + rnd() * .003, b0 = vp.length / 4; for (let s = 0; s < 4; s++) { const t = s / 3; for (const k of s < 3 ? [-1, 1] : [0]) vp.push(ox + Math.cos(a) * k * w * (1 - t * .6) - Math.sin(a) * lean * t * t * .09, t * l, oz + Math.sin(a) * k * w * (1 - t * .6) + Math.cos(a) * lean * t * t * .09, a); } ix.push(b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2, b0 + 2, b0 + 3, b0 + 4, b0 + 3, b0 + 5, b0 + 4, b0 + 4, b0 + 5, b0 + 6); }
@@ -136,7 +140,7 @@ export function farLand(scene, W) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); { const n = g.attributes.normal.array; n.copyWithin(S * 3, S * 6, S * 9); } const m = new THREE.MeshStandardMaterial({ roughness: .95 });
   lit(m, 'far', { fPars: `float hf(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nf(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hf(i),hf(i+vec2(1,0)),f.x),mix(hf(i+vec2(0,1)),hf(i+vec2(1,1)),f.x),f.y);}float ff(vec2 p){return nf(p)*.5+nf(p*2.1+3.)*.27+nf(p*4.3+7.)*.15+nf(p*8.9)*.08;} float wat;`,
     fMap: `vec2 q=vWPos.xz; float y=vWPos.y; float n=ff(q*.0021),n2=ff(q*.011),n3=ff(q*.05); wat=1.-smoothstep(${(SEA + .15).toFixed(2)},${(SEA + 1.2).toFixed(2)},y); vec3 gold=mix(vec3(.36,.27,.12),vec3(.46,.37,.19),n2),brush=mix(vec3(.050,.066,.030),vec3(.085,.098,.044),n3); float sl=1.-normalize(vNormal).y; float wood=smoothstep(.47,.60,n*.6+n2*.4+.10*smoothstep(30.,200.,y)); vec3 hill=mix(gold,brush,wood);
-     vec2 lt=vec2(q.x+${LAT.su.toFixed(4)}*q.y-(${LAT.U0.toFixed(2)}),q.y+${LAT.sv.toFixed(4)}*q.x-(${LAT.V0.toFixed(2)})),lp=vec2(${LAT.PU.toFixed(2)},${LAT.PV.toFixed(2)}),st=abs(fract(lt/lp+.5)-.5)*lp; float rd=min(st.x,st.y),aw=.35+fwidth(q.x)+fwidth(q.y),road=(1.-smoothstep(5.5-aw,5.5+aw,rd))*clamp(9./(aw*2.+7.),0.,1.),walk=smoothstep(6.6-aw*.5,6.6+aw*.5,rd)*(1.-smoothstep(8.4-aw*.5,8.4+aw*.5,rd))*clamp(1.6/(aw+.8),0.,1.); vec3 town=mix(mix(vec3(.17,.17,.075),vec3(.30,.25,.13),n3),brush*1.3,smoothstep(.45,.65,n2)); town=mix(town,vec3(.36,.32,.26),road*.85); town=mix(town,vec3(.52,.50,.45),walk*.7); float ur=1.-smoothstep(55.,120.,y); diffuseColor.rgb=mix(hill,town,ur*(1.-smoothstep(5000.,9000.,length(q)))); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.13,.095),smoothstep(${(SEA + 3).toFixed(1)},${(SEA + 1).toFixed(1)},y)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.030,.036),wat);`,
+     vec2 lt=vec2(q.x+${LAT.su.toFixed(4)}*q.y-(${LAT.U0.toFixed(2)}),q.y+${LAT.sv.toFixed(4)}*q.x-(${LAT.V0.toFixed(2)})),lp=vec2(${LAT.PU.toFixed(2)},${LAT.PV.toFixed(2)}),st=abs(fract(lt/lp+.5)-.5)*lp; float rd=min(st.x,st.y),aw=.35+fwidth(q.x)+fwidth(q.y),road=(1.-smoothstep(5.5-aw,5.5+aw,rd))*clamp(9./(aw*2.+7.),0.,1.),walk=smoothstep(6.6-aw*.5,6.6+aw*.5,rd)*(1.-smoothstep(8.4-aw*.5,8.4+aw*.5,rd))*clamp(1.6/(aw+.8),0.,1.); vec2 ed=max(max(vec2(${NEAR[0].toFixed(1)},${NEAR[1].toFixed(1)})-q,q-vec2(${NEAR[2].toFixed(1)},${NEAR[3].toFixed(1)})),0.); float nk=1.-smoothstep(150.,2400.,length(ed)); vec3 town=mix(mix(mix(vec3(.17,.17,.075),vec3(.30,.25,.13),n3),mix(vec3(.245,.160,.056),vec3(.292,.196,.080),n3),nk),brush*1.3,smoothstep(.45,.65,n2)*(1.-.5*nk)); town=mix(town,mix(vec3(.36,.32,.26),vec3(.268,.186,.106),nk),road*.85); town=mix(town,mix(vec3(.52,.50,.45),vec3(.40,.37,.32),nk),walk*.7); float ur=1.-smoothstep(55.,120.,y); diffuseColor.rgb=mix(hill,town,ur*(1.-smoothstep(5000.,9000.,length(q)))); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.13,.095),smoothstep(${(SEA + 3).toFixed(1)},${(SEA + 1).toFixed(1)},y)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.030,.036),wat);`,
     fRough: 'float roughnessFactor=mix(.96,.22,wat); float metalnessFactor=0.;', fNormal: `if(wat>.5) normal=normalize((viewMatrix*vec4(normalize(vec3((nf(vWPos.xz*.02+uTime*.05)-.5)*.10,1.,(nf(vWPos.zx*.023-uTime*.04)-.5)*.10)),0.)).xyz);` });
   const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.matrixAutoUpdate = false; scene.add(me); return me;
 }

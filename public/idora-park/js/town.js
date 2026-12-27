@@ -2,7 +2,7 @@
 // poles and wires, car tracks, water tanks, the ball park and the Key Route stops.
 import * as THREE from './three.js';
 import { L, SIZE } from './mat.js';
-import { Geo } from './geo.js';
+import { Geo, squares } from './geo.js';
 import { RAISE, WALK, STREETS, WIRED, gauge, inNear } from './world.js';
 import { building, frame, wallFrame, win, door, gable, steps, shopfront } from './houses.js';
 import { LAND, landmarks } from './landmarks.js';
@@ -10,6 +10,8 @@ import { fronts } from './stores.js';
 import { tracks, nearTies } from './tracks.js';
 import { RNG, clamp, lerp, offsetEdges, inPoly, segDist, walkLine } from './util.js';
 export const STEELC = [.045, .04, .035];
+/** From these distances on a block shows without its small parts, and then without its windows. Poles and lamps are lost to sight at the third. */
+const PLAIN = 330, BARE = 850, POLES = 750;
 /** Fixed-spacing resample of a street centre line with headings. */
 export function resample(P, step) { const o = []; walkLine(P, step, (x, z, dx, dz, s) => o.push([x, z, dx, dz, s])); return o; }
 export const smoothLine = (P, it = 3) => { let p = P; for (let k = 0; k < it; k++) { const o = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(p[p.length - 1]); p = o; } return p; };
@@ -44,12 +46,13 @@ export class Town {
   }
   porch(R, M, x) { let z = M[3]; for (const q of R) if (x > q[0] - .5 && x < q[2] + .5 && q[3] > z && q[3] < M[3] + 5) z = q[3]; return z; }
   /** The light version of every block, always on screen. */
-  *buildFar() { for (const [id, B] of this.blocks) { if (!B.hs.length) continue; const g = new Geo(8192); for (const h of B.hs) this.one(g, h, false); B.far = this.mesh(g); yield; } }
+  *buildFar() { for (const [id, B] of this.blocks) { if (!B.hs.length) continue; const g = new Geo(8192); for (const h of B.hs) this.one(g, h, false); const [a, b] = g.sift(), all = g.ni, m = B.far = this.mesh(g), R = m.geometry.drawRange; B.show = (q) => { R.count = B.n = q > BARE ? a : q > PLAIN ? b : all; }; B.show(1e9); m.onBeforeShadow = () => { R.count = a; }; m.onAfterShadow = () => { R.count = B.n; }; yield; } }
   mesh(g) { const m = new THREE.Mesh(g.build(), this.mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; this.scene.add(m); return m; }
   /** Swap in full detail near the camera, a few milliseconds of work per frame. */
   update(cam, budget = 4) {
     nearTies(this, cam.position); const t0 = performance.now(), px = cam.position.x, pz = cam.position.z, d = (B) => { const q = B.b.bb; return Math.hypot(Math.max(q[0] - px, 0, px - q[2]), Math.max(q[1] - pz, 0, pz - q[3])) + Math.max(0, cam.position.y - 12) * .8; };
-    if (!this.job) { let best = null, bd = this.detailR; for (const B of this.blocks.values()) { if (!B.hs.length) continue; const q = d(B); if (B.near) { if (q > this.detailR * 1.35) { this.scene.remove(B.near); B.near.geometry.dispose(); B.near = null; B.far.visible = true; } } else if (q < bd) { bd = q; best = B; } } if (best) this.job = { B: best, g: new Geo(65536), i: 0 }; }
+    for (const s of this.street || []) s.m.visible = cam.position.distanceTo(s.c) < POLES + s.r;
+    if (!this.job) { let best = null, bd = this.detailR; for (const B of this.blocks.values()) { if (!B.hs.length) continue; const q = d(B); B.show?.(q); if (B.near) { if (q > this.detailR * 1.35) { this.scene.remove(B.near); B.near.geometry.dispose(); B.near = null; B.far.visible = true; } } else if (q < bd) { bd = q; best = B; } } if (best) this.job = { B: best, g: new Geo(65536), i: 0 }; }
     while (this.job && performance.now() - t0 < budget) { const J = this.job; if (J.i < J.B.hs.length) this.one(J.g, J.B.hs[J.i++], true); else { J.B.near = this.mesh(J.g); J.B.far.visible = false; this.job = null; } }
     if (!this.job) this.carve(px, pz, t0, budget); return !this.job;
   }
@@ -78,7 +81,7 @@ export class Town {
     }
     // telephone and light poles along the block fronts
     const AV = ['shattuck', 'telegraph', 'grove', 'adeline', 'stanford', 'california'].map(k => this.lines[k]?.c || STREETS[k].p); let lampN = 0; for (const b of W.blocks) { for (const [a, c] of offsetEdges(b.p, WALK - .55)) { const l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l < 45) continue; const dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l, ns = Math.abs(dz) > Math.abs(dx); let near = false; for (const L2 of AV) { for (let j = 0; j < L2.length - 1; j++) if (segDist((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, L2[j], L2[j + 1]) < 20) near = true; } const out = ns ? dx * 0 + dz > 0 : dx < 0; if (near || !out) continue; const m = Math.max(1, Math.round((l - 8) / 38)); let pv = null; for (let j = 0; j <= m; j++) { const t = (4 + (l - 8) * j / m), x = a[0] + dx * t, z = a[1] + dz * t, y = this.H(x, z), ht = 9.6 + r() * 1.2; if (!inNear(x, z, 6)) { pv = null; continue; } if (!this.open(x, z) || W.beside(b, x, z, WALK - .9)) { if (W.near(b).length) pv = null; continue; } const arms = this.tele(g, x, y, z, ht, Math.atan2(dx, dz)); if (pv) arms.forEach((p, w) => pv[w] && fit.wires.span(pv[w], p, .55 + .1 * (w % 3), .0045, STEELC, 7)); pv = arms; if (j === 0 || j === m) { lampN++; const L0 = [x - dz * 2.2, y + 6.6, z + dx * 2.2], nx = dz, nz = -dx; g.mat(L.STEEL, 0x33302c); const o = [x + nx * 2.4, y + 7.3, z + nz * 2.4]; g.rod([x, y + 7.0, z], o, .03, .025, 6); g.push().move(o[0], o[1] - .55, o[2]); g.mat(L.STEEL, 0x4a5048).lathe([[0, .55], [.10, .52], [.10, .28], [.34, .16], [.33, .13], [.06, .2]].reverse(), 12); g.mat(L.PAINT, 0xf4f0e2); g.glow = 255; g.sphere(0, .08, 0, .12, 10, 7); g.pop(); fit.bulbs.add(o[0], o[1] - .48, o[2], [.86, .90, 1], 3.4, 0); fit.townLamps.push([o[0], o[1] - .5, o[2], .86, .90, 1, 9]); } } } }
-    this.mesh(g); return g;
+    const whole = g.build(); this.street = squares(whole, 420).map(q => { const m = new THREE.Mesh(q, this.mat), n = q.index.count; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'poles'; m.onBeforeShadow = (_, o, c, s) => { q.drawRange.count = s.right > 200 ? 0 : n; }; m.onAfterShadow = () => { q.drawRange.count = n; }; this.scene.add(m); return { m, c: q.boundingSphere.center, r: q.boundingSphere.radius }; }); return g;
   }
   pole(g, x, y, z, h, wood) { this.posts.push([x, z]); if (wood) { g.mat(L.TIMBER, 0x9b8c7c).rod([x, y - .4, z], [x, y + h, z], .15, .11, 9); } else { g.mat(L.STEEL, 0x39463c).rod([x, y - .2, z], [x, y + h * .42, z], .10, .10, 10); g.rod([x, y + h * .42, z], [x, y + h * .75, z], .082, .082, 10); g.rod([x, y + h * .75, z], [x, y + h, z], .064, .064, 10); g.push().move(x, y, z).lathe([[.19, 0], [.19, .12], [.13, .2], [.13, .7], [.105, .78]], 12).pop(); g.sphere(x, y + h + .05, z, .09, 8, 6); } }
   tele(g, x, y, z, h, a) { this.posts.push([x, z]); g.mat(L.TIMBER, 0x8d7f70).rod([x, y - .4, z], [x, y + h, z], .15, .10, 9); const c = Math.cos(a), s = Math.sin(a), out = []; for (const [i, yy] of [[0, h - .35], [1, h - .95]]) { g.beam([x - c * 1.15, y + yy, z + s * 1.15], [x + c * 1.15, y + yy, z - s * 1.15], .09, .11); for (const q of i ? [-1.0, 1.0] : [-1.05, -.45, .45, 1.05]) { const X = x + c * q, Z = z - s * q; g.mat(L.PAINT, 0x5f8a7a, 220).cbox(X, y + yy + .055, Z, .06, .11, .06, 'b'); g.mat(L.TIMBER, 0x8d7f70); out.push([X, y + yy + .17, Z]); } } return out; }

@@ -32,6 +32,9 @@ C.fog_vertex = `#ifdef USE_FOG
  w_=instanceMatrix*w_;
 #endif
  vWPos=(modelMatrix*w_).xyz; }
+#ifdef GROUNDED
+ vHg=vWPos.y-terr(vWPos.xz)+lot(vWPos.xz);
+#endif
 #endif`;
 C.fog_pars_fragment = `#ifdef USE_FOG
 varying vec3 vWPos; uniform sampler2D skyT; uniform vec4 fogP; uniform float uNight; uniform float uTime;
@@ -131,20 +134,21 @@ float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 export function uberMaterial(o = {}) {
   const m = new THREE.MeshStandardMaterial({ side: o.side ?? THREE.FrontSide }); m.shadowSide = THREE.DoubleSide;
   return lit(m, 'uber' + (o.side ?? 0) + (o.key || ''), {
-    vPars: `attribute vec4 aC; attribute vec4 aL; attribute vec2 aU; varying vec4 vC; flat varying vec4 vL; varying vec2 vU; ${o.vPars || ''}`,
+    vPars: `#define GROUNDED
+attribute vec4 aC; attribute vec4 aL; attribute vec2 aU; varying vec4 vC; flat varying vec4 vL; varying vec2 vU; varying float vHg; ${TERR}${o.vPars || ''}`,
     vBegin: `vC=vec4(pow(aC.rgb,vec3(2.2)),aC.a); vL=aL; vU=aU;
 #ifdef USE_INSTANCING_COLOR
  vC.rgb*=instanceColor;
 #endif
 ${o.vBegin || ''}`, vNormal: o.vNormal,
-    fPars: `precision highp sampler2DArray; uniform sampler2DArray tA; uniform sampler2DArray tB; varying vec4 vC; flat varying vec4 vL; varying vec2 vU; uniform float uLamp; ${TERR}${TBN}${o.fPars || ''}`,
+    fPars: `precision highp sampler2DArray; uniform sampler2DArray tA; uniform sampler2DArray tB; varying vec4 vC; flat varying vec4 vL; varying vec2 vU; varying float vHg; uniform float uLamp; ${LOTGL}${TBN}${o.fPars || ''}`,
     fMap: /* glsl */`
  float K=floor(vL.x+.5); vec2 uvT=vU; vec4 ta=texture(tA,vec3(uvT,K)), tb=texture(tB,vec3(uvT,K));
  if(K==${L.LATTICE}.&&ta.a<.5) discard;
  bool isWin=K==${L.WINDOW}., isBulb=K==${L.BULB}.; float seed=vL.z/255.;
  vec3 alb=pow(ta.rgb,vec3(2.2)); alb*=mix(vec3(1.),vC.rgb,ta.a);
  float mv=nz(vWPos.xz*.31+vWPos.y*.37)*.6+nz(vWPos.zx*1.7+vWPos.y*1.3)*.4; alb*=.91+.18*mv;
- float hg=vWPos.y-terr(vWPos.xz); alb*=mix(vec3(1.),vec3(.80,.74,.66),.55*exp(-max(hg,0.)*2.6)*step(-.5,hg));
+ float hg=vHg-lot(vWPos.xz); /* height above the ground: worked out at the corners, but for the one lot that is built up */ alb*=mix(vec3(1.),vec3(.80,.74,.66),.55*exp(-max(hg,0.)*2.6)*step(-.5,hg));
  if(K==${L.CORR}.){ float ru=smoothstep(.60,.90,nz(vU*vec2(1.7,.55)+seed*50.)*.62+nz(vU*vec2(7.,1.9))*.38); alb=mix(alb*(.90+.2*nz(vU*vec2(1.25,.36)+3.)),vec3(.17,.085,.045)*(.6+.8*nz(vU*27.)),ru*.55); }
  if(K==${L.BRICK}.){ vec2 bq=vec2(vU.x*4.,vU.y*12.); bq.x+=mod(floor(bq.y),2.)*.5; float bh=fract(sin(dot(floor(bq),vec2(12.9898,78.233)))*43758.5453); float pb=step(250.,vL.w); alb=mix(alb*mix(.80,1.14,bh)*mix(vec3(1.),vec3(.66,.58,.58),step(.94,bh)),vC.rgb*(.72+.14*bh+.62*dot(alb,vec3(.6))/max(dot(vC.rgb,vec3(.6)),.01)),pb); }
  float gloss=K==${L.BRICK}.?1.:vL.w/128.;
@@ -191,7 +195,7 @@ export class Sun {
     const z = this.dir, x = new V3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), f = new V3(); cam.getWorldDirection(f); this.frame++;
     for (let i = 0; i < CASC; i++) {
       const every = [1, this.lean ? 2 : 1, this.lean ? 6 : 3, this.slow || 12][i]; if (!force && (this.frame + i) % every) continue;
-      const r = this.radii[i], l = this.lights[i], tx = 2 * r / this.size, c = cam.position.clone().addScaledVector(f, i === 3 ? 0 : r * .72); c.y = Math.min(c.y, 60); if (i === 3) c.set(cam.position.x * .6, 0, cam.position.z * .6);
+      const r = this.radii[i], l = this.lights[i], tx = 2 * r / this.size, c = cam.position.clone().addScaledVector(f, i === 3 ? 0 : r * .72); c.y = Math.min(c.y, 60); if (i === 3) { const { x: a, z: b } = cam.position, k = 1 - Math.min(.4, 330 / (Math.hypot(a, b) || 1)); c.set(a * k, 0, b * k); } /* leans toward the park, but never leaves the viewer behind */
       const u = Math.round(c.dot(x) / tx) * tx, v = Math.round(c.dot(y) / tx) * tx, w = c.dot(z); const p = x.clone().multiplyScalar(u).addScaledVector(y, v).addScaledVector(z, w);
       l.target.position.copy(p); l.position.copy(p).addScaledVector(z, i < 2 ? 210 : 750); l.target.updateMatrixWorld(); l.updateMatrixWorld(); l.shadow.needsUpdate = true;
     }

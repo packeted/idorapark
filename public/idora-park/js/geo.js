@@ -84,9 +84,22 @@ export class Geo {
   sphere(x, y, z, r, seg = 12, rings = 8, ry = r) { this.push().move(x, y, z); const p = []; for (let i = 0; i <= rings; i++) { const a = -Math.PI / 2 + Math.PI * i / rings; p.push([Math.max(0, Math.cos(a) * r), Math.sin(a) * ry]); } this.lathe(p, seg); return this.pop(); }
   /** Copy another Geo in, under the current transform. */
   merge(g) { const b = this.n; for (let i = 0; i < g.n; i++) { const p = i * 3, q = i * 4, s = [this.lay, this.glow, this.seed, this.gloss, this.col]; this.lay = g.A[q]; this.glow = g.A[q + 1]; this.seed = g.A[q + 2]; this.gloss = g.A[q + 3]; this.col = [g.C[q], g.C[q + 1], g.C[q + 2]]; this.vert(g.P[p], g.P[p + 1], g.P[p + 2], g.N[q], g.N[q + 1], g.N[q + 2], g.U[i * 2], g.U[i * 2 + 1], g.C[q + 3] / 255); [this.lay, this.glow, this.seed, this.gloss, this.col] = s; } for (let i = 0; i < g.ni; i += 3) this.face(b + g.idx[i], b + g.idx[i + 1], b + g.idx[i + 2]); return this; }
+  /** Put what shows from far off first: walls and roofs, then windows, then all the small stuff. Returns how many indices make up the first group, and the first two. */
+  sift() {
+    const { P, A, idx, ni } = this, a = [], b = [], c = []; for (let i = 0; i < ni; i += 3) {
+      const p = idx[i] * 3, q = idx[i + 1] * 3, r = idx[i + 2] * 3, ax = P[q] - P[p], ay = P[q + 1] - P[p + 1], az = P[q + 2] - P[p + 2], bx = P[r] - P[p], by = P[r + 1] - P[p + 1], bz = P[r + 2] - P[p + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, s = Math.hypot(nx, ny, nz), l = Math.max(Math.hypot(ax, ay, az), Math.hypot(bx, by, bz), Math.hypot(bx - ax, by - ay, bz - az)), k = A[idx[i] * 4];
+      const o = s < .42 * l || k === L.LATTICE || ny < -.6 * s ? c : k === L.WINDOW || (k === L.PAINT && s < 4.4 && Math.abs(ny) < .2 * s) ? b : a; o.push(idx[i], idx[i + 1], idx[i + 2]);
+    }
+    idx.set(a, 0); idx.set(b, a.length); idx.set(c, a.length + b.length); return [a.length, a.length + b.length];
+  }
   build() {
     const g = new THREE.BufferGeometry(), n = this.n; g.setAttribute('position', new THREE.BufferAttribute(this.P.slice(0, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.N.slice(0, n * 4), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(this.U.slice(0, n * 2), 2)); g.setAttribute('aC', new THREE.BufferAttribute(this.C.slice(0, n * 4), 4, true)); g.setAttribute('aL', new THREE.BufferAttribute(this.A.slice(0, n * 4), 4, false));
     g.setIndex(new THREE.BufferAttribute(n > 65535 ? this.idx.slice(0, this.ni) : Uint16Array.from(this.idx.subarray(0, this.ni)), 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
   }
 }
 export { L };
+/** Cut a wide, flat geometry into squares that can be left out one by one when they are out of view. The squares share their points. */
+export function squares(g, size) {
+  const P = g.attributes.position.array, I = g.index.array, by = new Map(); for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, k = Math.floor((P[a] + P[b] + P[c]) / 3 / size) * 4096 + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / size); let l = by.get(k); if (!l) by.set(k, l = []); l.push(I[i], I[i + 1], I[i + 2]); }
+  const lo = new THREE.Vector3(), hi = new THREE.Vector3(), v = new THREE.Vector3(); return [...by.values()].map(l => { const o = new THREE.BufferGeometry(); for (const n in g.attributes) o.setAttribute(n, g.attributes[n]); o.setIndex(new THREE.BufferAttribute(I.constructor.from(l), 1)); lo.setScalar(1e9); hi.setScalar(-1e9); for (const i of l) { v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); lo.min(v); hi.max(v); } o.boundingBox = new THREE.Box3(lo.clone(), hi.clone()); o.boundingSphere = o.boundingBox.getBoundingSphere(new THREE.Sphere()); return o; });
+}
