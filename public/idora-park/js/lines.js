@@ -665,12 +665,11 @@ export const TALKS = {
     'w Do you think we could teach our canary a trick?',
     'm Our canary won’t even sing.',
     'w Maybe he’s waiting for an audience.'] },
-  // The banner promises that Prince Randion shaves himself. He wrote with the pencil between his lips: https://en.wikipedia.org/wiki/Prince_Randian
+  // The banner promises that Prince Randion shaves himself.
   shave: { at: ['sideshow'], r: 13, l: [
     'm The sign says Prince Randion has no arms and no legs, and he shaves himself!',
     'M I have two hands, and I cut myself every morning.',
-    'm He can write letters, too.',
-    'M Then let’s go in. I want to ask him how he does it.'] },
+    'm Then let’s go in. You can ask him how he does it.'] },
   serpentina: { at: ['sideshow'], r: 13, l: [
     'w Who is this Serpentina? Is she supposed to be a snake?',
     'm There’s only one way to find out. It costs a dime.',
@@ -679,8 +678,8 @@ export const TALKS = {
     'w If she hisses, I’m leaving.'] },
   prize: { at: [[-20.8, -288]], r: 25, l: [
     'w How much money have you spent on that ball-throwing game?',
-    'm Forty cents. But I’m going to win you that little porcelain dog!',
-    'w You could buy me one like that in any store for a quarter.',
+    'm Forty cents. But I’m going to win you that toy bear!',
+    'w You could buy me one like that in any store for twenty-five cents.',
     'm That isn’t the same as winning it.',
     'w Then give me the ball. I’ll win it for you!'] },
   portrait: { at: [[-134.1, -266.6]], r: 17, l: [
@@ -724,7 +723,7 @@ export const TALKS = {
     'm They say this is the biggest skating rink in California.',
     'M How big is it?',
     'm You could put ten houses in there, all under one roof.',
-    'M Who has to sweep it?'] },
+    'M I wouldn’t want to sweep it.'] },
   pavilion: { at: ['fountain'], r: 10, l: [
     'm There you are! I’ve been waiting at this pavilion for half an hour.',
     'w So have I! Where were you?',

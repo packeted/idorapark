@@ -87,7 +87,9 @@ Judgements worth knowing about:
 - **Shops.** `stores.js` has a table of 45 buildings with their shopfronts. A name goes over a door only if the 1910 directory lists
   somebody at that house number. Otherwise the board says what the map says, or stays blank. Lettering and windows are typical.
 - **Conversations.** Every one is invented; the news in them isn't. No real person is given words they didn't say. The voices are
-  computer-made, and the About page says so.
+  computer-made, and the About page says so. A visitor hears a conversation once and has never heard of any of it, so the first line
+  says what it is about, every line answers the one before, a name comes with who it is, and the end needs no explaining. Before a
+  new one goes in, let somebody read it who knows nothing about 1912.
 - **Figure 8.** The course is the survey's. The heights of both laps are read off the 1910 panorama. The last turn is
   hidden there, so its shape is a guess. A row of low white boards and a dark, boat-like shape by its north loop in
   that photograph are unexplained and are not modelled.
@@ -258,9 +260,10 @@ Judgements worth knowing about:
 - `transit.js`, `cars.js`, `tracks.js`: streetcars and Key Route trains, stops, crossings, rails and paving. `player.js` lets a visitor ride or drive.
 - `fares.js`: people wait at the kerb, board when a car stops, pay, sit, and get off further on. They look before
   crossing, traffic stops for them, and a car waits a little for stragglers unless the visitor drives off early.
-- `talk.js`, `lines.js`: what people say. `talk.js` looks for two people near the visitor who fit one of the conversations in
-  `lines.js`, turns them to each other and puts each line over the speaker's head. The least heard comes first, then what
-  belongs to the place. Attendants call out, and the conductor announces the stops. `COMPANY` in `crowd.js` stands a pair of
+- `talk.js`, `lines.js`: what people say. When the visitor stands still, `talk.js` looks for two people nearby who fit one of the
+  conversations in `lines.js` (`TALKS`), turns them to each other and puts each line over the speaker's head. Whoever only walks past
+  gets two short lines that are complete in themselves (`PASSING`). The least heard comes first, then what is nearest. `lines.js` says
+  where each may be said: whoever points at the bear has to stand by the bear. Attendants call out, and the conductor announces the stops. `COMPANY` in `crowd.js` stands a pair of
   people at most sights in town. The switch is under More, or C.
 - `booths.js`, `games.js`, `gamesound.js`: the midway. `booths.js` builds what stands still; `games.js` has the people at play and
   everything that moves. Each game is a small script (a generator) that goes round and round, and `reach()` bends an arm until the
@@ -292,7 +295,7 @@ Judgements worth knowing about:
 `cast.js` has the 32 voices, who speaks in which conversation, and the words the model says wrong. After a change in `lines.js` or
 `cast.js`:
 
-    node idora-park/tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything (3 minutes)
+    node idora-park/tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything (7 minutes)
     node idora-park/tools/voices/record.mjs <kit> crowd             # the murmur, mixed from all of them
 
 The kit is about 380 MB and isn't in this repository; the first lines of `record.mjs` say what belongs in it and where it comes from.
@@ -311,8 +314,8 @@ to every place and up to the door of 5965 Shattuck, takes every ride, and runs t
 passengers for several simulated minutes. It measures the room around every rider's head, and keeps the people on the sidewalks out of
 walls, trunks and poles, and looks straight down on the streets around the park for grass that would come up through a walk or a floor. `flat` looks for
 surfaces that lie in one plane, which flicker: keep a board or a band 12 mm off what is behind it, and a sign 25 mm. It
-also finds two faces of one colour whose bricks or boards do not line up; where walls meet at a corner, build them with `ends: false`. The checks also read every conversation, let two dozen begin and ride a streetcar to hear
-the stops called, play every recording, and watch three minutes of play on the midway.
+also finds two faces of one colour whose bricks or boards do not line up; where walls meet at a corner, build them with `ends: false`. The checks also read every conversation and make sure that somebody stands where it can be said, let two dozen begin, ride a streetcar
+to hear the stops called, take a stroll through the park to see that whatever is begun is heard to its end, play every recording, and watch three minutes of play on the midway.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
 `BENCH(n)` times frames, `PH(id)` lines up a photograph. `idora-park/tools/shot.mjs` drives either page in headless Chrome:
