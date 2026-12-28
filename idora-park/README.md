@@ -310,8 +310,9 @@ and takes a few minutes; with names it runs only those (`check.mjs town grass`).
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
 passengers for several simulated minutes. It measures the room around every rider's head, and keeps the people on the sidewalks out of
 walls, trunks and poles, and looks straight down on the streets around the park for grass that would come up through a walk or a floor. `flat` looks for
-surfaces that lie in one plane, which flicker: keep a board or a band 12 mm off what is behind it, and a sign 25 mm. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
-the stops called, plays every recording, and watches three minutes of play on the midway.
+surfaces that lie in one plane, which flicker: keep a board or a band 12 mm off what is behind it, and a sign 25 mm. It
+also finds two faces of one colour whose bricks or boards do not line up; where walls meet at a corner, build them with `ends: false`. The checks also read every conversation, let two dozen begin and ride a streetcar to hear
+the stops called, play every recording, and watch three minutes of play on the midway.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
 `BENCH(n)` times frames, `PH(id)` lines up a photograph. `idora-park/tools/shot.mjs` drives either page in headless Chrome:

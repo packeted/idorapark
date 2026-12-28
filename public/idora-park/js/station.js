@@ -103,9 +103,9 @@ function tower(P, g, name) {
   const [x0, z0, x1, z1] = TOWERS[name], X = (x0 + x1) / 2, Z = (z0 + z1) / 2, north = name[0] === 'N', TOP = 15.95, FLOOR = 12.3, sides = { n: [[x1, z0], [x0, z0]], e: [[x1, z1], [x1, z0]], s: [[x0, z1], [x1, z1]], w: [[x0, z0], [x0, z1]] };
   for (const k in sides) edge(g, ...sides[k], 0, l => {
     const c = l / 2, face = k === (north ? 'n' : 's'), side = k === 'e' && x0 > 0, holes = [arch(c, FLOOR + .02, 1.22, 1.55, .61, 8)], doors = []; if (face) holes.push(rect(c - .7, LEDGE + .04, c + .7, 6.2)); if (side) holes.push(rect(l * .2, 5.17, l * .78, 6.14)); if (name === 'NW' && face) holes.push(rect(c - .84, .92, c + .84, 2.72)); if (name === 'NE' && face) doors.push(rect(.28, -1, l - .38, 3.0));
-    slab(g, [[0, TOP], [l, TOP]], l, -1, { t: .3, m: [L.STUCCO, ST], holes, doors, aoB: .6 }); lines(g, 0, l); g.mat(L.STUCCO, LINE); g.box(0, 13.86, 0, c - .61, 13.89, .02, 'k'); g.box(c + .61, 13.86, 0, l, 13.89, .02, 'k');
+    slab(g, [[0, TOP], [l, TOP]], l, -1, { ends: false, t: .3, m: [L.STUCCO, ST], holes, doors, aoB: .6 }); lines(g, 0, l); g.mat(L.STUCCO, LINE); g.box(0, 13.86, 0, c - .61, 13.89, .02, 'k'); g.box(c + .61, 13.86, 0, l, 13.89, .02, 'k');
     // balcony
-    g.mat(L.TIMBER, WOOD); g.box(c - 1.2, FLOOR - .12, 0, c + 1.2, FLOOR, .78, 'k'); g.beam([c - 1.24, FLOOR - .1, .72], [c + 1.24, FLOOR - .1, .72], .1, .2); for (const e of [-1, 1]) { const x = c + e * 1.06; g.box(x - .11, FLOOR, .56, x + .11, FLOOR + .96, .78, 'b'); g.box(x - .16, FLOOR + .96, .51, x + .16, FLOOR + 1.05, .83); g.box(x - .11, FLOOR - .56, 0, x + .11, FLOOR - .12, .3, 'k'); g.box(x - .11, FLOOR - .34, .3, x + .11, FLOOR - .12, .66, 'k'); g.beam([x, FLOOR + .86, 0], [x, FLOOR + .86, .58], .07, .09); g.beam([x, FLOOR + .12, 0], [x, FLOOR + .12, .58], .05, .06); for (const t of [.15, .35]) g.beam([x, FLOOR + .1, t], [x, FLOOR + .86, t], .035, .035); }
+    g.mat(L.TIMBER, WOOD); g.box(c - 1.2, FLOOR - .12, 0, c + 1.2, FLOOR, .78, 'k'); g.beam([c - 1.24, FLOOR - .115, .72], [c + 1.24, FLOOR - .115, .72], .1, .2); for (const e of [-1, 1]) { const x = c + e * 1.06; g.box(x - .11, FLOOR, .56, x + .11, FLOOR + .96, .78, 'b'); g.box(x - .16, FLOOR + .96, .51, x + .16, FLOOR + 1.05, .83); g.box(x - .11, FLOOR - .56, 0, x + .11, FLOOR - .12, .3, 'k'); g.box(x - .11, FLOOR - .34, .3, x + .11, FLOOR - .12, .66, 'k'); g.beam([x, FLOOR + .86, 0], [x, FLOOR + .86, .58], .07, .09); g.beam([x, FLOOR + .12, 0], [x, FLOOR + .12, .58], .05, .06); for (const t of [.15, .35]) g.beam([x, FLOOR + .1, t], [x, FLOOR + .86, t], .035, .035); }
     g.beam([c - .98, FLOOR + .86, .67], [c + .98, FLOOR + .86, .67], .08, .1); g.beam([c - .98, FLOOR + .12, .67], [c + .98, FLOOR + .12, .67], .06, .06); for (let i = 1; i < 10; i++) { const x = c - .98 + i * .196; g.beam([x, FLOOR + .12, .67], [x, FLOOR + .84, .67], .04, .04); }
     // eaves: a bracket in the middle and one near each corner
     for (const x of [.16, c, l - .16]) { g.box(x - .1, TOP - .62, 0, x + .1, TOP - .02, .16, 'k'); g.beam([x, TOP - .5, .1], [x, TOP - .06, .74], .12, .14); } g.mat(L.PAINT, 0x5a3426).box(-.9, TOP - .08, .02, l + .9, TOP, .9, 'k');
@@ -124,7 +124,7 @@ function tower(P, g, name) {
 }
 /** The west end, where four tracks run in and out: the upper wall rests on posts set between them. */
 function mouth(P, g) {
-  const Y = 6.3; WEST.slice(0, -1).forEach((A, i) => { const B = WEST[i + 1], open = i > 0 && i < 4; bay(g, A, B, open ? Y : -1, i !== 2); if (open) edge(g, A, B, 0, l => { g.mat(L.TIMBER, 0x5a4636).box(-.05, Y - .34, -.4, l + .05, Y, .05); }); });
+  const Y = 6.3; WEST.slice(0, -1).forEach((A, i) => { const B = WEST[i + 1], open = i > 0 && i < 4; bay(g, A, B, open ? Y : -1, i !== 2); if (open) edge(g, A, B, 0, l => { g.mat(L.TIMBER, 0x5a4636).box(-.05, Y - .34 - i % 2 * .012, -.4, l + .05, Y, .05); }); });
   g.mat(L.TIMBER, 0x5a4636); for (const [x, z] of [[-13.23, -8.55], [-16.0, -5.4], [-17.45, -1.4], [-17.45, 2.95], [-15.4, 6.5], [-13.7, 8.7]]) g.box(x - .14, -1, z - .14, x + .14, Y - .3, z + .14, 'tb');
 }
 /** What one sees from the cars: boarded walls, the platform between the upper tracks, lamps on posts. */

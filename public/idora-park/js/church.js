@@ -123,8 +123,8 @@ function tower(g, D) {
 
 // ---- hall, wing, Sunday school ----------------------------------------------------------------------
 /** A cross gable, on the frame of its wall. c: its middle, back: how far its roof runs in, side: how deep its side walls are. */
-function gable(g, D, c, back, side) {
-  const { w, foot, top } = GABLE, f = .28, k = (top - foot) / w; g.mat(L.CLAP, BODY); flat(g, [[c - w, WT], [c + w, WT], [c + w, foot], [c, top], [c - w, foot]]); g.quad([c + w, 4.5, 0], [c + w, 4.5, -side], [c + w, foot, -side], [c + w, foot, 0]); g.quad([c - w, 4.5, -side], [c - w, 4.5, 0], [c - w, foot, 0], [c - w, foot, -side]);
+function gable(g, D, c, back, side, s0 = 0) { // s0: how far from the front the walls already stand
+  const { w, foot, top } = GABLE, f = .28, k = (top - foot) / w; g.mat(L.CLAP, BODY); flat(g, [[c - w, WT], [c + w, WT], [c + w, foot], [c, top], [c - w, foot]]); g.quad([c + w, 4.5, -s0], [c + w, 4.5, -side], [c + w, foot, -side], [c + w, foot, -s0]); g.quad([c - w, 4.5, -side], [c - w, 4.5, -s0], [c - w, foot, -s0], [c - w, foot, -side]);
   const X = w + .12, y0 = foot - .12 * k + .05, y1 = top + .05; g.mat(L.ROOF, DARK); g.quad([c + X, y0, f], [c + X, y0, -back], [c, y1, -back], [c, y1, f]); g.quad([c - X, y0, -back], [c - X, y0, f], [c, y1, f], [c, y1, -back]); white(g); g.ao = .6; g.quad([c + X, y0 - .06, 0], [c + X, y0 - .06, f], [c, y1 - .06, f], [c, y1 - .06, 0]); g.quad([c - X, y0 - .06, f], [c - X, y0 - .06, 0], [c, y1 - .06, 0], [c, y1 - .06, f]); g.ao = 1;
   for (const s of [-1, 1]) { const a = [c + s * X, y0], b = [c, y1], mid = (d, z) => [[a[0], a[1] - d, z], [b[0], b[1] - d, z]]; g.beam(...mid(.2, .06), .27, .1, [0, 0, 1], false); g.beam(...mid(.02, f), .12, .06, [0, 0, 1], false); const x = c + s * w; g.box(x - (s > 0 ? .27 : .02), HALL.eave - .52, 0, x + (s > 0 ? .02 : .27), foot + .06, .075, 'kb'); if (D) g.box(x - (s > 0 ? .1 : .2), foot - .13, 0, x + (s > 0 ? .2 : .1), foot + .02, f + .03, 'k'); }
 }
@@ -136,7 +136,7 @@ function hall(g, S, D) {
   on(g, 'N', H.n, () => { g.mat(L.CLAP, BODY); rect(g, -H.e, 4.5, -H.w, H.eave); eave(g, -H.e, -H.w, H.eave, D); });
   const o = EAVES + .06; bell(g, [[H.w - o, H.s - o], [H.e + o, H.s - o], [H.e + o, H.n + o], [H.w - o, H.n + o]], [[H.x, H.r[0]], [H.x, H.r[0]], [H.x, H.r[1]], [H.x, H.r[1]]], H.eave, H.ridge, D, [c - w, c + w, H.w]);
   // the matching gable at the back, over the shallow bay behind the pulpit
-  on(g, 'E', GABLE.e, () => { wall(g, c - w, c + w, WT, D, [1, 1]); gable(g, D, c, 9, 5); }); on(g, 'S', c - w, () => wall(g, H.e, GABLE.e, GABLE.foot, D)); on(g, 'N', c + w, () => wall(g, -GABLE.e, -H.e, GABLE.foot, D));
+  on(g, 'E', GABLE.e, () => { wall(g, c - w, c + w, WT, D, [1, 1]); gable(g, D, c, 9, 5, GABLE.e - H.e); }); on(g, 'S', c - w, () => wall(g, H.e, GABLE.e, GABLE.foot, D)); on(g, 'N', c + w, () => wall(g, -GABLE.e, -H.e, GABLE.foot, D));
 }
 /** The low wing on the north, its side porch, and the roofs that join it to the hall. */
 function wing(g, S, D) {

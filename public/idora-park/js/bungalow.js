@@ -95,7 +95,7 @@ function openings(g, q, D) {
     leaf(2.3, 5.05, FLOOR, 9.1, 0x5c4130); g.mat(L.WINDOW, 0x8f8066, 128); g.glow = 254; g.seed = 90; q.quad([2.85, 7.3, .062], [4.4, 7.3, .062], [4.4, 8.42, .062], [2.85, 8.42, .062], undefined, [0, .7, 1, 1]); g.mat(L.PAINT, 0x5c4130); for (const x of [2.72, 3.25, 3.78, 4.31]) q.box(x, 7.25, .05, x + .12, 8.45, .1, 'k'); for (const y of [7.25, 7.8, 8.35]) q.box(2.72, y, .05, 4.43, y + .1, .1, 'k'); g.mat(L.GOLD, 0xd8c8a0).sphere(4.85 * F, 5.2 * F, .14 * F, .1 * F, 8, 6);
     lantern(g, q, 6.4, 7.85);
   });
-  onWall(g, WALLS[7], () => { leaf(4.4, 7.2, 1.6, 8.8, 0x5c4130, .2); g.mat(L.PLANK, 0x9a8c7a); for (let i = 0; i < 5; i++) q.box(4, -3, .0, 7.7, 1.5 - i * .55, 2.6 + i * .85, 'kb'); });
+  onWall(g, WALLS[7], () => { leaf(4.4, 7.2, 1.6, 8.8, 0x5c4130, .2); g.mat(L.PLANK, 0x9a8c7a); for (let i = 0; i < 5; i++) q.box(4, -3, i ? 1.75 + i * .85 : 0, 7.7, 1.5 - i * .55, 2.6 + i * .85, 'kb'); });
 }
 function chimney(g, q) {
   g.mat(L.BRICK, 0x957a65, 255); let lo = -3; for (const [h, w] of CH.slice(0, 4)) { q.box(3.15, lo, CHW, 3.6, h, w, 'br'); lo = h; } q.box(3.17, lo, CHW, 4.55, 20.25, -7.06, 'btf'); q.quad([3.17, lo, -7.06], [4.55, lo, -7.06], [4.55, 20.25, -7.06], [3.17, 20.25, -7.06], [.5, .5, 1, 1]); // smoke has darkened it toward the roof

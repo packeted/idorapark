@@ -33,7 +33,7 @@ function side(g, half, H, D, bare = []) {
   g.mat(L.BRICK, BRICK); pierced(g, -w, Y.stone, w, Y.belt, all.filter(h => h[1] < Y.belt), 0, .2); pierced(g, -w, Y.floor, w, Y.band, all.filter(h => h[3] > Y.belt), 0, .2); rect(g, -w, Y.frieze, w, Y.corn); for (const h of H) sash(g, h, -.17, D, h[2] - h[0] > 1.2 ? 4 : 2, 3, h[1] < Y.belt ? 0 : 6);
   g.mat(L.CAST, TERRA); for (const [y0, y1, o] of [[Y.belt, Y.belt + .13, .1], [Y.belt + .13, Y.floor, .17], [Y.band, Y.band + .1, .1], [Y.band + .1, Y.frieze, .06], [Y.corn, Y.corn + .1, .13], [Y.corn + .1, Y.corn + .18, .26], [Y.corn + .18, Y.roof, .4]]) for (const [a, b] of y1 <= Y.floor ? spans(-w - o, w + o, y0, bare) : [[-w - o, w + o]]) g.box(a, y0, -.1, b, y1, o, 'k');
   for (const h of H) g.box(h[0] - .08, h[1] - .13, -.2, h[2] + .08, h[1], .07, 'k');
-  g.mat(L.BRICK, BRICK).box(-w, Y.roof, -.4, w, Y.top, 0, 'b'); g.mat(L.CAST, 0x9a7a6a).box(-w - .04, Y.top, -.44, w + .04, Y.top + .07, .04, 'b');
+  g.mat(L.BRICK, BRICK).box(-w, Y.roof, -.4, w, Y.top, 0, 'blr'); g.mat(L.CAST, 0x9a7a6a).box(-w - .04, Y.top, -.44, w + .04, Y.top + .07, .04, 'b');
   // every fourth course of the brick is set back
   if (D) { g.mat(L.PAINT, 0x4c342c); for (let y = Y.floor + .27; y < Y.band - .1; y += .29) for (const [a, b] of spans(-w, w, y, [...all, ...H.map(h => [h[0] - .08, h[1] - .14, h[2] + .08, h[1]])])) rect(g, a, y, b, y + .022, .008); }
 }

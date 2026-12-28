@@ -30,7 +30,7 @@ export function hipOver(g, p, y, pitch, ov, P, D) {
 export const gableOver = (g, p, e, rise, axis, D, M, flush) => gableRoof(g, axis === 'x' ? [p[1], p[2], p[3], p[0]] : p, e, rise, D, flush, M);
 /** Stepped top of a brick front, hiding the gable roof behind it. */
 export function stepped(g, l, H, rise, W) {
-  const st = [[0, H - .1, H + .5], [l * .19, H + .5, H + .5 + rise * .55], [l * .33, H + .5 + rise * .55, H + rise + .55]]; for (const [x, y0, y1] of st) { g.mat(W[0], W[1]).box(x, y0, -.32, l - x, y1, 0, 'b'); g.mat(L.CONC, 0xd9d0bf).box(x - .05, y1, -.37, l - x + .05, y1 + .12, .06, 'b'); }
+  const st = [[0, H, H + .5], [l * .19, H + .5, H + .5 + rise * .55], [l * .33, H + .5 + rise * .55, H + rise + .55]]; for (const [x, y0, y1] of st) { g.mat(W[0], W[1]).box(x, y0, -.32, l - x, y1, 0, 'b'); g.mat(L.CONC, 0xd9d0bf).box(x - .05, y1, -.37, l - x + .05, y1 + .12, .06, 'b'); }
 }
 /** Flat roof of a shed, boarded underneath, standing out over the posts. */
 function lid(g, p, H, ov = .3) { const q = offsetPoly(p, ov); g.mat(L.TARROOF, 0xffffff).prism(q, H, H + .03, { sides: false }); g.mat(L.PLANK, WOOD).prism(q, H - .13, H + .03, { top: false }); g.mat(L.PLANK, 0x85796a); g.ao = .5; g.prism(q, H - .13, H, { sides: false, top: false, bottom: true }); g.ao = 1; }
@@ -129,7 +129,7 @@ export function carDoors(g, s, hd, W, D, S, { T }) {
   const { a, b } = s, n = Math.max(1, Math.round((b - a) / 3.7)), w = (b - a) / n, h = hd - .1, dep = 16.4, LEAF = 0x5b4a38, C = i => a + w * (i + .5);
   if (S && s.no) S.on(g, S.text(String(s.no), .5, .2, { fg: '#ecd394', shade: '#1c1610', px: 40 }), C(0) - .25, hd + .15, .5, .2, .05);
   if (!D) { for (let i = 0; i < n; i++) { g.mat(L.PAINT, 0x2a231d); rect(g, C(i) - w / 2 + .35, 0, C(i) + w / 2 - .35, h, .03); } if (S) { g.push().move(C(n > 2 ? 1 : 0), .05, -8.5); parked(g, SHATTUCK, T.fit, SHATTUCK.nums[6], T.fit.signs); g.pop(); } return; }
-  for (let i = 0; i <= n; i++) { const x = a + w * i; g.mat(W[0], W[1]).box(Math.max(a, x - .33), -.8, -.4, Math.min(b, x + .33), hd, 0, 'b'); } g.mat(L.STEEL, 0x5a4438).box(a + .012, h - .22, -.36, b - .012, hd + .02, .03, 'k');
+  for (let i = 0; i <= n; i++) { const x = a + w * i; g.mat(W[0], W[1]).box(Math.max(a, x - .33), -.8, -.4, Math.min(b, x + .33), hd, 0, i ? i === n ? 'br' : 'b' : 'bl'); } g.mat(L.STEEL, 0x5a4438).box(a + .012, h - .22, -.36, b - .012, hd + .02, .03, 'k');
   g.mat(L.PLANK, 0x6d6252); g.ao = .6; g.quad([a, .02, 0], [b, .02, 0], [b, .02, -dep], [a, .02, -dep]); g.mat(L.BRICK, 0xa09086); g.ao = .34; g.quad([a + .03, 0, 0], [a + .03, 0, -dep], [a + .03, hd, -dep], [a + .03, hd, 0]); g.quad([b - .03, 0, -dep], [b - .03, 0, 0], [b - .03, hd, 0], [b - .03, hd, -dep]); g.mat(L.PLANK, DARK); g.ao = .2; rect(g, a, 0, b, hd, -dep); g.quad([a, hd, -dep], [b, hd, -dep], [b, hd, 0], [a, hd, 0]); g.ao = 1;
   const v = g.world([C(0), 0, 0]), f = [v[0], v[2]], line = STREETS.telegraph.p; let near = 1e9; for (let i = 1; i < line.length; i++) near = Math.min(near, segDist(f[0], f[1], line[i - 1], line[i])); near = near - gauge('telegraph', f[0]) + .04; const R = near - .8;
   for (let i = 0; i < n; i++) { const c = C(i), pts = [[c, -dep], [c, -8], [c, 0], [c, .8]]; if (R > 6) for (let k = 1; k <= 14; k++) { const t = k / 14 * PI / 2; pts.push([c + R - R * Math.cos(t), .8 + R * Math.sin(t)]); } rails(g, pts, (x, z) => { if (z <= 0) return 0; const q = g.world([x, 0, z]); return T.H(q[0], q[2]) - (z > 3.6 ? .15 : 0) - v[1]; });
