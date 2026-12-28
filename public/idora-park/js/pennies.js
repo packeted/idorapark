@@ -2,7 +2,7 @@
 // bag and its needle, the old woman of wax, the keys of the piano, the cats of the ball game and the balls thrown at them.
 import * as THREE from './three.js';
 import { L } from './mat.js';
-import { TALKS, PENNY } from './lines.js';
+import { PENNY } from './lines.js';
 import { RAG } from './rag.js';
 import { Body, Frame, make, over, wait } from './games.js';
 import { ROOM, MUTO, BAG, SEER, KEYS, WEST, EAST, NORTH, CATS, east } from './arcade.js';
@@ -56,7 +56,7 @@ export function pennies(G) {
   };
   const manRun = function* () { yield* over(.01, () => { }); for (;;) { yield* look(man, r.range(46, 62)); yield* wait(r.range(2.5, 6)); } };
   // two boys and one penny: the one on the step looks, the other wants to know
-  const boys = { k: 'ride', id: 'boxing', l: TALKS.boxing.l, who: { b: small.f, B: big.f }, m: [small.f, big.f], every: 55, sees, ready: () => big.down > .9, cue(i) { if (i === 3 && big.down > .5) big.stop = 1; } }; groups.push(boys);
+  const boys = { k: 'ride', id: 'boxing', l: PENNY.boxing.l, who: { b: small.f, B: big.f }, m: [small.f, big.f], every: 55, sees, ready: () => big.down > .9, cue(i) { if (i === 3 && big.down > .5) big.stop = 1; } }; groups.push(boys);
   const boyRun = function* () { for (;;) { yield* look(big, 1e4, function* () { yield* wait(.1); }); const h = big.home, M = big.M; yield* over(.5, k => { big.f.r = M.r - .95 * ease(k); }); yield* wait(r.range(9, 14)); yield* over(.5, k => { big.f.r = M.r - .95 * (1 - ease(k)); }); void h; } };
 
   // ---- the punching bag: he can't make the needle go up, and she can ----

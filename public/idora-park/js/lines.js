@@ -51,20 +51,19 @@ export const TALKS = {
     'W Why didn’t you say so in the first place?'] },
   // The recall election of August 5, in the same story. Women had the vote in California since October 1911.
   ballot: { l: [
-    'm How are you going to vote in the election about the mayor?',
-    'w I haven’t decided yet.',
-    'm I think we should both vote to keep him.',
+    'm I hope they don’t throw the mayor out of office. We should both vote to keep him.',
     'w I’ll decide that for myself, dear. Women can vote now.',
-    'm Will you tell me how you voted?',
-    'w No. That’s why it’s called a secret ballot.'] },
-  // From early 1912 voters swore only that they were over 21, but the clerk took down their height: the Comstock House history, 2015
-  height: { l: [
+    'm I know. But how are you going to vote?',
+    'w I’m not going to tell you.',
+    'm Why not?',
+    'w Because it’s a secret ballot.'] },
+  // From early 1912 voters no longer had to give their age, only to swear that they were over 21: the Comstock House history, 2015
+  age: { l: [
     'w I registered to vote last week, for the first time in my life.',
-    'W Good for you! What did they ask you?',
-    'w My name and my address. And then the clerk looked at me, and wrote down how tall I am.',
-    'W How tall are you?',
-    'w Five foot two. But he counted my hat, so now it says five foot ten!',
-    'W Then you’ll have to wear that hat every time you vote.'] },
+    'W Good for you! Did you have to tell them how old you are?',
+    'w No. Only that I’m over twenty-one.',
+    'W Well, that’s true.',
+    'w Yes. It’s been true for quite a while.'] },
   // Wyoming, Utah, Colorado, Idaho, Washington and California let women vote in 1912. New York followed in 1917.
   newyork: { l: [
     'g Do you vote, Mama?',
@@ -273,7 +272,7 @@ export const TALKS = {
     'B Ten cents. How much do you have?',
     'b Nothing.',
     'B Then we’ve got five cents each.',
-    'b Gee, thanks! What should we ride first?'] },
+    'b Gee, thanks! What should we ride?'] },
   // ---- at home -------------------------------------------------------------------------------------
   dog: { l: [
     'w I sent you out for a pound of butter, and you came home with a dog!',
@@ -316,9 +315,9 @@ export const TALKS = {
     'w I paid for her lessons this morning.'] },
   feathers: { l: [
     'w That was a lovely hat you wore to church on Sunday.',
-    'W Thank you! I made it myself. The feathers are from our own turkey.',
-    'w Didn’t he mind?',
-    'W He never said a word. We’d had him for Thanksgiving dinner.'] },
+    'W Thank you! I made it myself. The feathers are from our own rooster.',
+    'w Doesn’t he miss them?',
+    'W No. We ate him.'] },
   frog: { in: 'p', l: [
     'w What do you have in your pocket? It’s moving!',
     'b It’s only a frog. His name is Teddy.',
@@ -332,7 +331,7 @@ export const TALKS = {
     'b And I’d go as fast as I can, and never stop!',
     'm Then how would people get on?',
     'b They’d have to jump.',
-    'm Even your grandmother?'] },
+    'm I’d like to see your grandmother do that.'] },
   cannery: { h: [9, 17.5], l: [
     'g Papa, why don’t you have to work today?',
     'm The big machine at the cannery broke down, so they sent us all home.',
@@ -619,9 +618,8 @@ export const TALKS = {
   airship: { at: ['balloon', 'flying', 'race'], r: 30, l: [
     'm Eight years ago, I saw an airship take off, right from this park!',
     'M Where did it go?',
-    'm It went around in a circle, and came back to where it started.',
-    'M The merry-go-round does that, too.',
-    'm But nobody in the whole country had ever done it in the air before!'] },
+    'm Around in a circle, and back again. Nobody in the whole country had ever done that before!',
+    'M Around in a circle? The merry-go-round does that all day long.'] },
   schooner: { at: ['schooner'], r: 26, l: [
     'g Did Grandma really come to California in a covered wagon?',
     'w She did, all the way from Missouri. It took her five months.',
@@ -667,24 +665,23 @@ export const TALKS = {
     'w Do you think we could teach our canary a trick?',
     'm Our canary won’t even sing.',
     'w Maybe he’s waiting for an audience.'] },
-  // The banner promises that Prince Randion shaves himself and threads a needle.
+  // The banner promises that Prince Randion shaves himself. He wrote with the pencil between his lips: https://en.wikipedia.org/wiki/Prince_Randian
   shave: { at: ['sideshow'], r: 13, l: [
     'm The sign says Prince Randion has no arms and no legs, and he shaves himself!',
     'M I have two hands, and I cut myself every morning.',
-    'm He can thread a needle, too. And they say he speaks four languages.',
-    'M Then he can teach me something.',
-    'm Let’s go in and see him.'] },
+    'm He can write letters, too.',
+    'M Then let’s go in. I want to ask him how he does it.'] },
   serpentina: { at: ['sideshow'], r: 13, l: [
     'w Who is this Serpentina? Is she supposed to be a snake?',
     'm There’s only one way to find out. It costs a dime.',
     'w What if it’s only a girl in a costume?',
     'm Then I hope it’s a good costume.',
     'w If she hisses, I’m leaving.'] },
-  china: { at: [[-20.8, -288]], r: 25, l: [
+  prize: { at: [[-20.8, -288]], r: 25, l: [
     'w How much money have you spent on that ball-throwing game?',
-    'm Forty cents. But I’m going to win you that china dog!',
-    'w You could buy me a china dog in any store for a quarter.',
-    'm That isn’t the same as winning one.',
+    'm Forty cents. But I’m going to win you that little porcelain dog!',
+    'w You could buy me one like that in any store for a quarter.',
+    'm That isn’t the same as winning it.',
     'w Then give me the ball. I’ll win it for you!'] },
   portrait: { at: [[-134.1, -266.6]], r: 17, l: [
     'w Let’s have our picture taken together. I want to send one to my mother.',
@@ -712,18 +709,10 @@ export const TALKS = {
     'M In school.'] },
   seer: { at: ['arcade'], r: 18, l: [
     'w Let’s go into the Penny Arcade. There’s a machine that tells your fortune!',
-    'W No, thank you. I just read about a mind reader. He scared two sisters half to death!',
-    'w What happened to him?',
-    'W They arrested him.',
-    'w If he can read minds, he should have seen that coming.'] },
-  boxing: { at: ['arcade'], r: 16, l: [
-    'b What can you see in there?',
-    'B It’s a boxing match! They’re in the last round.',
-    'b Who’s winning?',
-    'B The big one. No, wait. Oh! It stopped!',
-    'b Put in another penny!',
-    'B I don’t have another penny.',
-    'b Then we’ll never know who won!'] },
+    'W Have you tried it?',
+    'w Yes, last week. It said I was going to meet a handsome man.',
+    'W And did you?',
+    'w No. I’m going back to complain.'] },
   skate: { at: ['rink'], r: 16, l: [
     'w You told me you knew how to skate!',
     'm I do know how to skate. I just don’t know how to stop.',
@@ -731,10 +720,10 @@ export const TALKS = {
     'm I grabbed hold of the first man I came to.',
     'w Was he angry?',
     'm Not until we both fell down.'] },
-  acre: { at: ['rink'], r: 24, l: [
+  bigrink: { at: ['rink'], r: 24, l: [
     'm They say this is the biggest skating rink in California.',
     'M How big is it?',
-    'm More than half an acre, all under one roof.',
+    'm You could put ten houses in there, all under one roof.',
     'M Who has to sweep it?'] },
   pavilion: { at: ['fountain'], r: 10, l: [
     'm There you are! I’ve been waiting at this pavilion for half an hour.',
@@ -899,7 +888,7 @@ export const WHIRL = {
   middle: ['G Is this a good place to sit?', 'W The best! Here in the middle, it hardly moves.', 'G That’s what you said about the rowboat, and we fell in.'],
   gum: ['E You have to lick your hands. Then they stick to the floor.', 'S I put chewing gum on my shoes.', 'E That’s cheating!', 'S No, that’s thinking ahead.'],
   skirts: ['M I’m sitting on the floor in my best skirt!', 'F So is everybody else. That’s why the floor is so shiny.', 'M Then they ought to pay us for polishing it.'],
-  hand: ['D What do I have to do, Papa?', 'P Just sit still, and hold on to my hand.', 'D And what do you do?', 'P I count to a hundred.'],
+  hand: ['D What do I have to do, Papa?', 'P Just sit still, and hold on to my hand.', 'D And what do you do?', 'P I hold on to yours.'],
   chain: ['R You hold on to me, and I’ll hold on to you.', 'L That’s what we did last time, and we both slid off.', 'R Then hold on to that boy over there.', 'L I’d rather slide off.'],
   // ---- against the padding, while it still turns
   rail: ['M I thought sailors never fell down!', 'J On a ship, there’s a railing to hold on to.'],
@@ -924,6 +913,15 @@ export const WHIRL = {
 };
 /** In the Penny Arcade. These belong to the people at the machines (pennies.js); nobody else says them. */
 export const PENNY = {
+  // The film stops after the fourth line.
+  boxing: { l: [
+    'b What can you see in there?',
+    'B It’s a boxing match! They’re in the last round.',
+    'b Who’s winning?',
+    'B The big one. No, wait. Oh! It stopped!',
+    'b Put in another penny!',
+    'B I don’t have another penny.',
+    'b Then we’ll never know who won!'] },
   punch: { l: [
     'm Watch this! I’m going to make that needle go all the way up.',
     'w It hardly moved.',

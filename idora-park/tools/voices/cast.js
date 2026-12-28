@@ -17,7 +17,7 @@ export const VOICES = {
 
 /** Who speaks in each conversation, in the order in which they first open their mouths. */
 export const CAST = {
-  ninth: ['michael', 'fenrir'], stairs: ['heart', 'puck'], trot: ['bella', 'sarah'], blame: ['gus', 'kore'], meeting: ['aoede', 'nora'], ballot: ['ned', 'heart'], height: ['emma', 'alma'],
+  ninth: ['michael', 'fenrir'], stairs: ['heart', 'puck'], trot: ['bella', 'sarah'], blame: ['gus', 'kore'], meeting: ['aoede', 'nora'], ballot: ['ned', 'heart'], age: ['emma', 'alma'],
   newyork: ['dot', 'june'], cityhall: ['art', 'joe'], eight: ['rose', 'ruth'], strike: ['roy', 'george'], lifeboats: ['iris', 'bella'], pole: ['carl', 'frank'], harbor: ['lewis', 'jess'],
   crocker: ['sarah', 'kore'], hen: ['may', 'aoede'], poodle: ['michael', 'tim'], slow: ['fenrir', 'puck'], newsies: ['bud', 'lou'], thorpe: ['hal', 'gus'], teddy: ['ned', 'art'], club: ['joe', 'roy'],
   coat: ['heart', 'emma'], tent: ['nora', 'george'], cadillac: ['carl', 'frank'], phone: ['alma', 'rose'], hens: ['iris', 'june'], comet: ['ruth', 'lewis'], broncho: ['tim', 'bud'],
@@ -29,11 +29,11 @@ export const CAST = {
   view: ['fenrir', 'kore'], steady: ['puck', 'aoede'], drive: ['tim', 'heart'], volcano: ['lou', 'gus'], canvas: ['ned', 'art'], mat: ['nora', 'joe'], skirt: ['emma', 'alma'], spin: ['rose', 'roy'],
   cone: ['ivy', 'june'], bell: ['iris', 'george'], wet: ['ruth', 'carl'], cigar: ['lewis', 'frank'], tub: ['michael', 'jess'], outside: ['hal', 'fenrir'], organ: ['puck', 'bella'], tooold: ['gus', 'sarah'],
   edward: ['kore', 'aoede'], boats: ['tim', 'ned'], aviator: ['art', 'heart'], cable: ['joe', 'nora'], airship: ['roy', 'george'], schooner: ['dot', 'emma'], plains: ['alma', 'carl'], bear: ['rose', 'lewis'],
-  lunch: ['bud', 'lou'], otto: ['may', 'iris'], supper: ['june', 'frank'], canary: ['ruth', 'michael'], shave: ['fenrir', 'puck'], serpentina: ['jess', 'gus'], china: ['bella', 'ned'],
-  portrait: ['sarah', 'art'], crazy: ['kore', 'joe'], crooked: ['roy', 'george'], pinboy: ['carl', 'frank'], seer: ['aoede', 'heart'], boxing: ['hal', 'bud'], skate: ['nora', 'lewis'],
-  acre: ['michael', 'fenrir'], pavilion: ['puck', 'emma'], oneswing: ['gus', 'alma'], houses: ['ned', 'rose'], church: ['iris', 'june'], chapel: ['ruth', 'art'], school: ['tim', 'lou'], farm: ['joe', 'roy'],
-  window: ['ivy', 'bella'], horses: ['hal', 'bud'], coal: ['george', 'frank'], books: ['dot', 'sarah'], soupbone: ['jess', 'kore'], shoes: ['aoede', 'carl'], soda: ['lewis', 'heart'],
-  bellcord: ['tim', 'nora'], newcar: ['emma', 'michael'], late: ['alma', 'rose'], fender: ['may', 'fenrir'], punch: ['puck', 'iris'], fortune: ['june', 'ruth'],
+  lunch: ['bud', 'lou'], otto: ['may', 'iris'], supper: ['june', 'frank'], canary: ['ruth', 'michael'], shave: ['fenrir', 'puck'], serpentina: ['jess', 'gus'], prize: ['bella', 'ned'],
+  portrait: ['sarah', 'art'], crazy: ['kore', 'joe'], crooked: ['roy', 'george'], pinboy: ['carl', 'frank'], seer: ['aoede', 'heart'], skate: ['nora', 'lewis'], bigrink: ['michael', 'fenrir'],
+  pavilion: ['puck', 'emma'], oneswing: ['gus', 'alma'], houses: ['ned', 'rose'], church: ['iris', 'june'], chapel: ['ruth', 'art'], school: ['hal', 'bud'], farm: ['joe', 'roy'], window: ['ivy', 'bella'],
+  horses: ['tim', 'lou'], coal: ['george', 'frank'], books: ['dot', 'sarah'], soupbone: ['jess', 'kore'], shoes: ['aoede', 'carl'], soda: ['lewis', 'heart'], bellcord: ['hal', 'nora'],
+  newcar: ['emma', 'michael'], late: ['alma', 'rose'], fender: ['may', 'fenrir'], boxing: ['tim', 'bud'], punch: ['puck', 'iris'], fortune: ['june', 'ruth'],
   // a few words in passing
   'by-first': ['gus', 'jess'], 'by-hungry': ['ned', 'bella'], 'by-slower': ['sarah', 'art'], 'by-fine': ['joe', 'kore'], 'by-stay': ['aoede', 'roy'], 'by-money': ['george', 'heart'],
   'by-again': ['nora', 'carl'], 'by-fall': ['lewis', 'emma'], 'by-sunday': ['alma', 'frank'], 'by-smell': ['michael', 'rose'], 'by-hand': ['fenrir', 'iris'], 'by-lastride': ['june', 'puck'],
