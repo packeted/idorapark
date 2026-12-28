@@ -75,6 +75,7 @@ export const OUTLINE = { 5254: [[2, 32.29, 185.23], [3, -89.43, 300.25]] }, NUDG
  *  grey iron borders. The survey's outline of the flats laid into the entrance photograph of 1912 fits it to a third of a pixel at the place given here, with the front on the street line (tools/gatecam.mjs).
  *  The two cottages behind the flats and the water tower between them stand on the same piece of the sheet, so they move with it. TMOVE: a tower, from and to. */
 export const REDO = {
+  '-51.28,-372.29': { r: [[-4, -5.1, 4.1, 7.6], [-2.8, -11, 1.9, -5.1], [4.1, .2, 5.6, 3.3], [-4, 7.6, 4.1, 9]], d: null }, '-176.63,-427.92': { r: [[-3.7, -8.1, 4.5, 7.3], [0, 7.3, 4.2, 10.2], [-4.6, 1.5, -3.7, 4.1], [-4.6, -6, -3.7, -3.2]], d: null },
   '38.75,-222': { r: [[-8.25, -1.53, 2.55, 11.97], [2.55, -1.03, 4.22, 4.23], [2.55, 8.12, 4.22, 12.47], [4.22, -1.03, 6.02, 3], [4.22, 8.4, 6.02, 12.47]], d: ['0000', '0000', '0000', '0110', '0110'] },
   '49.05,-233.75': { r: [[-15.61, -1.06, 13.69, 11.6]], d: null },
   '51.61,-224.5': { a: .231, m: 'iron', r: [[-4.3, 3.9, 1.9, 7.4]], d: null },

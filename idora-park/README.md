@@ -155,6 +155,11 @@ Judgements worth knowing about:
   five feet above the street: the photograph shows the bank, and today's ground heights (USGS lidar) agree (`bank()` in `world.js`).
   Utility poles, the narrow cypress and the two fruit trees stand where the photograph has them. Above its roofs there are hardly any
   trees, so those the world had invented there are gone (`bare` and `low` in `across.js`).
+- **North of the park.** `across.js`. A panorama of about 1910, taken from a height inside the park, looks over 58th Street. Behind the fence lie open grass, a long
+  stable of upright boards, two pairs of flats on 59th Street (one dark, one white) and a tall house the survey calls "plastered outside". Outlines are the survey's; roofs,
+  windows, light and dark come from the picture, whose camera was worked out from things that are on the survey. Beyond them stand single tall trees in Bushrod Park. Their direction,
+  height and width are measured, but how far away each stands is not. What kinds they are is not known; I used a fir, a Monterey cypress and a blue gum of similar shape. The house at 58th
+  Street west of the open lot rises higher in the picture than the "1½ stories" of the survey allow, so it has two here. Guesses: colors, and all sides that face away from the park.
 - **Water towers.** The surveyor marks each tank with a circle in a square and writes how many feet up it stood. The first plan had
   missed 24 of them on the first 18 sheets (`FOUND` in `tools/sheets2/hand.mjs`). Five windmills of the photograph stand on masts of their
   own. Which of the other tanks had a windmill is on the survey too; the look of tanks, roofs and wheels is typical.

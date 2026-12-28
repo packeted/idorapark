@@ -2,7 +2,7 @@
 // Where they stand and their outlines: the survey of 1911, and the edition of 1950 for the few that were new in 1912. Heights, roofs, windows and porches were read off the
 // photograph with its own camera, line by line. Light and dark are the photograph's, the colours are mine. Sides it does not show are plain work of the time.
 import { L, SIZE } from './mat.js';
-import { win, door, hip, gable, post, steps, wallFrame as side } from './houses.js';
+import { win, door, hip, gable, dormer, post, steps, wallFrame as side } from './houses.js';
 import { bank } from './world.js';
 import { lerp } from './util.js';
 const PI = Math.PI, WH = 0xf6f2e6, SILVER = 0xc3ced6; // redwood shingles after a few years in the weather
@@ -140,10 +140,36 @@ function gableToStreet(g, h, D, S, { gy }) {
 }
 
 /** What else the photograph shows around these houses, and what it does not: hardly a tree north and west of the park and none that rises over the roofs but one narrow cypress, a hedge and a low planting on top of the bank, and poles in places of their own, two of them white. */
+/** South side of 59th Street: "2½ D., plastered outside" on the survey of 1911. The panorama of 1910 shows its south end and its east side: two steep roofs side by side, their ridges east and west, a hooded dormer low on the south slope,
+    under the eave two windows and a pale round-topped breastwork with a narrow opening, a pale chimney behind the first ridge. Heights and slopes are read off that picture. The street front and the west side are plain guesses. */
+function plastered(g, h, D, S, { gy }) {
+  const [x0, z0, x1, z1] = h.r[0], P = [0xe9e2d0, 0x59473a, 0x37302a, 0x4b423b], F = 1.3, M = 4.75, TOP = 7.9, p = 1.09, zm = (z0 + z1) / 2, w = zm - z0, rise = w / 2 * p, ov = .38, og = .42, up = 5.95;
+  const wall = (s, r, top, fn) => side(g, s, r, (l) => { g.mat(L.STUCCO, P[0]); panel(g, [[0, -1], [l, -1], [l, top], [0, top]], 0, [.8, .8, .76, .76]); if (D) { g.mat(L.STUCCO, 0xcfc6b2).box(-.03, -.8, 0, l + .03, F - .18, .05, 'kb'); if (top > M) g.mat(L.PAINT, P[1]).box(-.02, M - .1, 0, l + .02, M + .1, .05, 'k'); } fn?.(l); }), W = (x, y, a = .85, b = 1.35, o = {}) => win(g, x, y, a, b, P, D, { mun: 2, ...o });
+  compass(g, h, gy, () => {
+    wall(0, h.r[0], TOP, (l) => { for (const t of [.17, .32]) W(l * t, up); W(l * .2, F + .8, .9, 1.6); const c = l * .68, a = 1.75, y0 = 5.8, H = 1.7, n = 12, arc = []; for (let i = 0; i <= n; i++) { const t = Math.PI * i / n; arc.push([c + a * Math.cos(t), y0 + H * Math.sin(t)]); } g.mat(L.STUCCO, 0xf6f1e4); panel(g, arc, .3); for (let i = 0; i < n; i++) g.quad([...arc[i], 0], [...arc[i + 1], 0], [...arc[i + 1], .3], [...arc[i], .3]); g.quad([c - a, y0, 0], [c + a, y0, 0], [c + a, y0, .3], [c - a, y0, .3]); W(c, y0 + .16, .62, 1.1, { z: .3, mun: 0 }); });
+    wall(1, h.r[0], TOP, (l) => { W(3.5, up); W(7.6, up, .6); W(10.6, up, 1.35); for (const x of [2.3, 5, 9, 12.6]) W(x, F + .8, .9, 1.6); }); wall(2, h.r[0], TOP, (l) => { for (const t of [.2, .5, .8]) W(l * t, up); door(g, l / 2, F, P, D, { w: 1.02 }); for (const t of [.17, .83]) W(l * t, F + .75, 1.2, 1.65); }); wall(3, h.r[0], TOP, (l) => { for (const t of [.12, .5, .9]) W(l * t, up); W(l * .5, F + .8, .9, 1.6); });
+    for (const s of [1, 3]) side(g, s, h.r[0], (l) => { for (const c of [w / 2, w * 1.5]) { g.mat(L.STUCCO, P[0]); panel(g, [[c - w / 2, TOP], [c + w / 2, TOP], [c, TOP + rise]], 0, [.76, .76, .7]); W(c, 8.75, .75, 1, { mun: 0 }); } });
+    // the roofs meet in a valley over the middle of the house
+    for (const [c, s] of [[z1 - w / 2, 1], [z0 + w / 2, -1]]) { const A = x0 - og, B = x1 + og, R = TOP + rise + .1, E = TOP - ov * p + .1, zo = c + s * (w / 2 + ov); const south = (ze, ye) => deck(g, [[A, ye, ze], [B, ye, ze], [B, R, c], [A, R, c]], .1, P[3], P[1]), north = (ze, ye) => deck(g, [[B, ye, ze], [A, ye, ze], [A, R, c], [B, R, c]], .1, P[3], P[1]); if (s > 0) { south(zo, E); north(zm, TOP + .1); } else { north(zo, E); south(zm, TOP + .1); } if (D) { g.mat(L.PAINT, P[1]); for (const x of [A, B]) { g.beam([x, E - .12, zo], [x, R - .12, c], .05, .3, [0, 1, 0]); g.beam([x, TOP - .02, zm], [x, R - .12, c], .05, .3, [0, 1, 0]); } } }
+    dormer(g, .5, z1 - .1, TOP + .12, 2.35, 1.75, p, P, D, { wl: L.STUCCO, g: true }); g.mat(L.STUCCO, 0xe6dfce).cbox(1.3, TOP, z1 - 9.5, .85, 5.1, .62, 'bt'); g.cbox(1.3, TOP + 5.1, z1 - 9.5, .98, .16, .75);
+    // one storey behind and two alcoves on the west side
+    { const q = h.r[1]; for (const s of [0, 1, 3]) wall(s, q, 3.5, (l) => { if (s < 1) W(l / 2, F + .7, .8, 1.2); }); deck(g, [[q[0] - .2, 3.5, q[3] + .25], [q[2] + .2, 3.5, q[3] + .25], [q[2] + .2, 3.95, q[1]], [q[0] - .2, 3.95, q[1]]], .1, 0xb5aea4, P[1]); } for (const q of h.r.slice(2)) { for (const s of [0, 2, 3]) wall(s, q, 3.9, (l) => { if (s === 3) W(l / 2, F + .7, 1.5, 1.5); }); deck(g, [[q[0] - .15, 3.88, q[1] - .15], [q[0] - .15, 3.88, q[3] + .15], [q[2], 4.3, q[3] + .15], [q[2], 4.3, q[1] - .15]], .08, P[3], P[1]); }
+  });
+  const xs = -(x0 + x1) / 2, ze = steps(g, xs, -z0, gy(xs, -z0 + 2), F, 1.5, P, D, L.CONC, 0xd6cdbb); path(g, gy, xs, ze - .05, h.s, 1.3); return { P, st: 'craft', base: F, ridge: TOP + rise };
+}
+/** A stable at the back of a lot on 58th Street: pale upright boards, eleven feet high toward the park and straight along the top (panorama of 1910), so the roof must fall to the north. The doors are on the side the picture does not show. */
+function boardStable(g, h, D) {
+  const [x0, z0, x1, z1] = h.r[0], P = [0xc4bfb3, 0xaaa498, 0x8b8172, 0xb5aea4], A = 3.4, B = 2.75, w = (s, a, b, fn) => side(g, s, h.r[0], (l) => { g.mat(L.VGROOVE, P[0]).quad([0, -.8, 0], [l, -.8, 0], [l, b, 0], [0, a, 0]); if (D) { g.mat(L.PAINT, P[1], 60); for (let i = 1; i * .6 < l; i++) g.box(i * .6 - .028, -.4, 0, i * .6 + .028, lerp(a, b, i * .6 / l) - .03, .02, 'kb'); } fn?.(l); });
+  w(0, A, A); w(1, A, B); w(3, B, A); w(2, B, B, (l) => { for (const t of [.24, .74]) { g.mat(L.PLANK, P[2]).quad([l * t + 1.15, 0, .03], [l * t + 1.15, 2.35, .03], [l * t - 1.15, 2.35, .03], [l * t - 1.15, 0, .03]); if (D) { g.mat(L.PLANK, P[1]); for (const e of [-1, 0, 1]) g.box(l * t + e * 1.15 - .05, 0, .03, l * t + e * 1.15 + .05, 2.4, .06, 'kb'); g.box(l * t - 1.2, 2.3, .03, l * t + 1.2, 2.42, .06, 'k'); } } });
+  deck(g, [[x1 + .12, B - .05, z0 - .25], [x0 - .12, B - .05, z0 - .25], [x0 - .12, A + .08, z1 + .1], [x1 + .12, A + .08, z1 + .1]], .08, P[3], P[1]); return { P, st: 'shed', base: 0, ridge: A };
+}
 function site(T) {
   T.bare.push([[-346, -441], [-212, -441], [-212, -352], [-346, -352]], [[-346, -352], [30, -368], [30, -330], [-255, -309], [-255, -100], [-346, -100]]); T.low.push([[-265, -258], [-1250, -534], [-1250, -1046], [-830, -1046], [-265, -396]]); T.trees.push({ sp: 'spire', x: -345.4, z: -383.3, s: 1.31, keep: 1 }); T.clear.push([-263.8, -335.3, 3], [-227.3, -338, 3], [-289.4, -351, 3]); T.known.push([-284.4, -377.5, 8.7, 0], [-267.7, -334.4, 10.1, 1], [-285.8, -283, 7.9, 0]);
   // at the gate: a steel trolley pole and, north of it, a pair of wooden ones that gate.js draws; no invented tree or pole near those, the thick pole by the porch, the letter box or the photographed tree
   T.known.push([-10.39, -160.91, 10.1, 0, 0], [-1.98, -200.37, 10.6, -1], [-11.78, -156.71, 9.6, -1]);
+  // north of the park, after the panorama of 1910: open grass from 58th Street to Bushrod Park and, along the park's south side, these trees. Direction, height and width are measured; how far off each one stands is not, only that it stands on open ground
+  T.bare.push([[-212, -372], [24, -392], [22, -521], [12, -642], [-265, -636], [-265, -441], [-212, -441]]); for (const [sp, x, z, s, sy] of [['fir', -249, -509, 1.55, .83], ['monterey', -235.3, -513.9, 1.14, 1.09], ['gum', -225.6, -518.3, .98, 1.3], ['fir', -210.4, -524.6, 1.75, .87], ['gum', -146.6, -446.2, 1, 1], ['monterey', -112, -614, 1.2, 1.0], ['fir', -118.1, -576.1, .75, .92], ['monterey', -84.4, -576.4, .82, .93], ['monterey', -77.4, -536.6, .7, .91], ['fir', -68.7, -553.6, 1.1, .83], ['fir', -62.8, -529, 1.18, .86], ['fir', -48.1, -518, .95, 1.13], ['fir', -34.2, -521, 1, .79], ['spire', -25.5, -521.5, 2.3, .91], ['spire', -22.9, -521.2, 2.1, .99],
+    ['oak', -187, -403, .76, 1], ['oak', -194.5, -406, .62, 1], ['oak', -73.4, -391.6, .47, 1], ['oak', -69.2, -391.9, .45, 1], ['oak', -71.2, -394.2, .44, .92], ['acacia', -131, -476, 1, 1], ['acacia', -126.4, -478, .85, 1]]) T.trees.push({ sp, x, z, s, sy, keep: 1 });
   // the far side of Telegraph Avenue: wooden poles with telephone wires (the tall one from the photograph of 1912, two from a postcard, the others at the same distances) and young street trees like the one before the gate, no palms
   { const line = [[-12.51,-53.52,9.2,3],[-5.23,-84.68,9.4,3],[2.06,-115.84,9.1,3],[9.34,-147.01,9,3],[16.63,-178.17,11.2,2],[24.93,-205.53,16,2],[30.46,-237.58,11,2],[38.06,-269.7,10.4,2],[45.65,-301.81,10.4,2]]; T.phone.push(line); T.known.push(...line.map(([x, z, h]) => [x, z, h, -1])); T.bare.push([[-20.48, -28.65], [48.13, -320.72], [55.94, -319.02], [-12.66, -26.95]]);
     for (const [x, z, s] of [[-8.68,-65.99,0.74],[-4.57,-83.01,0.82],[-0.76,-99.57,0.78],[6.95,-133.2,0.92],[12.13,-155.61,0.8],[14.88,-167.29,0.86]]) T.trees.push({ sp: 'avenue', x, z, s, keep: 1 }); } T.clear.push([-11.78, -156.71, 3], [-9.63, -165.27, 5], [-1.98, -200.37, 4]);
@@ -154,9 +180,15 @@ function site(T) {
   row([-229.4, -343.7], [-217.4, -344.6], .43, .82, 1); row([-250.6, -342.1], [-231.6, -343.5], .46, .5, .8); for (const [x, z, s] of [[-296.3, -388.2, .36], [-300.6, -386.8, .3]]) T.trees.push({ sp: 'plum', x, z, s, keep: 1 });
 }
 /** Which house is which: the place in the survey, then the model. */
-export const ACROSS = { '-250.02,-362.83': sleepingPorch, '-292.72,-362.82': rowCottage, '-301.66,-361.87': rowCottage, '-310.88,-361.41': rowCottage, '-319.73,-360.74': rowCottage, '-300.52,-375.38': cutCorner, '-297,-283.95': hoodedFlats, '-296.55,-275.4': gableToStreet };
+export const ACROSS = { '-250.02,-362.83': sleepingPorch, '-292.72,-362.82': rowCottage, '-301.66,-361.87': rowCottage, '-310.88,-361.41': rowCottage, '-319.73,-360.74': rowCottage, '-300.52,-375.38': cutCorner, '-297,-283.95': hoodedFlats, '-296.55,-275.4': gableToStreet, '-176.63,-427.92': plastered, '-63.5,-403.07': boardStable };
 /** What the photograph settles about houses that otherwise come out of the usual kit (see `dwelling`). */
 export const LOOKS = {
+  // north of the park, after the panorama of 1910: storeys, roofs, light or dark
+  '-51.88,-446.07': { base: .8, st: 'hip', flat: false, dormer: false, pitch: .74, full: 1, P: [0x6b5342, 0xf0e9d8, 0x2f2b26, 0x5a5049], wl: L.SHINGLE, bl: L.SHINGLE, chim: [[-1.8, 1, .5]] },       // 563 and 567, 59th Street
+  '-38.55,-446.2': { base: .8, st: 'hip', flat: false, dormer: false, pitch: .56, full: 1, P: [0xece7da, 0xf8f4e8, 0x3e4440, 0xa8a39b], wl: L.CLAP, bl: L.CLAP, chim: [[-.5, -4.5, .2]] },       // 559 and 559A, 59th Street
+  '-51.28,-372.29': { fl: 2, base: 1, st: 'queen', pitch: .9, gc: 0xe9e2cf, gl: L.SHINGLE, P: [0xe3dbc6, 0xf4efe0, 0x3b4038, 0x4d443d], wl: L.CLAP, bl: L.CLAP, chim: [[0, -4.4, .35]] },
+  '-235.06,-472.3': { base: 1.9, st: 'queen', pitch: .95, gc: 0xf0ece0, gl: L.CLAP, P: [0xf0ece0, 0xf8f4ea, 0x4a4c46, 0xa8a39b], wl: L.CLAP, bl: L.CLAP }, '-160.37,-485.24': { base: .9, st: 'queen', pitch: .7, gc: 0xa29d8a, gl: L.CLAP, P: [0xa29d8a, 0xe6dfcc, 0x3f3a32, 0x51473f], wl: L.CLAP },
+  '-158.41,-361.76': { st: 'hip', pitch: .5, dormer: false }, '-147.97,-367.95': { st: 'hip', pitch: .5, dormer: false, P: [0xd9d1bd, 0xf1ebdc, 0x4a4a42, SILVER], wl: L.CLAP }, '-122.38,-362.75': { st: 'box', pitch: .5, dormer: false },
   '-252.04,-373.19': { base: .95, pitch: .93, flat: false, dormer: false, P: [0xece6d6, 0xf5f0e2, 0x4a4a42, SILVER], wl: L.CLAP, bl: L.CLAP, chim: [[-1.2, 2, .3]] },       // 5818 and 5820 Shattuck Avenue
   '-336.91,-422.99': { base: 2.15, st: 'hip', pitch: .62, side: -1, dormer: false, P: [0xb9b2a2, 0xeee8d8, 0x4a4a42, 0xa3abb0], wl: L.CLAP, bl: L.VGROOVE, chim: [[1.6, 1.5, .5]] },       // 619 and 617, 59th Street
   '-329.36,-423.47': { base: 2.15, st: 'hip', pitch: .62, side: -1, dormer: false, P: [0xc9c1ae, 0xf1ebdb, 0x3f4a42, SILVER], wl: L.CLAP, bl: L.VGROOVE, chim: [[1.5, 1.5, .5]] },
