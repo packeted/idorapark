@@ -11,7 +11,7 @@ export const SHOTS = [
   { h: [14.0, 14.2], d: 13, a: [-116, 6.2, -219], b: [-126, 9.5, -228], la: [-164, 7, -233], lb: [-166, 6, -236], f: 48, t: 'The Mountain Slide was canvas over a wooden frame. You rode up inside the rock and came down around the outside.' },
   { h: [14.4, 14.5], d: 14, on: 'fig8', t: 'The Figure 8 Toboggan opened in 1906. The 1911 survey draws its course to scale, and a photograph of 1910 gives the heights.' },
   { h: [15.0, 15.2], d: 12, a: [-87.8, 7.0, -281.6], b: [-84.4, 3.9, -289.6], la: [-73, 3.4, -306], lb: [-73.4, 3.7, -308], f: 52, t: 'The band plays in the amphitheatre. After the earthquake of 1906, the refugee camp in this park held as many as 2,500 people.' },
-  { h: [15.8, 16.0], d: 12, a: [-59, 5, -142], b: [-68, 2.4, -134], la: [-90, 8.5, -109], lb: [-90, 9.5, -109], f: 58, t: 'The circle swing carried its six boats from a steel tower more than sixty feet high.' },
+  { h: [15.8, 16.0], d: 12, a: [-78.5, 4.6, -134], b: [-72.5, 2.5, -127.5], la: [-85, 8.4, -108], lb: [-86, 9.8, -107], f: 58, t: 'The circle swing carried its six boats from a steel tower more than sixty feet high.' },
   { h: [17.2, 17.5], d: 13, on: 'scenic', t: 'L.A. Thompson’s Scenic Railway ran the whole length of 56th Street, with a brakeman aboard.' },
   { h: [18.9, 19.15], d: 13, a: [-236, 78, -290], b: [-236, 84, -276], la: [-700, 34, -430], lb: [-800, 40, -500], f: 50, t: 'From the captive balloon you could watch the sun go down over the bay and the Golden Gate.' },
   { h: [20.0, 20.2], d: 12, a: [-54, 2.2, -128], b: [-60, 2.4, -130], la: [-50, 3.4, -110], lb: [-56, 3.6, -108], f: 58, t: 'Then the lights came on. The park burned so much electricity that it needed a new power system in 1907.' },
@@ -20,9 +20,9 @@ export const SHOTS = [
 ];
 export class Tour {
   constructor(app, player) { this.app = app; this.p = player; this.i = -1; }
-  start(say, end) { this.say = say; this.end = end; this.hour0 = this.app.hour; this.p.cut(() => { this.p.release(); this.p.mode = 'still'; this.on = true; this.shot(0); }); }
+  start(say, end) { this.say = say; this.end = end; this.hour0 = this.app.hour; this.p.cut(() => { this.p.release(); this.p.mode = 'still'; this.on = true; this.app.crowd.room = 6; /* nobody walks through the lens */ this.shot(0); }); }
   shot(i) { this.i = i; this.t = 0; const s = SHOTS[i]; this.app.hour = s.h[0]; this.cutting = false; this.say(s.t); if (s.on === 'fig8' || s.on === 'scenic') { const R = this.app.rides[s.on], T = R.tr[0]; R.tr.forEach((O, j) => { O.s = R.wrap(R.stop + R.tk.len * j / R.tr.length); O.v = 4; O.hold = -1; }); T.s = R.wrap(R.stop + R.tk.len * (s.on === 'fig8' ? .30 : .27)); T.v = 5; } if (s.clear) for (const c of this.app.transit.cars) { const e = c.m.elements, d = Math.hypot(e[12] - s.clear[0], e[14] - s.clear[1]), g = (e[12] - s.clear[0]) * -e[8] + (e[14] - s.clear[1]) * -e[10]; if (d < 150) { if (g < -45) c.hold = Math.max(c.hold, 12); else if (g < 45) { c.s += 95; c.next = null; } } } if (s.on === 'star') { const c = this.app.transit.star, L = this.app.transit.lanes[c.lane], a = L.stops.find(q => q.name === 'Idora Park'); if (a) { c.s = a.s - 150; c.v = 7; c.hold = 0; c.next = null; } } this.jump = true; }
-  stop() { this.on = false; this.end?.(); }
+  stop() { this.on = false; this.app.crowd.room = 0; this.end?.(); }
   update(dt) {
     if (!this.on) return; const s = SHOTS[this.i], cam = this.app.cam, W = this.app.W; this.t += dt; const u = clamp(this.t / s.d), e = u * u * (3 - 2 * u) * .5 + u * .5; this.app.hour = lerp(s.h[0], s.h[1], u); const V = (a, b) => [lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)], G = (q) => [q[0], W.terr(q[0], q[2]) + q[1], q[2]]; let p, l, f = s.f || 50;
     if (s.on === 'star') { const c = this.app.transit.star, m = c.m.elements; const a = .20 + u * .36, r = 16; p = [m[12] - m[8] * Math.cos(a) * r - m[0] * Math.sin(a) * r, 0, m[14] - m[10] * Math.cos(a) * r - m[2] * Math.sin(a) * r]; p[1] = W.terr(p[0], p[2]) + 2.6 + u * 1.2; l = [m[12], m[13] + 1.7, m[14]]; f = 50; }

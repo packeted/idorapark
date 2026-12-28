@@ -214,7 +214,7 @@ function turret(g, X, Z, i, R, y0, y1, W, P, D) {
 /** Paving from the wall out to the public sidewalk, for the few inches or feet by which a store stands back from its lot line. */
 export function apron(g, A, B, { gy, wp, T, base }) {
   const l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], o = [-u[1], u[0]], at = (t, d) => [A[0] + u[0] * t + o[0] * d, A[1] + u[1] * t + o[1] * d], far = t => { let d = 0; while (d < 3.4 && T.W.blockAt(...wp(...at(t, d)))) d += .1; return d; }, n = Math.max(1, Math.ceil(l / 2.5)), D = Array.from({ length: n + 1 }, (_, i) => far(clamp(l * i / n, .1, l - .1))); if (Math.max(...D) > 3.3) return;
-  g.mat(L.CONC, 0xe4ddd0); for (let i = 0; i < n; i++) { const p = (t, d) => { const [x, z] = at(t, d); return [x, gy(x, z) + .02 - base, z]; }, a = l * i / n, b = l * (i + 1) / n; g.quad(p(a, D[i] + .12), p(b, D[i + 1] + .12), p(b, -.05), p(a, -.05)); }
+  g.mat(L.CONC, 0xe4ddd0); for (let i = 0; i < n; i++) { const p = (t, d) => { const [x, z] = at(t, d); return [x, gy(x, z) + .02 - base, z]; }, a = l * i / n, b = l * (i + 1) / n; g.quad(p(a, D[i] + .12), p(b, D[i + 1] + .12), p(b, -.05), p(a, -.05)); g.hard?.(at(a, D[i]), at(b, D[i + 1]), at(b, -.1), at(a, -.1)); }
 }
 /** One side of a building: ground floor, floors above, cornice. */
 function side(g, u, q, A, B, last, next, D, S, X, i) {

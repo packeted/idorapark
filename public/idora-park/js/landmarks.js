@@ -25,7 +25,7 @@ function hipShingles(g, x0, z0, x1, z1, y, rise, ov, col, trim) {
 }
 /** A Key Route waiting shelter. The survey gives its place, its name and its shingled roof; the building itself is a typical one. */
 function shelter(g, h, D, S, l = 7.2, d = 4.6) {
-  const x0 = -l / 2, x1 = l / 2, z0 = -d / 2, z1 = d / 2, C = 0xc9a24a, TR = 0x4d3422; g.mat(L.PLANK, 0xa8967c).box(x0 - .3, -.4, z0 - .3, x1 + .3, .12, z1 + .9, 'b');
+  const x0 = -l / 2, x1 = l / 2, z0 = -d / 2, z1 = d / 2, C = 0xc9a24a, TR = 0x4d3422; g.hard?.([x0 - .4, z0 - .4], [x1 + .4, z0 - .4], [x1 + .4, z1 + 1], [x0 - .4, z1 + 1]); g.mat(L.PLANK, 0xa8967c).box(x0 - .3, -.4, z0 - .3, x1 + .3, .12, z1 + .9, 'b');
   g.mat(L.VGROOVE, C); g.push().move(0, .1, 0); sides(g, [[x1, z1], [x1, z0], [x0, z0], [x0, z1]], (q) => { g.mat(L.VGROOVE, C); g.quad([0, 0, 0], [q, 0, 0], [q, 2.7, 0], [0, 2.7, 0]); g.quad([q, 0, -.08], [0, 0, -.08], [0, 2.7, -.08], [q, 2.7, -.08]); win(g, q / 2, 1.0, Math.min(1.4, q * .4), 1.1, [C, TR, TR, 0], D, { mun: 3 }); }); g.pop();
   g.mat(L.TIMBER, TR); for (let i = 0; i <= 3; i++) { const x = lerp(x0 + .1, x1 - .1, i / 3); g.beam([x, .1, z1 - .05], [x, 2.8, z1 - .05], .15, .15); if (D) for (const s of [-1, 1]) if ((i || s > 0) && (i < 3 || s < 0)) g.beam([x, 2.25, z1 - .05], [x + s * .55, 2.75, z1 - .05], .08, .1); }
   g.beam([x0, 2.85, z1 - .05], [x1, 2.85, z1 - .05], .15, .2); hipShingles(g, x0, z0, x1, z1, 3.0, Math.min(l, d) * .3 + .2, .75, 0x9a7e68, TR); if (D) for (const q of l > 6 ? [-1.6, 1.6] : [0]) bench(g, q, .12, z0 + .5, 0, 2.4);
@@ -33,7 +33,7 @@ function shelter(g, h, D, S, l = 7.2, d = 4.6) {
   return { P: [C, TR, TR, 0xffffff], st: 'shop', base: 0, ridge: 4.6 };
 }
 /** Surveyed buildings that get their own model, by position. */
-export const LAND = { ...ACROSS, '38.75,-222': drugstore, '49.05,-233.75': signShop, '-294.99,-7.2': (g, h, D, S) => shelter(g, h, D, S), '-719.9,11.47': (g, h, D, S) => { g.push().rotY(PI / 2); const o = shelter(g, h, D, S); g.pop(); return o; }, '-1.26,90.2': (g, h, D, S) => shelter(g, h, D, S, 4, 2.6), '-184.57,-17.93': exchange, '-297.83,-554.95': bungalow, '-294.98,-568.4': cottage, '-240.32,-934.85': church, '-190.42,-671.59': washington, '-297.13,-753.06': farmhouse, '-323.26,-714.96': slabHouse, '-318.26,-720.66': platform, '-323.77,-729.73': autoHouse, '-344.22,-712.95': cowShed, '-306.93,59.53': chapel, '-33.23,225.57': coalyard, '-30.01,214.27': hayRange };
+export const LAND = { ...ACROSS, '38.75,-222': drugstore, '49.05,-233.75': signShop, '-294.99,-7.2': (g, h, D, S) => shelter(g, h, D, S), '-719.9,11.47': (g, h, D, S) => { const k = g.hard; g.hard = k && ((...p) => k(...p.map(([x, z]) => [z, -x]))); g.push().rotY(PI / 2); const o = shelter(g, h, D, S); g.pop(); return o; }, '-1.26,90.2': (g, h, D, S) => shelter(g, h, D, S, 4, 2.6), '-184.57,-17.93': exchange, '-297.83,-554.95': bungalow, '-294.98,-568.4': cottage, '-240.32,-934.85': church, '-190.42,-671.59': washington, '-297.13,-753.06': farmhouse, '-323.26,-714.96': slabHouse, '-318.26,-720.66': platform, '-323.77,-729.73': autoHouse, '-344.22,-712.95': cowShed, '-306.93,59.53': chapel, '-33.23,225.57': coalyard, '-30.01,214.27': hayRange };
 for (const k in SHOPS) LAND[k] ??= stores;
 /** Florists' greenhouses on the first set of sheets, which gives no heights for them. */
 const florist = (g, h, D, S, { gy }) => { const q = frame(h).R[0]; g.push().move(0, gy(0, 0), 0); glasshouse(g, q, 3.3, D); g.pop(); return { P: [0xe6e2d4, 0xf1efe4, 0x5a6a52, 0], st: 'shed', base: 0, ridge: 4, solid: [q] }; };
