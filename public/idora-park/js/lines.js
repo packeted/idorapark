@@ -5,72 +5,72 @@
 // They are overheard once, in passing, by somebody who has never heard of any of it. So the first line says what it is about,
 // every line answers the one before, a name comes with who it is, and the end needs no explaining. What they point at has to be in sight.
 //
-// A line begins with its speaker: m M two men, w W two women, b B two boys, g G two girls.
+// A line begins with its speaker: m M two men, w W two women, b B two boys, g G two girls. Who can say it depends on who stands there.
 // at: near these places of the guide, or near a point [x, z]; r: how near, in metres (16 if nothing is said).
 // in: p in the park, s on the streets, c in a streetcar. With at as well: there, or anywhere in these. With neither: everywhere.
 // h: from what hour to what hour. k: only for people who w walk, t go along the street, s sit, n stand.
 export const TALKS = {
   // ---- in the papers that week ------------------------------------------------------------------
-  // The Oaks beat the Seals 2 to 1 in the ninth: SFC19120717.2.93.1
+  // The Oaks beat the Seals 2 to 1 in the ninth, when many had already left: SFC19120717.2.93.1
   ninth: { l: [
     'm Did you go to the ball game yesterday?',
     'M I did. Oakland beat San Francisco, two to one!',
-    'm I heard that we were losing.',
-    'M We were, right up to the last inning. Then we scored twice and won it.',
+    'm I heard we were losing.',
+    'M We were, right up to the last inning. Then we scored twice and won it!',
     'm And I was stuck at the office all afternoon.',
     'M Next time, tell them you have a toothache.'] },
   stairs: { l: [
     'w Did you enjoy the ball game yesterday?',
     'm Well, we left early. Oakland was losing, and we wanted to beat the crowd to the streetcar.',
     'w But Oakland won! It’s in the paper.',
-    'm They won it after we left. We could hear the cheering from down the street.',
+    'm I know. They won it after we left. We could hear the cheering from down the street.',
     'w Oh, you poor thing.',
     'm Don’t tell my brother. He thinks I saw the whole game.'] },
-  // Dancing teachers at Chicago condemn the turkey trot, the bunny hug and the Texas Tommy: SFC19120717.2.62.19
+  // Dancing teachers at Chicago condemn the turkey trot and the bunny hug, and California is blamed for them: SFC19120717.2.62.19
   trot: { l: [
-    'w Have you heard? The dancing teachers want to put a stop to the turkey trot.',
-    'W How can they put a stop to a dance?',
-    'w They had a meeting in Chicago. No turkey trot, and no bunny hug. They say it isn’t decent.',
+    'w Have you heard? The dancing teachers want to put a stop to the new dances.',
+    'W Which dances?',
+    'w The turkey trot, and the bunny hug. They say people hold each other much too close.',
     'W What are we supposed to dance, then?',
     'w The waltz.',
-    'W When my grandmother was young, they said the waltz wasn’t decent!'] },
+    'W When my grandmother was young, they said the same thing about the waltz!'] },
   blame: { l: [
-    'm It says in the paper that all these new ragtime dances started right here in California.',
-    'w Is that a compliment?',
-    'm No, it’s a complaint. Some dancing teachers back in Chicago want them stopped.',
-    'w Well, I like them. When are you going to take me dancing?',
+    'm All these wild new dances started right here in California. It says so in the paper.',
+    'w I know. Our minister says they’re a disgrace.',
+    'm And what do you say?',
+    'w I say, when are you going to take me dancing?',
     'm On Saturday. I’ve been practicing at home, with a chair.',
-    'w With a chair? Then I’d better wear my strong shoes.'] },
+    'w Poor chair.'] },
   // The house meeting that day at Mrs. Williamson's, 5302 Telegraph Avenue, against the recall of Mayor Mott: SFC19120717.2.64.1
-  meeting: { at: ['gate', 'mall', 'telegraph', 'corner55', 'druggist', 'fountain', 'library', 'coal'], r: 30, h: [9, 18], l: [
-    'w Are you coming to the meeting at Mrs. Williamson’s house? It’s just down Telegraph Avenue.',
+  meeting: { at: ['gate', 'mall', 'telegraph', 'corner55', 'druggist', 'library', 'coal'], r: 24, h: [9, 16], l: [
+    'w There’s a meeting at Mrs. Williamson’s house today, just down Telegraph Avenue. Are you coming?',
     'W What’s the meeting about?',
-    'w Some people want to vote Mayor Mott out of office. We want to keep him.',
+    'w It’s about Mayor Mott. Some people want to vote him out of office, and we want to keep him.',
     'W I haven’t made up my mind about the mayor.',
-    'w Then come and listen. And there’ll be cake.',
+    'w Then come and listen. There’ll be cake.',
     'W Why didn’t you say so in the first place?'] },
-  // Mott puts the cost of the election at 25,000 dollars, in the same story. Women had the vote in California since October 1911.
+  // The recall election of August 5, in the same story. Women had the vote in California since October 1911.
   ballot: { l: [
-    'm This special election about the mayor is going to cost the city twenty-five thousand dollars.',
-    'w That’s what the mayor says, anyway.',
-    'm So I think that we should both vote to keep him.',
-    'w I’ll decide that for myself. Women can vote now, you know.',
+    'm There’s going to be an election about the mayor. Some people want to throw him out.',
+    'w I know. I’ve been reading about it.',
+    'm I think we should both vote to keep him.',
+    'w I’ll decide that for myself, dear. Women can vote now.',
     'm Will you tell me how you voted?',
-    'w No, dear. That’s why it’s called a secret ballot.'] },
+    'w No. That’s why it’s called a secret ballot.'] },
   // From early 1912 voters swore only that they were over 21, but the clerk took down their height: the Comstock House history, 2015
   height: { l: [
-    'w I signed up to vote last week, for the first time in my life.',
-    'W Good for you! Did they ask how old you are?',
-    'w Only if I was over twenty-one. But they wrote down how tall I am.',
-    'W How tall are you?',
-    'w Five foot two. But I kept my hat on, so now it says five foot ten.',
-    'W Then you’d better wear that hat when you go to vote.'] },
+    'w I registered to vote last week, for the first time in my life.',
+    'W Good for you! What did they ask you?',
+    'w My name, my address, and how tall I am.',
+    'W How tall you are? What for?',
+    'w So nobody else can use my vote. And I forgot to take off my hat!',
+    'W Then you’ll have to wear that hat every time you vote.'] },
   // Wyoming, Utah, Colorado, Idaho, Washington and California let women vote in 1912. New York followed in 1917.
   newyork: { l: [
-    'g Will I be allowed to vote when I grow up?',
-    'w Yes, you will. Women in California got the vote last October.',
+    'g Do you vote, Mama?',
+    'w Yes, I do. Women in California got the vote last October.',
     'g Does Aunt Clara vote, too?',
-    'w No, dear. Aunt Clara lives in New York. They don’t let women vote there yet.',
+    'w No, dear. Aunt Clara lives in New York. They don’t let women vote there.',
     'g Then why doesn’t she move here?',
     'w That’s just what I asked her in my last letter.'] },
   // The new city hall, well over 300 feet high, was under construction from 1911 to 1914; the jail is on the twelfth floor: https://en.wikipedia.org/wiki/Oakland_City_Hall
@@ -79,85 +79,85 @@ export const TALKS = {
     'M What do they want to put in a building that tall?',
     'm Offices, mostly. And the city jail, up near the top.',
     'M The jail? Then the crooks will have the best view in town!',
-    'm Don’t tell them that. They’ll all want to be arrested.'] },
+    'm And the longest way down, if they try to get out.'] },
   // The eight-hour law for women in shops, laundries, hotels and restaurants, 1911: Miller v. Wilson, 236 U.S. 373
   eight: { h: [17, 23], l: [
-    'w Two years ago I’d still have been working in the store at this time of day.',
-    'W When do they let you go home now?',
-    'w After eight hours. That’s the new law for women: eight hours a day, and no more.',
+    'w Isn’t it nice to be out in the evening? Two years ago, I’d still have been at work.',
+    'W Don’t they make you stay late any more?',
+    'w They can’t. There’s a new law. Women may only work eight hours a day.',
     'W What about the men?',
-    'w The law doesn’t cover the men. They were still working when I left.',
-    'W Well! For once it pays to be a woman.'] },
+    'w There’s no law for the men. They were still working when I left.',
+    'W Well! For once, it pays to be a woman.'] },
   // The strike in the shops of the Harriman railroads, the Southern Pacific among them, began at the end of September 1911.
   strike: { l: [
-    'm Are you still on strike, over at the railroad shops?',
-    'M Since last September. It’s almost ten months now.',
-    'm The railroad says that the strike is over.',
+    'm Are the railroad workers still on strike?',
+    'M We are. It’s almost ten months now.',
+    'm The railroad says the strike is over.',
     'M They can say what they like. I haven’t gone back.',
     'm How do you pay the grocer?',
     'M My wife takes in sewing, and I paint houses.',
     'm Is that so? My house needs painting. Come and see me tomorrow.'] },
   // Titanic, April 15, 1912
   lifeboats: { l: [
-    'w My husband counts the lifeboats now, every time we take the ferry to San Francisco.',
+    'w Every time we take the ferry to San Francisco, my husband counts the lifeboats.',
     'W Is that because of the Titanic?',
     'w Yes. He hasn’t trusted a boat since April.',
-    'W But it’s only half an hour across the bay!',
+    'W But there aren’t any icebergs in San Francisco Bay!',
     'w That’s what I told him. And now I’ve started counting them, too.'] },
-  // A pole of Douglas fir from Astoria, 246 feet long, a foot more than the Ferry tower: SFC19120717.2.116
+  // A pole of Douglas fir from Astoria, 246 feet long, came down the coast in a log raft on July 16: SFC19120717.2.116
   pole: { l: [
     'm Did you read about the giant flagpole for the world’s fair in San Francisco?',
     'M No. How big is it?',
-    'm Two hundred and forty-six feet, and all of it from one single tree.',
-    'M That’s as tall as the tower on the Ferry Building!',
-    'm It’s one foot taller. They floated it down here from Oregon.',
-    'M I’d like to see the flag that goes on top.'] },
+    'm It’s one single tree from Oregon, as tall as a twenty-story building!',
+    'M How did they get it here?',
+    'm They floated it down the coast. It came in yesterday.',
+    'M I feel sorry for the man who has to paint it.'] },
   // Seventy-one acres filled at Harbor View since April 12, for the fair of 1915: the same page
   harbor: { l: [
     'm San Francisco is making new land for the world’s fair, right out in the bay.',
     'w How can anybody make land?',
-    'm They pump up sand from the bottom. It’s seventy acres so far.',
-    'w And then they want to put buildings on it?',
+    'm They pump up sand from the bottom and fill in the water. It’s seventy acres so far!',
+    'w And then they’ll put buildings on it?',
     'm Whole palaces! The fair opens in three years.',
-    'w Well, you walk on it first. Then I’ll come.'] },
+    'w I only hope the bay doesn’t want it back.'] },
   // Jennie Crocker married Malcolm Whitman in San Mateo on July 16: SFC19120717.2.2
   crocker: { l: [
-    'w Did you read about the big wedding in San Mateo yesterday? Jennie Crocker, the heiress?',
-    'W Yes! Three hundred guests, and a crowd outside that climbed on her automobile to see her.',
+    'w Did you read about the big society wedding yesterday? Jennie Crocker, the heiress?',
+    'W I did! People climbed on her automobile, just to get a look at her.',
     'w And do you know how long the wedding took? Nine minutes!',
     'W Nine minutes? Mine took an hour.',
     'w Why did yours take so long?',
     'W My husband had lost the ring.'] },
   // The hen of Memphis: SFC19120717.2.5
   hen: { l: [
-    'g Mama, is it true that there’s a hen who takes care of puppies?',
+    'g Mama, is it true there’s a hen who takes care of puppies?',
     'w Yes, it was in the paper. She left her eggs to look after four little puppies.',
-    'g Doesn’t she know that they’re dogs?',
+    'g Doesn’t she know they’re dogs?',
     'w I don’t think she minds.',
     'g But what will she do when they start to bark?',
-    'w She’ll think that they’re very clever chickens.'] },
-  // The fire chief of Spokane and the poodle: SFC19120717.2.8
+    'w She’ll think they’re very clever chickens.'] },
+  // The fire chief of Spokane, the woman with a white bundle, and what was in it: SFC19120717.2.8
   poodle: { l: [
-    'm There was a house on fire up in Spokane, and the fire chief saw somebody small at the window.',
-    'b Was it a little boy?',
-    'm That’s what he thought. So he held out his arms and caught him.',
-    'b And who was it?',
-    'm It was a poodle!',
-    'b Was the poodle glad?',
-    'm No. It bit him.'] },
+    'm There was a house on fire up in Spokane, and a woman stood at the window with a bundle in her arms.',
+    'b Was it a baby?',
+    'm That’s what the fire chief thought. So he shouted, “Throw it down! I’ll catch it!”',
+    'b And did he catch it?',
+    'm He did. But it wasn’t a baby. It was a poodle!',
+    'b Was the poodle all right?',
+    'm He was fine. He bit the fire chief.'] },
   // Fined 25 dollars for driving too fast and 10 for driving too slow: SFC19120717.2.7
   slow: { l: [
     'm A man in Chicago was fined twenty-five dollars for driving his automobile too fast.',
     'M It serves him right.',
     'm So then he drove slowly. And they fined him ten dollars for driving too slow!',
     'M What’s he going to do now?',
-    'm Sell the automobile, I expect, and take the streetcar like everybody else.'] },
+    'm Walk, I expect. Nobody has fined him for that yet.'] },
   // Five hundred newsboys saw Rainey's African pictures free at the Cort Theatre on July 16: SFC19120717.2.122
   newsies: { l: [
     'b Where were you yesterday? We needed you for baseball.',
-    'B I was at the picture show in San Francisco. They let all the newsboys in for free!',
+    'B I was at the picture show in San Francisco. They let all the newsboys in free!',
     'b What was it about?',
-    'B Wild animals in Africa. There were lions, and they came right up close!',
+    'B Wild animals in Africa. The lions came right up close!',
     'b Weren’t you scared?',
     'B Not me. But the boy next to me hid under his seat.'] },
   // Kolehmainen of Finland sought out Jim Thorpe at Stockholm to shake his hand: SFC19120717.2.94.2
@@ -173,47 +173,47 @@ export const TALKS = {
     'm Who are you going to vote for in November? Taft, Wilson, or Teddy Roosevelt?',
     'M I haven’t made up my mind. But my wife is for Roosevelt.',
     'm What does that have to do with you?',
-    'M She can vote now, too. And she talks about him at breakfast, dinner and supper.',
+    'M She can vote now, too. And she talks about him at every meal.',
     'm Then you’d better vote for Roosevelt.',
     'M That’s what she said this morning.'] },
-  lodge: { l: [
+  club: { l: [
     'm The Democrats had to vote forty-six times before they could agree on Woodrow Wilson!',
     'M How long did that take them?',
-    'm The whole convention took a week.',
-    'M That’s nothing. My lodge has been arguing since March about where to have our picnic.',
+    'm A whole week.',
+    'M That’s nothing. My club has been arguing since March about where to have our picnic.',
     'm And where are you going to have it?',
-    'M We couldn’t agree. We’re having two picnics.'] },
-  // Over a hundred at Fresno and Red Bluff the day before, and fog in the afternoon by the bay: SFC19120717.2.106.8
-  fog: { h: [16.5, 21], l: [
-    'w It’s the middle of July, and I’m glad that I brought my coat!',
-    'W That’s the fog. It comes in from the ocean every evening.',
-    'w My sister lives in Fresno. She writes that it’s over a hundred degrees there.',
+    'M We couldn’t agree. So we’re having two picnics.'] },
+  // Over a hundred degrees at Fresno and Red Bluff the day before, and a cool evening by the bay: SFC19120717.2.106.8
+  coat: { h: [17.5, 22], l: [
+    'w It’s the middle of July, and I’m glad I brought my coat!',
+    'W It’s the wind from the ocean. It always gets cool here in the evening.',
+    'w My sister lives in Fresno. She says it’s over a hundred degrees there.',
     'W A hundred degrees! She should come and stay with you.',
     'w She’s coming on Friday, with all five children.',
-    'W Oh, my. Then you’d better go home and rest.'] },
+    'W Five! Then enjoy the peace and quiet while you can.'] },
 
   // ---- the times ----------------------------------------------------------------------------------
   // The refugee camp of 1906 in this park held as many as 2,500 people.
   tent: { at: ['mall', 'fountain', 'amph', 'band', 'theatre', 'swing', 'mgr', 'stand', 'play'], r: 24, l: [
     'w After the earthquake, our tent stood right about here.',
-    'm That was six years ago. There were tents all over this park.',
+    'm I remember. There were tents all over this park.',
     'w I cooked our supper on three bricks and the lid of a stove.',
-    'm And now there’s a merry-go-round, and ice cream.',
+    'm And now they sell ice cream here.',
     'w I used to lie awake at night and dream about ice cream.',
     'm Then I’m going to buy you one right now.'] },
   // Cadillac's electric starter was new in the cars of 1912. A pedal set it going.
   cadillac: { l: [
-    'm My brother-in-law’s new Cadillac starts all by itself. You don’t have to crank it!',
+    'm My brother-in-law’s new Cadillac has an electric starter. You don’t have to crank it!',
     'M Then how does he get it going?',
-    'm He steps on a pedal, and an electric motor does the work.',
+    'm He just steps on a pedal.',
     'M I’d like that. I almost broke my arm with a crank last winter.',
-    'm There’s only one trouble. My sister can start it now, too.',
+    'm There’s only one trouble. Now my sister can start it, too.',
     'M Why is that a trouble?',
     'm She takes the Cadillac, and he takes the streetcar.'] },
   phone: { l: [
     'w I didn’t want to tell you this over the telephone. The operator always listens in.',
     'W Oh, she does not!',
-    'w She does! Last week I told my mother that I’d lost my recipe for plum cake.',
+    'w She does! Last week I told my mother I’d lost my recipe for plum cake.',
     'W What does that prove?',
     'w The operator gave me hers.'] },
   hens: { l: [
@@ -224,51 +224,50 @@ export const TALKS = {
   // Halley's comet, May 1910
   comet: { h: [19.8, 24], in: 'ps', l: [
     'w Do you remember when we sat on the roof to look for Halley’s Comet?',
-    'm That was two years ago. People said that the world was going to end!',
-    'w And all that happened was that I caught a cold.',
+    'm Two years ago! People said the world was going to end.',
+    'w And all I got was a cold.',
     'm I gave you my coat!',
     'w Yes, you did. After I sneezed.'] },
   // Broncho Billy Anderson had begun making pictures at Niles, down the line from Oakland, that April.
   broncho: { l: [
-    'b You’ll never guess who I saw in Niles on Sunday. Broncho Billy!',
+    'b Guess who I saw on Sunday! Broncho Billy!',
     'B The cowboy from the moving pictures?',
-    'b The real one! That’s where they make his pictures now. He was as close as you are.',
+    'b The real one! They make his pictures down in Niles now. He was as close as you are.',
     'B Did he have his horse with him?',
     'b No. He had a sandwich.',
-    'B I guess that cowboys have to eat, too.'] },
-  movies: { h: [9, 17.5], l: [
-    'm They say that moving pictures are going to put the real theatres out of business.',
+    'B I guess cowboys have to eat, too.'] },
+  movies: { l: [
+    'm They say moving pictures are going to put the real theatres out of business.',
     'w I don’t believe it. You can’t even hear the actors talk!',
-    'm But it only costs a nickel.',
-    'w I like to hear somebody sing.',
-    'm Then let’s do both. Moving pictures first, and a real show tonight.'] },
+    'm Maybe someday you will.',
+    'w Pictures that talk? Now you’re dreaming.'] },
   genoa: { l: [
     'm My father is sailing back to Italy in September.',
     'M For good?',
     'm No, just for a visit. He hasn’t seen his village in thirty years.',
     'M What does he want to do there?',
-    'm Walk down the main street in his new suit, so that everybody can see how well he’s done.',
+    'm Walk down the main street in his new suit, so everybody can see how well he’s done.',
     'M After thirty years of work, he’s earned it.'] },
   lights: { h: [19.8, 24], in: 'p', l: [
     'w Look at all these lights! I’ve never seen anything so pretty.',
     'm Just think what they must pay for the electricity.',
     'w We’re out together on a summer night, and you’re thinking about the electric bill?',
-    'm You’re right. It’s beautiful.',
-    'w Thank you.',
+    'm You’re right. I’m sorry. It’s beautiful.',
+    'w That’s better.',
     'm But it must be hundreds of dollars.'] },
   bedtime: { h: [19.5, 24], l: [
     'b I don’t want to go home yet. I’m not tired!',
     'w You fell asleep on the merry-go-round.',
     'b I was only resting my eyes.',
     'w You were snoring, dear.',
-    'b Can we come back tomorrow?'] },
+    'b That was the horse.'] },
   lastcar: { h: [20.5, 24], in: 'ps', l: [
     'w What time does the last streetcar leave?',
     'm Don’t worry. There’s always another one.',
-    'w That’s what you said last summer, and we had to walk home!',
+    'w You said that last summer, and we had to walk home!',
     'm But it was a nice walk.',
     'w It was four miles, and I was wearing new shoes.',
-    'm All right. I’ll go and ask the conductor.'] },
+    'm All right, I’ll ask the conductor. But it was a nice walk.'] },
   dime: { in: 'p', l: [
     'b How much money do you have left?',
     'B A dime. How much do you have?',
@@ -294,25 +293,25 @@ export const TALKS = {
     'w Oh, Frank, that’s wonderful! Do you get more money?',
     'm Three dollars more a week.',
     'w What are you going to do with it all?',
-    'm I thought that I might ask somebody to marry me.',
+    'm I thought I might ask somebody to marry me.',
     'w Did you? Is it anybody I know?'] },
   bluedress: { in: 'p', l: [
-    'w Do you remember the first time that you brought me to this park?',
+    'w Do you remember the first time you brought me to this park?',
     'm You wore a blue dress, and you wouldn’t go on any of the rides.',
-    'w I was afraid that I’d lose my hat.',
+    'w I told you I was afraid.',
     'm And now you want to ride everything twice!',
-    'w Now I have a better hatpin.'] },
+    'w I was only afraid you’d hear how loud I scream.'] },
   iron: { l: [
-    'w Mrs. Keller next door has an electric iron. She just plugs it into the lamp.',
-    'm What’s wrong with the iron that we have?',
-    'w I have to heat it on the stove. In July! The kitchen is like an oven.',
-    'm Are they expensive, those electric ones?',
-    'w Not as expensive as sending out your shirts.',
-    'm Then we’ll go and look at one on Saturday.'] },
+    'w Mrs. Keller has a new electric iron. She just plugs it in, and it gets hot.',
+    'm What’s wrong with our old one?',
+    'w I have to heat it on the stove. In July!',
+    'm Is it really that bad?',
+    'w You iron the shirts this week, and then you tell me.',
+    'm I’ll buy you the electric one.'] },
   typing: { l: [
-    'w My daughter wants to learn typewriting and work in an office.',
+    'w My daughter wants to learn how to use a typewriter, and work in an office.',
     'W What does your husband say?',
-    'w He says that a girl should stay at home until she’s married.',
+    'w He says a girl should stay at home until she’s married.',
     'W And what do you say?',
     'w I paid for her lessons this morning.'] },
   feathers: { l: [
@@ -320,7 +319,7 @@ export const TALKS = {
     'W Thank you! I made it myself. The feathers are from our own rooster.',
     'w Didn’t he mind?',
     'W He never said a word. We’d had him for dinner.'] },
-  frog: { l: [
+  frog: { in: 'p', l: [
     'w What do you have in your pocket? It’s moving!',
     'b It’s only a frog. His name is Teddy.',
     'w Where did you get a frog?',
@@ -333,22 +332,23 @@ export const TALKS = {
     'b And I’d go as fast as I can, and never stop!',
     'm Then how would people get on?',
     'b They’d have to jump.',
-    'm I think you’d better learn how to stop, too.'] },
-  cannery: { h: [9, 18], l: [
+    'm I think I’ll walk.'] },
+  cannery: { h: [9, 17.5], l: [
     'g Papa, why don’t you have to work today?',
     'm The big machine at the cannery broke down, so they sent us all home.',
-    'g I hope it breaks down tomorrow, too.',
-    'm So do I. But don’t tell Mama that. We need the money.'] },
+    'g I hope it breaks down tomorrow, too!',
+    'm Then I wouldn’t get paid, and I couldn’t buy you any ice cream.',
+    'g Then I hope they fix it.'] },
   nextdoor: { l: [
-    'g When we grow up, let’s live next door to each other.',
-    'G And have a gate in the fence, so that we can visit.',
+    'g When we’re grown up, let’s live next door to each other.',
+    'G And we’ll have a gate in the fence, so we can visit.',
     'g And I’ll have a dog.',
     'G I’ll have a dog, too. Then they can visit each other.',
     'g And nobody will tell us when to go to bed.'] },
   twins: { in: 'p', l: [
-    'g Mama said that you have to hold my hand.',
+    'g Mama said you have to hold my hand.',
     'b I’m not going to hold your hand. Somebody might see me.',
-    'g Then I’ll tell her that you lost me.',
+    'g Then I’ll tell her you lost me.',
     'b But you’re not lost. You’re right here!',
     'g I could get lost.',
     'b All right, all right. Give me your hand.'] },
@@ -356,7 +356,7 @@ export const TALKS = {
     'b What would you do if you had a whole dollar?',
     'g I’d buy a pony.',
     'b A pony costs a lot more than a dollar.',
-    'g Then I’d ride the merry-go-round until I was all grown up. What would you do?',
+    'g Then I’d ride the merry-go-round all day long. What would you do?',
     'b I’d eat ice cream until I was sick.'] },
 
   // ---- around the park ------------------------------------------------------------------------------
@@ -377,44 +377,44 @@ export const TALKS = {
     'w They’re electric. One man turns a switch, and they all light up.',
     'g All of them at once?',
     'w Every single one.',
-    'g When I grow up, I want to be the man with the switch.'] },
+    'g That’s the job I want.'] },
   // "Mary's Lamb", Hartman's play that week: Leander Lamb is afraid of his wife Mary.
   lamb: { in: 'p', h: [11, 21], l: [
     'w What are they playing at the amphitheatre this week?',
-    'm It’s a musical comedy. It’s called “Mary’s Lamb.”',
-    'w Is it about a little girl and her lamb?',
-    'm No, it’s about a man named Lamb, and he’s afraid of his wife.',
-    'w And I suppose that his wife is called Mary.',
-    'm You’ve guessed it. Shall we go and see it?'] },
+    'm A comedy. It’s about a man who’s afraid of his wife.',
+    'w Is it any good?',
+    'm Everybody says so. She never lets him have the last word.',
+    'w Then let’s go. I want to see how she does it.'] },
   // Three thousand seats, free with the ten-cent admission, and a new piece every week since June
   free: { in: 'p', h: [11, 21], l: [
     'w How much does it cost to see the show in the amphitheatre?',
     'W Nothing! It’s free, once you’ve paid at the gate.',
     'w A whole musical comedy, for nothing?',
     'W And there’s a new one every week. I’ve seen three this summer.',
-    'w Which one did you like best?',
-    'W The first one. I laughed until I cried.'] },
+    'w Which one was the best?',
+    'W The first one. I laughed so hard, I lost a button.'] },
+  // The singers of the Tivoli crossed the bay after the fire of 1906 and became the Idora Park Opera Company.
   opera: { at: ['theatre'], r: 20, l: [
-    'w Do you remember the operas in this theatre, after the earthquake?',
-    'm I do. The theatres in San Francisco had burned down, so the singers came over here to us.',
-    'w I’d never heard anybody sing like that. I cried.',
-    'm Everybody cried. Half the people there had lost their homes.',
-    'w And then the funny man came on, and we all laughed. It felt so good to laugh again.'] },
+    'w I heard my first opera in that theatre, after the earthquake.',
+    'm Out here, in an amusement park?',
+    'w The big theatres in San Francisco had all burned down. So the singers came over here to us.',
+    'm Were they any good?',
+    'w We’d lost our home, and for two hours I forgot all about it.'] },
   oldstand: { at: ['stand'], r: 14, l: [
     'w Why doesn’t the band play up there any more?',
     'm They have a bigger band stand now, over by the amphitheatre.',
     'w That’s a pity. I liked to listen here, under the trees.',
     'm I know. This is where I saw you for the first time.',
-    'w You were looking at me? I thought that you were looking at the drummer!'] },
+    'w You were looking at me? I thought you were looking at the drummer!'] },
   // Irving Berlin, 1911
   ragtime: { at: ['band'], r: 22, h: [10.5, 22.5], l: [
-    'w I wish that the band would play some ragtime.',
+    'w I wish the band would play some ragtime.',
     'm They don’t play ragtime. They play marches.',
     'w They could play “Alexander’s Ragtime Band.” Everybody’s singing it!',
     'm That isn’t music for a brass band.',
     'w But it says “band” right in the name!'] },
-  cornet: { at: ['band'], r: 22, h: [10.5, 22.5], l: [
-    'm I used to play the cornet in a band like that one.',
+  drum: { at: ['band'], r: 22, h: [10.5, 22.5], l: [
+    'm I used to play the big drum in a band like that one.',
     'M Why did you give it up?',
     'm I got married. My wife can’t stand it in the house.',
     'M You could practice in the cellar.',
@@ -424,29 +424,29 @@ export const TALKS = {
     'm That’s a tuba. It plays the lowest notes.',
     'g Is it hard to play?',
     'm You need an awful lot of breath.',
-    'g I have a lot of breath. Mama says that I never stop talking.',
+    'g I have a lot of breath. Mama says I never stop talking.',
     'm Then you’d be very good at the tuba.'] },
   sitdown: { at: ['band', 'amph', 'mall'], r: 30, k: 's', l: [
     'w Oh, it’s good to sit down. I’ve been on my feet since five o’clock this morning.',
     'W What were you doing at five o’clock?',
-    'w The ironing. I wanted to get it done, so that we could come to the park.',
+    'w The ironing. I wanted to get it done, so we could come to the park.',
     'W Then you’ve earned a rest.',
     'w I’m going to sit right here until somebody carries me home.'] },
   dinner: { at: ['restaurant'], r: 15, l: [
     'w They want seventy-five cents for a dinner in there!',
     'm We only paid ten cents to get into the park.',
-    'w It’s a good thing that I packed sandwiches.',
+    'w It’s a good thing I packed sandwiches.',
     'm What kind of sandwiches?',
     'w Roast beef, with mustard.',
-    'm I knew there was a reason I married you.'] },
-  redhot: { at: ['restaurant', [-136, -260.1]], r: 14, l: [
+    'm Now I remember why I married you.'] },
+  redhot: { at: ['restaurant', [-136, -260.1]], r: 18, l: [
     'g Mama, what’s a red hot? They keep calling it out.',
     'w It’s a hot sausage in a roll.',
     'g Can I have one?',
     'w Yes, you may.',
     'g Can I have two?',
     'w Eat the first one, and then we’ll see.'] },
-  moving: { at: ['pictures'], r: 15, l: [
+  moving: { at: ['pictures'], r: 20, l: [
     'g Mama, how do they make the pictures move?',
     'w They’re only photographs. They show you hundreds of them, one after the other, very fast.',
     'g So the train wasn’t really coming at us?',
@@ -461,47 +461,46 @@ export const TALKS = {
     'm Nobody could fall asleep on that thing!',
     'w All right, I’ll go. But if I scream, you mustn’t laugh.',
     'm If you scream, I’ll scream, too.'] },
-  hatpins: { at: ['scenic', 'fig8'], r: 15, l: [
+  hatpins: { at: ['scenic', 'fig8'], r: 16, l: [
     'w Would you hold my hat while I go on the ride?',
     'm Can’t you pin it on?',
     'w I could. But these hatpins are eight inches long, and sometimes they fly out.',
     'm Couldn’t that hurt somebody?',
     'w Whoever is sitting behind me.',
     'm Give me the hat.'] },
-  hands: { at: ['fig8', 'scenic'], r: 16, l: [
+  hands: { at: ['fig8', 'scenic'], r: 24, l: [
     'b Last time I kept both hands up in the air, all the way down!',
     'B You never held on at all?',
     'b Not once.',
     'B But your eyes were shut. I saw you!',
     'b That makes it even harder.'] },
-  chain: { at: ['fig8'], r: 16, l: [
+  chain: { at: ['fig8'], r: 18, l: [
     'm What makes those cars go? I don’t see an engine.',
     'M There’s a chain that pulls them up to the top. After that, they just roll down.',
     'm All the way around, without a motor?',
-    'M All the way. From there on, everything is downhill.',
-    'm I wish that my job was like that.'] },
-  view: { at: ['fig8', 'scenic'], r: 16, l: [
+    'M All the way. The chain does all the work.',
+    'm I could use a chain like that to get me out of bed in the morning.'] },
+  view: { at: ['fig8', 'scenic'], r: 18, l: [
     'm You kept your eyes shut the whole time! You missed the view.',
     'w I don’t care about the view.',
     'm Then why did you want to go on the ride?',
-    'w So that I could hold on to you.',
-    'm We could go again, if you like.'] },
+    'w So I could hold on to you.',
+    'm Oh. Shall we go again?'] },
   steady: { at: ['race'], r: 14, l: [
     'm Let me drive this time. A racing car needs a steady hand.',
     'w Last time, your steady hand drove us right into the fence!',
     'm That was because another car pushed us.',
     'w There wasn’t any other car on the track.',
-    'm All right. You drive, and I’ll hold on to my hat.'] },
+    'm All right. You drive, and I’ll wave to the crowd.'] },
   // "Adults 10 cts., children 5 cts.", on the photograph of 1912
-  drive: { at: ['race'], r: 14, l: [
+  drive: { at: ['race'], r: 16, l: [
     'b Mama, can we drive the little racing cars? Please?',
     'w How much does it cost?',
     'b Five cents for me, and ten cents for you.',
     'w But I’ve never driven an automobile in my life!',
-    'b You can’t get lost. It only goes around in a circle.',
-    'w All right. But you’ll have to show me how it works.'] },
+    'b Then it’s time you learned.'] },
   // Fireworks from the mountain on Saturday nights
-  volcano: { at: ['slide'], r: 18, l: [
+  volcano: { at: ['slide'], r: 20, l: [
     'b Is it true that this mountain turns into a volcano?',
     'm Every Saturday night. They shoot off fireworks from the top.',
     'b What day is it today?',
@@ -509,11 +508,12 @@ export const TALKS = {
     'b Can we wait?',
     'm For three days? Your mother would miss us.'] },
   canvas: { at: ['slide'], r: 16, l: [
-    'm You know that this mountain isn’t real, don’t you? It’s made of wood and canvas.',
-    'M Don’t tell my boy. He thinks that he’s climbing the Matterhorn.',
+    'm You know this mountain isn’t real, don’t you? It’s made of wood and canvas.',
+    'M Not so loud! My boy thinks he’s climbing a real one.',
     'm Where is he now?',
-    'M Up at the top. He wants to plant a flag on it.',
-    'm Then we’d better stay here and cheer for him.'] },
+    'M Up at the top. He’s planting a flag.',
+    'm Where did he get a flag?',
+    'M It’s my handkerchief.'] },
   mat: { at: ['slide'], r: 16, l: [
     'w How do you get down from the top of that mountain?',
     'm You sit on a mat, and you slide all the way around it.',
@@ -521,14 +521,14 @@ export const TALKS = {
     'm Ladies do it all day long.',
     'w All right, I’ll try it. But you go first.',
     'm Why me?',
-    'w So that I’ll have something soft to land on.'] },
+    'w So I’ll have something soft to land on.'] },
   // Hobble skirts
   skirt: { at: ['whirl'], r: 14, l: [
-    'w I’m glad that I didn’t wear my new skirt today. You have to sit on the floor in there!',
-    'W Your new skirt is so narrow that you can hardly walk in it.',
+    'w I’m glad I didn’t wear my new skirt today. You have to sit on the floor in there!',
+    'W Your new skirt is so narrow, you can hardly walk in it.',
     'w It’s the latest fashion. They’re all wearing them in Paris.',
     'W But how do you get up the steps of a streetcar?',
-    'w The conductor has to lift me.'] },
+    'w The conductor lifts me up. I don’t mind at all.'] },
   spin: { at: ['whirl'], r: 14, l: [
     'w Why are all those people sitting on the floor in there?',
     'm It’s a game. The floor spins faster and faster, until everybody slides off.',
@@ -543,159 +543,157 @@ export const TALKS = {
     'w Oh, dear. Where did it land?',
     'g On a lady’s hat.'] },
   // The high striker, TRY YOUR STRENGTH
-  bell: { at: [[-132.9, -248.3]], r: 13, l: [
-    'b Papa, can you hit it so hard that the bell rings?',
+  bell: { at: [[-132.9, -248.3]], r: 12, l: [
+    'w Can you hit it so hard that the bell rings?',
     'm When I was younger, I rang it every time.',
-    'b Then do it now!',
+    'w Then show me!',
     'm I’m a little out of practice.',
-    'b Mama says that you can’t do it.',
-    'm Does she? Hold my coat.'] },
-  wet: { at: ['rapids'], r: 15, l: [
+    'w You don’t have to. I like you just the way you are.',
+    'm Hold my coat.'] },
+  wet: { at: ['rapids'], r: 16, l: [
     'w Do we get wet in those boats?',
     'm Only if you sit in the front.',
     'w Then you sit in the front.',
     'm But I’m wearing my good suit!',
-    'w And I’m wearing my good hat.',
+    'w And I’m wearing my good dress.',
     'm Let’s go and look for the merry-go-round.'] },
-  hatwater: { at: ['rapids'], r: 15, l: [
+  cigar: { at: ['rapids'], r: 16, l: [
     'm They pump the water up to the top, and then it runs down again. It’s the same water all day.',
-    'M How do you know that it’s the same water?',
-    'm I dropped my hat in it an hour ago.',
-    'M What does that have to do with it?',
+    'M How can you tell?',
+    'm I dropped my cigar in it an hour ago.',
+    'M And?',
     'm It’s come past here four times.'] },
-  tub: { at: ['tickler'], r: 15, l: [
+  tub: { at: ['tickler'], r: 16, l: [
     'm You sit in a round tub with strangers, and it bumps and spins all the way down the hill.',
     'w Why would anybody want to do that?',
     'm It’s a good way to meet people. You all fall on top of each other!',
     'w I can meet people sitting still.',
     'm Come on. Just once.',
-    'w All right. But I’m only going to fall on you.'] },
-  outside: { at: ['mgr'], r: 15, l: [
-    'g I want a horse on the outside. Those go faster.',
-    'w They all go around together, dear.',
-    'g But the outside ones have farther to go, so they have to go faster.',
-    'w Did you learn that in school?',
-    'g No. I’ve tried them all.'] },
+    'w Well, if anybody falls on me, it had better be you.'] },
+  outside: { at: ['mgr'], r: 20, l: [
+    'b I want a horse on the outside. Those go faster.',
+    'm They all go around together, son.',
+    'b But the outside ones have farther to go, so they have to go faster.',
+    'm Did you learn that in school?',
+    'b No. I’ve tried them all.'] },
   // The organ plays two songs.
-  sister: { at: ['mgr'], r: 15, l: [
-    'w Where’s your sister?',
-    'b She’s still on the merry-go-round.',
-    'w Still? I only gave her one nickel!',
-    'b She won’t get off until the organ plays a different song.',
-    'w But it only knows two songs.',
-    'b I told her that. She says she can wait.'] },
-  tooold: { at: ['mgr'], r: 15, l: [
+  organ: { at: ['mgr'], r: 16, l: [
+    'm That organ only knows two songs. I’ve heard them both ten times now!',
+    'w Then why don’t you go for a walk?',
+    'm I can’t. I promised Alice I’d wave to her every time she comes around.',
+    'w How many rides has she had?',
+    'm Eight. There she is! Hello, Alice!'] },
+  tooold: { at: ['mgr'], r: 16, l: [
     'm I’m too old to ride on a merry-go-round.',
     'w Nobody is too old for a merry-go-round.',
     'm What if somebody from the office sees me?',
-    'w Then you can ask him what he’s doing here on a Wednesday.'] },
-  edward: { at: ['swing'], r: 16, l: [
+    'w Then ask him why he isn’t at the office, either.'] },
+  edward: { at: ['swing'], r: 26, l: [
     'w Which one of those boats is your Edward in?',
     'W The one with all the screaming.',
     'w Is he frightened?',
     'W No, he’s having a wonderful time. He screamed just like that at his birthday party.',
     'w How old is he?',
     'W Thirty-four.'] },
-  berkeley: { at: ['swing'], r: 16, l: [
+  boats: { at: ['swing'], r: 22, l: [
     'b Papa, why do the boats swing out when it goes around?',
     'm Because they’re going so fast. They want to fly away, but the cables hold them.',
     'b What if a cable broke?',
     'm It won’t. It’s made of steel.',
     'b But what if it did?',
-    'm Then you’d be in Berkeley in time for supper.'] },
-  aviator: { at: ['flying', 'balloon'], r: 24, l: [
-    'b When I grow up, I’m going to have my own flying machine.',
+    'm Then you’d fly all the way home, and I’d save five cents on the streetcar.'] },
+  aviator: { at: ['flying', 'balloon'], r: 26, l: [
+    'm Someday I’m going to have my own flying machine.',
     'w Good heavens! What’s wrong with the streetcar?',
-    'b You can’t see the whole world from a streetcar.',
+    'm You can’t see the whole world from a streetcar.',
     'w You’ll break your neck!',
-    'b I’ll wave to you every time I fly over our house.',
-    'w Then I’ll hang out the big tablecloth, so that you can find it.'] },
+    'm I’ll wave to you every time I fly over our house.',
+    'w Then I’ll hang out the big tablecloth, so you can find it.'] },
   cable: { at: ['balloon'], r: 34, l: [
-    'm That balloon goes up three hundred feet. They say you can see all the way to the Golden Gate!',
+    'm That balloon goes up three hundred feet. They say you can see all the way to the ocean!',
     'w What keeps it from flying away?',
     'm It’s tied to the ground with a steel cable.',
     'w Just one?',
     'm One is enough.',
     'w Then you go up, and I’ll stay here and watch the cable.'] },
-  // Baldwin's airship flew from the park on August 3, 1904; the flying meet at Emeryville was in February 1912.
+  // Baldwin's California Arrow flew a circle from this park on August 3, 1904, the first such flight in the country.
   airship: { at: ['balloon', 'flying', 'race'], r: 30, l: [
-    'm I was here when Captain Baldwin’s airship flew. It went up right from this park!',
-    'M When was that?',
-    'm Eight years ago. We all just stood there with our mouths open.',
-    'M I saw the flying machines at Emeryville last winter. They were a good deal faster.',
-    'm What will they think of next?'] },
-  schooner: { at: ['schooner'], r: 20, l: [
+    'm Eight years ago, I saw an airship take off, right from this park!',
+    'M Where did it go?',
+    'm It went around in a circle, and came back to where it started.',
+    'M That doesn’t sound like much.',
+    'm Nobody in the whole country had ever done it before! We all stood there with our mouths open.'] },
+  schooner: { at: ['schooner'], r: 26, l: [
     'g Did Grandma really come to California in a covered wagon?',
-    'm She did, all the way from Missouri. It took her five months.',
+    'w She did, all the way from Missouri. It took her five months.',
     'g Was it fun?',
-    'm Not very much. The wagon was too heavy, so she had to leave her piano in the desert.',
+    'w Not very much. The wagon was too heavy, so she had to leave her rocking chair in the desert.',
     'g Is it still there?',
-    'm I suppose it is.',
+    'w I suppose it is.',
     'g Then let’s go and get it for her!'] },
   plains: { at: ['schooner'], r: 20, l: [
     'w My mother crossed the plains in a wagon like that one, when she was six years old.',
     'm And now people pay to do it for fun.',
-    'w Mother is in there right now. It’s her third time.',
+    'w She’s in there right now. It’s her third time today.',
     'm What does she say about it?',
-    'w She says that the real one was slower, and nobody sold lemonade.'] },
-  // The bear on the state flag, 1911
-  bear: { at: ['bears'], r: 13, l: [
-    'g Is that the same bear that’s on the California flag?',
-    'm It’s the same kind. That’s a grizzly bear.',
-    'g Where are all the other ones?',
-    'm There are hardly any left. People hunted them.',
-    'g Then he must be lonely.',
-    'm I think he is. Let’s stay with him for a while.'] },
-  lunch: { at: ['bears'], r: 13, l: [
+    'w She says the real one was slower, and nobody sold lemonade.'] },
+  // The bear on the state flag, 1911. Almost no grizzlies were left in California.
+  bear: { at: ['bears'], r: 14, l: [
+    'w That’s the same bear that’s on the California flag, isn’t it?',
+    'm It’s the same kind. Those are grizzly bears.',
+    'w Are there any left in the mountains?',
+    'm Hardly any. People shot nearly all of them.',
+    'w What a shame. First they shoot them all, and then they put one on the flag.'] },
+  lunch: { at: ['bears'], r: 19, l: [
     'b Would that bear eat a boy?',
     'B Not if he’s already had his lunch.',
     'b Has he had his lunch?',
     'B I don’t know. Go and ask him.',
     'b You ask him. I’m staying behind you.'] },
-  otto: { at: ['monkeys'], r: 12, l: [
-    'b That monkey looks just like Uncle Otto!',
+  otto: { at: ['monkeys'], r: 14, l: [
+    'g That monkey looks just like Uncle Otto!',
     'w Hush! That isn’t a nice thing to say.',
-    'b But look at his eyebrows!',
+    'g But look at his eyebrows!',
     'w Well, perhaps a little, around the eyebrows.',
-    'b Can we bring Uncle Otto here, so that he can see?',
+    'g Can we bring Uncle Otto here, so he can see?',
     'w No, we cannot.'] },
-  supper: { at: ['monkeys'], r: 12, l: [
+  supper: { at: ['monkeys'], r: 14, l: [
     'w I could watch these monkeys all day long.',
     'm What do you like so much about them?',
     'w They never ask me what’s for supper.',
     'm What is for supper?'] },
   canary: { at: ['marzella'], r: 12, l: [
-    'g How does the lady make her birds do what she says?',
-    'w With a lot of patience, I suppose. And a lot of sunflower seeds.',
-    'g Could we teach our canary to do tricks like that?',
-    'w Our canary won’t even sing.',
-    'g Maybe that’s because he doesn’t have a stage.'] },
+    'w How does that lady get her birds to do what she says?',
+    'm With a lot of patience, I suppose. And a lot of sunflower seeds.',
+    'w Do you think we could teach our canary a trick?',
+    'm Our canary won’t even sing.',
+    'w Maybe he’s waiting for an audience.'] },
   // The banner promises that Prince Randion shaves himself and threads a needle.
   shave: { at: ['sideshow'], r: 13, l: [
-    'm The sign says that Prince Randion has no arms and no legs, and that he shaves himself.',
+    'm The sign says Prince Randion has no arms and no legs, and he shaves himself!',
     'M How does he do that?',
-    'm I don’t know. It says that he can thread a needle, too.',
+    'm I don’t know. He can thread a needle, too.',
     'M I can’t thread a needle with two good hands!',
-    'm Then let’s go in and see how he does it. It’s only a dime.'] },
+    'm Then let’s go in. Maybe we can learn something.'] },
   serpentina: { at: ['sideshow'], r: 13, l: [
     'w Who is this Serpentina? Is she supposed to be a snake?',
     'm There’s only one way to find out. It costs a dime.',
     'w What if it’s only a girl in a costume?',
-    'm Then I hope that it’s a good costume.',
-    'w All right. But you go in first.'] },
-  china: { at: [[-20.8, -288]], r: 13, l: [
-    'w How much money have you spent on this ball game?',
+    'm Then I hope it’s a good costume.',
+    'w All right. But if she hisses, I’m leaving.'] },
+  china: { at: [[-20.8, -288]], r: 25, l: [
+    'w How much money have you spent on that ball-throwing game?',
     'm Forty cents. But I’m going to win you that china dog!',
     'w You could buy me a china dog in any store for a quarter.',
     'm That isn’t the same as winning one.',
     'w No, I suppose it isn’t. All right, one more try.'] },
-  portrait: { at: [[-134.1, -266.6]], r: 12, l: [
+  portrait: { at: [[-134.1, -266.6]], r: 17, l: [
     'w Let’s have our picture taken together. I want to send one to my mother.',
     'm She’s never met me. What did you tell her about me?',
     'w That you’re kind, and handsome, and tall.',
     'm But I’m not tall!',
     'w I know. That’s why we’re both going to sit down.'] },
-  crazy: { at: [[-131, -278]], r: 12, l: [
+  crazy: { at: [[-131, -278]], r: 14, l: [
     'w What’s inside the Crazy House?',
     'm The floors are crooked, and the stairs shake when you walk on them.',
     'w We have stairs like that at home.',
@@ -706,45 +704,44 @@ export const TALKS = {
     'm How do you know that?',
     'M I’ve been coming here all summer. It cost me six dollars to find out.'] },
   // Box ball needed no pin boy.
-  pinboy: { at: [[-132.4, -275]], r: 12, l: [
-    'm This is a new kind of bowling. The pins stand up again all by themselves!',
+  pinboy: { at: [[-132.4, -275]], r: 26, l: [
+    'm Have you seen the new bowling alley? The pins stand up again all by themselves!',
     'M Nobody has to set them up?',
     'm Nobody. You just pull a handle.',
-    'M When I was a boy, that was my job. I set up pins until midnight.',
-    'm Then it’s a good thing that you learned to fix pipes.'] },
-  seer: { at: ['arcade'], r: 13, l: [
+    'M When I was a boy, that was my job. I set up pins every night until midnight.',
+    'm When did you sleep?',
+    'M In school.'] },
+  seer: { at: ['arcade'], r: 18, l: [
     'w Let’s go into the Penny Arcade. There’s a machine that tells your fortune!',
-    'W No, thank you. I read what happened in San Mateo.',
-    'w Why, what happened in San Mateo?',
-    'W A man said that he could read minds. He scared two sisters so badly that they ran out into the street.',
-    'w And then what?',
+    'W No, thank you. I just read about a mind reader who scared two sisters half to death.',
+    'w What happened to him?',
     'W They arrested him.',
     'w If he can read minds, he should have seen that coming.'] },
-  boxing: { at: ['arcade'], r: 13, l: [
+  boxing: { at: ['arcade'], r: 16, l: [
     'b What can you see in there?',
     'B It’s a boxing match! They’re in the last round.',
     'b Who’s winning?',
     'B The big one. No, wait. Oh! It stopped!',
     'b Put in another penny!',
     'B I don’t have another penny. Do you?'] },
-  skate: { at: ['rink'], r: 15, l: [
-    'w You told me that you knew how to skate!',
+  skate: { at: ['rink'], r: 16, l: [
+    'w You told me you knew how to skate!',
     'm I do know how to skate. I just don’t know how to stop.',
     'w Then how did you stop last time?',
     'm I grabbed hold of the first man I came to.',
     'w Was he angry?',
     'm Not until we both fell down.'] },
-  acre: { at: ['rink'], r: 15, l: [
-    'm They say that this is the biggest skating rink in California.',
+  acre: { at: ['rink'], r: 24, l: [
+    'm They say this is the biggest skating rink in California.',
     'M How big is it?',
     'm More than half an acre, all under one roof.',
-    'M My father grew potatoes on a smaller piece of land than that.'] },
+    'M My father grew potatoes on less than that.'] },
   pavilion: { at: ['fountain'], r: 10, l: [
     'm There you are! I’ve been waiting at this pavilion for half an hour.',
     'w So have I! Where were you?',
     'm I was standing on the other side.',
     'w Why didn’t you walk around and look for me?',
-    'm Because you told me to wait right there.'] },
+    'm Because you told me not to move.'] },
   oneswing: { at: ['play'], r: 18, l: [
     'm When I was a boy, we had one swing, and eleven children waiting for it.',
     'w And now they have a whole playground.',
@@ -758,12 +755,12 @@ export const TALKS = {
     'w With the streetcars going past the front door all day long?',
     'm But think of it! We could walk to the park.',
     'w You’d be in the park every night, and I’d never see you.',
-    'm You could come with me.'] },
+    'm Well, you’d know where to find me.'] },
   // Minnie Jackson designed and built the church at 24, and it was dedicated in January 1908.
   church: { at: ['church'], r: 40, l: [
-    'w Did you know that a woman built this church? Minnie Jackson. She was twenty-four years old!',
-    'W Do you mean that she drew the plans?',
-    'w She drew the plans, and then she told the carpenters what to do.',
+    'w Did you know a woman built this church? Her name is Minnie Jackson.',
+    'W Do you mean she drew the plans?',
+    'w She drew the plans, and then she told the carpenters what to do. At twenty-four!',
     'W And did they listen to her?',
     'w Well, look at it. It’s standing, isn’t it?'] },
   chapel: { at: ['chapel'], r: 36, l: [
@@ -775,31 +772,31 @@ export const TALKS = {
     'b What are you doing here at the school? It’s summer vacation!',
     'B I just came to look at it.',
     'b What for?',
-    'B I wanted to make sure that it’s still closed.'] },
-  // Rose Poirier divided the farm into lots in 1905 and died in May 1912.
+    'B I wanted to make sure it’s still closed.'] },
+  // Rose Poirier divided the farm into lots in 1905.
   farm: { at: ['farm', 'oldfarm'], r: 30, l: [
-    'm All the land around here used to be one big farm.',
-    'M What happened to it?',
-    'm Old Mrs. Poirier divided it up and sold it for houses. That was seven years ago.',
-    'M Does she still live here?',
-    'm She did, until she died this May. Her children are still in the house.',
-    'M So I’m living in the middle of her farm. I never knew that.'] },
-  // The first house of 1852: one room of redwood slabs without a window
+    'm Ten years ago, all these streets were one big farm.',
+    'M Is that so? What happened to it?',
+    'm The old lady who owned it divided it up, and sold it for houses.',
+    'M So that’s why my tomatoes grow so well!'] },
+  // The first house of 1852: one room of redwood without a window
   window: { at: ['oldfarm'], r: 24, l: [
     'g Why doesn’t that little old house have any windows?',
-    'w Mr. Poirier built it sixty years ago, all by himself. I suppose that he couldn’t buy any glass out here.',
+    'w A farmer built it sixty years ago. There was nobody out here to sell him any glass.',
     'g Wasn’t it dark inside?',
-    'w I suppose that he just left the door open.'] },
+    'w I expect he left the door open.',
+    'g What if it rained?',
+    'w Then it was dark.'] },
   horses: { at: ['temporary', 'firehouse'], r: 40, in: 's', l: [
-    'b When the fire bell rings, the horses come out of their stalls all by themselves!',
-    'B Who tells them to?',
-    'b Nobody. They know the bell. They run and stand in front of the fire engine.',
+    'b When the fire bell rings, the horses come out of their stalls, and nobody has to tell them!',
+    'B How do they know what to do?',
+    'b They just know. They run and stand in front of the fire engine.',
     'B And then what?',
     'b The harness drops down on them from the ceiling, and off they go!',
-    'B I wish that I could get ready for school that fast.'] },
+    'B I wish I could get dressed that fast.'] },
   coal: { at: ['coal'], r: 36, l: [
     'm What are you buying coal for? It’s the middle of July!',
-    'M My wife says that it’s cheaper in the summer.',
+    'M My wife says it’s cheaper in the summer.',
     'm Is that true?',
     'M I don’t know. But it’s easier to buy coal than to argue with her.'] },
   books: { at: ['library'], r: 36, l: [
@@ -815,11 +812,11 @@ export const TALKS = {
     'w What happened to Mabel? The soup can wait!'] },
   shoes: { at: ['radke'], r: 30, l: [
     'w Here’s the shoe store. Let’s get you a new pair.',
-    'm What’s wrong with the shoes that I have on?',
+    'm But these are still good! I’ve only had them four years.',
     'w They squeak. When you come home late, they wake up the whole house.',
     'm I could take them off at the door.',
     'w Or you could come home earlier.'] },
-  soda: { in: 'ps', l: [
+  soda: { at: ['druggist'], r: 24, in: 'ps', l: [
     'm I went to the drugstore this morning to get something for my headache.',
     'w What did the druggist give you?',
     'm A chocolate soda.',
@@ -827,43 +824,53 @@ export const TALKS = {
     'm I know. But the headache is gone.'] },
   // ---- in the cars ----------------------------------------------------------------------------------
   bellcord: { in: 'c', l: [
-    'b I dare you to pull the cord and ring the bell.',
-    'B The conductor is looking right at us.',
-    'b He always looks at us.',
-    'B That’s because you rang it last week.'] },
+    'b Can I pull the cord and ring the bell, Mama?',
+    'w Only when we get to our stop.',
+    'b When do we get to our stop?',
+    'w Not for a long time.',
+    'b Can’t we get off sooner?'] },
   newcar: { in: 'c', l: [
     'w Is this one of the new streetcars? It rides so smoothly.',
-    'm It came from the factory last year, all the way from St. Louis.',
-    'w How do you know that?',
-    'm I asked the motorman.',
-    'w Of course you did. You always ask the motorman.'] },
-  late: { in: 'c', h: [6, 17], l: [
-    'w I’m going to be late for work again. This streetcar stops at every corner!',
-    'W You could take the one before it.',
-    'w Then I’d have to get up ten minutes earlier!',
-    'W I know. I can’t do it, either.'] },
+    'm It is. It’s only a year old, and it came all the way from St. Louis.',
+    'w How do you know these things?',
+    'm I talk to the motorman every morning.',
+    'w So that’s why the streetcar is always late!'] },
+  late: { in: 'c', l: [
+    'w I’m going to be late! This streetcar stops at every corner.',
+    'W Where do you have to be?',
+    'w At the dentist.',
+    'W Then why are you in such a hurry?',
+    'w You’re right. I hope it stops at every corner.'] },
   fender: { in: 'c', l: [
     'g Papa, why does the streetcar have a net on the front?',
     'm That’s in case somebody falls down on the tracks. The net picks him up.',
     'g Did it ever pick anybody up?',
-    'm Once it picked up a dog. He rode all the way to Berkeley.',
+    'm Once it picked up a dog. He rode all the way to the end of the line.',
     'g Did he have to pay?'] },
 };
 
 /** A few words from people whom the visitor walks past: two lines, and that is all there is to it. The same fields as above. */
 export const PASSING = {
-  first: { in: 'p', k: 'w', l: ['m Where would you like to go first?', 'w Anywhere that I can sit down.'] },
-  hungry: { in: 'ps', k: 'wtn', l: ['m Are you hungry?', 'w Not yet. Let’s go on something first.'] },
+  first: { in: 'p', k: 'w', l: ['m Where would you like to go first?', 'w Anywhere I can sit down.'] },
+  hungry: { in: 'p', l: ['m Are you hungry?', 'w Not yet. Let’s go on a ride first.'] },
   slower: { in: 'ps', k: 'wt', l: ['w Don’t walk so fast! I can’t keep up in these shoes.', 'm I’m sorry. Take my arm.'] },
-  fine: { h: [8, 18.5], l: ['m Isn’t this a beautiful day?', 'w It’s perfect. I’m so glad that we came.'], in: 'p' },
+  fine: { in: 'p', h: [8, 17.5], l: ['m Isn’t this a beautiful day?', 'w It’s perfect. I’m so glad we came.'] },
   stay: { in: 'p', l: ['w How long can we stay?', 'm Until they turn out the lights.'] },
   money: { in: 'p', l: ['m How much money do we have left?', 'w Enough for supper, if you stop playing games.'] },
   again: { in: 'p', k: 'wn', l: ['w That was wonderful! Can we do it again?', 'm Let me catch my breath first.'] },
-  lastride: { in: 'ps', h: [20.5, 24], l: ['w It’s getting late. We really should go home.', 'm Just one more ride. Then we’ll go.'] },
+  fall: { in: 'p', l: ['m Do you know how to roller-skate?', 'w No. But I know how to fall down.'] },
+  sunday: { in: 'p', h: [11, 22], l: ['w I’ve never seen so many people in one place!', 'm And it isn’t even Sunday.'] },
+  smell: { in: 'p', l: ['m Do you smell popcorn?', 'w I do now. Come on!'] },
+  hand: { in: 'p', k: 'w', l: ['m May I hold your hand?', 'w I was hoping you’d ask.'] },
+  lastride: { in: 'p', h: [20.5, 24], l: ['w It’s getting late. We really should go home.', 'm Just one more ride. Then we’ll go.'] },
+  hurry: { in: 's', l: ['w Hurry up! We’ll miss the streetcar.', 'm There’ll be another one in ten minutes.'] },
+  door: { in: 'ps', l: ['m Did you lock the front door?', 'w I thought you did!'] },
+  letter: { in: 'ps', l: ['w Did you mail my letter?', 'm I knew I’d forgotten something!'] },
   laugh: { in: 'p', l: ['w I haven’t laughed so hard in years!', 'W Neither have I. My sides hurt.'] },
   lemonade: { in: 'p', h: [9, 21], l: ['w I’d love a glass of cold lemonade.', 'W So would I. Let’s find some.'] },
+  quiet: { in: 'p', l: ['w Where are the children?', 'W On the merry-go-round. We have five minutes.'] },
   baby: { in: 'sc', l: ['w Hello, Mrs. Keller! How’s the baby?', 'W Fast asleep, thank goodness.'] },
-  dress: { l: ['w That color looks lovely on you.', 'W Thank you! I made it myself.'] },
+  dress: { l: ['w That dress looks lovely on you.', 'W Thank you! It’s the first time I’ve worn it.'] },
   george: { l: ['m Hello, George! How’s business?', 'M I can’t complain. How’s the family?'] },
   bench: { in: 'p', k: 'w', l: ['m My feet hurt. Let’s find a bench.', 'M There are some over by the band.'] },
   match: { k: 'wtsn', l: ['m Do you have a match?', 'M No, sorry. I don’t smoke.'] },
@@ -872,11 +879,11 @@ export const PASSING = {
   nickel: { in: 'p', l: ['b I’ve still got a nickel.', 'B Let’s buy some popcorn!'] },
   scared: { in: 'p', l: ['g I was so scared!', 'G So was I. Let’s do it again!'] },
   small: { in: 'p', l: ['b You’re too small for the big slide.', 'g I am not! I’m almost seven.'] },
-  thirsty: { l: ['g Mama, I’m thirsty.', 'w I’ll get you something to drink in a minute, dear.'], in: 'ps' },
+  thirsty: { in: 'ps', l: ['g Mama, I’m thirsty.', 'w I’ll get you something to drink in a minute, dear.'] },
   home: { in: 'p', l: ['g Do we have to go home now?', 'w Not yet, dear. There’s still so much to see.'] },
   popcorn: { in: 'p', l: ['b Can I have some popcorn? Please?', 'w All right. Here’s a nickel.'] },
   sight: { in: 'ps', k: 'wtn', l: ['w Stay where I can see you!', 'b Yes, Mama.'] },
-  dizzy: { in: 'p', l: ['g Can we go again, Papa?', 'm In a minute. I’m still dizzy.'] },
+  dizzy: { in: 'p', l: ['g Papa, can we go on the swings now?', 'm In a minute. I’m still dizzy.'] },
   front: { in: 'p', l: ['b Papa, can we sit in the front this time?', 'm We can, if you hold on tight.'] },
 };
 
@@ -890,21 +897,21 @@ export const WHIRL = {
   // ---- before it starts
   gale: ['J This is nothing, miss. I’ve stood on the deck of a ship in a storm.', 'M And you never fell down?', 'J Never once.', 'F Then let’s see how long you can stay on this floor.'],
   middle: ['G Is this a good place to sit?', 'W The best! Here in the middle, it hardly moves.', 'G That’s what you said about the rowboat, and we fell in.'],
-  gum: ['E You have to lick your hands. Then they stick to the floor.', 'S I put chewing gum on my shoes.', 'E That’s cheating!', 'S No, it’s science.'],
+  gum: ['E You have to lick your hands. Then they stick to the floor.', 'S I put chewing gum on my shoes.', 'E That’s cheating!', 'S No, that’s thinking ahead.'],
   skirts: ['M I’m sitting on the floor in my best skirt!', 'F So is everybody else. That’s why the floor is so shiny.', 'M Then they ought to pay us for polishing it.'],
-  hand: ['D What do I have to do, Papa?', 'P Just sit still, and hold on to my hand.', 'D And what do you do?', 'P I hold on to my hat.'],
+  hand: ['D What do I have to do, Papa?', 'P Just sit still, and hold on to my hand.', 'D And what do you do?', 'P I close my eyes and hope.'],
   chain: ['R You hold on to me, and I’ll hold on to you.', 'L That’s what we did last time, and we both slid off.', 'R Then hold on to that boy over there.', 'L I’d rather slide off.'],
   // ---- against the padding, while it still turns
-  rail: ['M I thought that a sailor never falls down!', 'J On a ship, there’s a railing to hold on to.'],
-  moved: ['G You told me that it hardly moves in the middle!', 'W The middle didn’t move. We did.'],
-  science: ['E Did the chewing gum on your shoes help?', 'S No. Next time I need more gum.'],
+  rail: ['M I thought sailors never fell down!', 'J On a ship, there’s a railing to hold on to.'],
+  moved: ['G You told me it hardly moves in the middle!', 'W The middle didn’t move. We did.'],
+  science: ['E I told you that gum on your shoes wouldn’t work!', 'S I just need more gum.'],
   hat: ['M Is my hat still on?', 'F Yes, but it’s on backwards.', 'M Oh, no! How does it look?', 'F Better than before.'],
   red: ['D Papa, your face is all red.', 'P That’s from the exercise.', 'D But you were only sitting down!'],
   wave: ['L Why did you let go of me?', 'R I had to wave to Mama.', 'L Did she wave back?', 'R No. She had her eyes shut.'],
   // ---- when it has stopped
   still: ['G Is the floor still turning?', 'W No, it’s stopped.', 'G Then it must be my head.'],
   trees: ['D Can we go again, Papa?', 'P As soon as everything stops going around.', 'D But it’s stopped, Papa.', 'P Not for me.'],
-  button: ['E Let’s go again! Do you have another nickel?', 'S All that I have left is a button.', 'E Maybe the man won’t notice.'],
+  button: ['E Let’s go again! Do you have another nickel?', 'S No. All I have left is a button.', 'E Maybe the man won’t notice.'],
   flour: ['W Did you see how long I stayed on? I never moved!', 'G A sack of flour doesn’t move, either.'],
   legs: ['F Can you stand up?', 'M I could, if the floor would stand still.'],
   first: ['J I’ll go again if you will, miss.', 'M All right. But this time I get to sit in the middle.'],
@@ -913,7 +920,7 @@ export const WHIRL = {
   me2: ['M Come and sit here, next to me. Then that sailor can’t.'],
   me3: ['J Back again? You must like it as much as I do.'],
   sea: ['J There! Now you know what it’s like to be at sea.'],
-  trunk: ['M You slid off like a feather. I went down like a piano.'],
+  trunk: ['M You slid off like a feather. I went down like a stove.'],
 };
 /** In the Penny Arcade. These belong to the people at the machines (pennies.js); nobody else says them. */
 export const PENNY = {
@@ -969,7 +976,7 @@ export const CALLS = {
   tickets: ['Tickets for the Social Whirl! Have your money ready, please!'],
   pictures: ['Moving pictures! Continuous show, one nickel! Come in any time!'],
   change: ['Change! Get your pennies here!'],
-  keepsakes: ['Picture cards! Send one to the folks back home!'],
+  keepsakes: ['Picture post cards! Send one to the folks back home!'],
   cats: ['Three balls, five cents! And every cat that falls wins you a prize!'],
 };
 
