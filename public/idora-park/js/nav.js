@@ -1,22 +1,40 @@
 // Where feet can go: exact floors and walls for the visitor, and a walking map with a route to every attraction for the crowd.
-import { inPoly, clamp } from './util.js';
+import { inPoly, clamp, polyDist } from './util.js';
 import { RAISE, WALK } from './world.js';
 import { box } from './park.js';
 import { TRUNK } from './trees.js';
+import { Overhead } from './overhead.js';
 const X0 = -280, Z0 = -352, CELL = .75, N = 440, BK = 8, NB = Math.ceil(N * CELL / BK), PK = 6;
-/** Some walls stand on one level only, such as the rail of a platform you can also walk beneath. */
-const on = (s, y) => s.lo === undefined || y === undefined || (y > s.lo && y < s.hi);
+/** How far the feet are drawn up on the way over something, and the room a head needs above the feet. */
+export const TUCK = .3, HEAD = 1.8;
+/** Some walls stand on one level only, such as the rail of a platform you can also walk beneath. Feet f in the air are held by the walls beside them and by those of the floor y they left, except the ones that carry it. */
+const on = (s, y, f = y) => s.lo === undefined || y === undefined || (f > s.lo && f < s.hi) || (!s.under && y > s.lo && y < s.hi);
+/** Where a point lies along and across a wall of the neighborhood. */
+const inside = (c, x, z, r) => { const dx = x - c.x, dz = z - c.z, u = dx * c.c + dz * c.s, v = -dx * c.s + dz * c.c, q = c.r; return u > q[0] - r && u < q[2] + r && v > q[1] - r && v < q[3] + r; };
 export class Nav {
   constructor(P, W, town) {
     Object.assign(this, { P, W, town }); for (const w of P.walks) w.b ||= box(w.p); this.wb = this.bucket(P.walks); this.sb = this.bucket(P.solids); this.fields = new Map(); this.cb = new Map(); this.pb = new Map();
     for (const c of [...town.colliders, ...town.fences]) { const q = c.r; let a = 1e9, b = 1e9, d = -1e9, e = -1e9; for (const [u, v] of [[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]]) { const x = c.x + u * c.c - v * c.s, z = c.z + u * c.s + v * c.c; a = Math.min(a, x); d = Math.max(d, x); b = Math.min(b, z); e = Math.max(e, z); } for (let i = Math.floor((a - 1) / 24); i <= Math.floor((d + 1) / 24); i++) for (let j = Math.floor((b - 1) / 24); j <= Math.floor((e + 1) / 24); j++) { const k = i * 4096 + j; if (!this.cb.has(k)) this.cb.set(k, []); this.cb.get(k).push(c); } }
   }
+  /** What hangs overhead, for those who jump. */
+  look(meshes) { this.over = new Overhead((x, z) => this.floor(x, z, 1e9, .3), this.W); for (const m of meshes) this.over.add(m); }
   bucket(list) { const B = Array.from({ length: NB * NB }, () => []); for (const o of list) { const b = o.b; for (let i = Math.max(0, Math.floor((b[0] - X0 - 1) / BK)); i <= Math.min(NB - 1, Math.floor((b[2] - X0 + 1) / BK)); i++) for (let j = Math.max(0, Math.floor((b[1] - Z0 - 1) / BK)); j <= Math.min(NB - 1, Math.floor((b[3] - Z0 + 1) / BK)); j++) B[j * NB + i].push(o); } return B; }
   at(B, x, z) { const i = Math.floor((x - X0) / BK), j = Math.floor((z - Z0) / BK); return i < 0 || j < 0 || i >= NB || j >= NB ? none : B[j * NB + i]; }
   /** The floor under a point: the highest one no more than a step above y. */
   floor(x, z, y = 1e9, step = .56) { const g = this.W.terr(x, z), inP = x > -290 && x < 60 && z > -350 && z < -30; let h = inP && inPoly(x, z, this.W.park.p) ? g + RAISE : g + (this.W.blockAt(x, z, WALK) ? RAISE : 0); if (inP) for (const w of this.at(this.wb, x, z)) { const b = w.b; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; const f = w.f ? w.f(x, z) : w.y; if (f > h && f <= y + step && inPoly(x, z, w.p)) h = f; } else for (const w of this.town.floors) { const b = w.b; if (x > b[0] && x < b[2] && z > b[1] && z < b[3] && w.y > h && w.y <= y + step && inPoly(x, z, w.p)) h = w.y; } return h; }
   /** Is there a floor overhead here, too high to step on to and too low to stand under? */
   low(x, z, y, step = .56, head = 1.9) { if (x < -290 || x > 60 || z < -350 || z > -30) return false; for (const w of this.at(this.wb, x, z)) { const b = w.b; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; const f = w.f ? w.f(x, z) : w.y; if (f > y + step && f < y + head && inPoly(x, z, w.p)) return true; } return false; }
+  /** How high something low is here, or Infinity: walls of the park know their top, fences in the streets their height above the ground. */
+  crest(s, x, z) { return s.top ?? (s.h ? this.W.terr(x, z) + RAISE + s.h : Infinity); }
+  /** Can feet at this height go over it, with the nearest part of it at (a, b)? Not where somebody sits, nor where a roof leaves no room to stand on it. */
+  clears(s, x, z, hi, a = x, b = z) { const c = this.crest(s, x, z); return c <= hi && !(s.sit && this.taken?.(x, z)) && this.ceil(a, b, c) >= c + HEAD; }
+  /** The top of the highest low thing under these feet, no higher than hi. */
+  top(x, z, hi, r = .16) {
+    let h = -1e9; for (const s of this.at(this.sb, x, z)) { const b = s.b; if (s.top > h && s.top <= hi && x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r && (inPoly(x, z, s.p) || polyDist(x, z, s.p) < r) && this.clears(s, x, z, hi)) h = s.top; }
+    for (const c of this.cb.get(Math.floor(x / 24) * 4096 + Math.floor(z / 24)) || none) { if (!c.h || !inside(c, x, z, r) || !this.clears(c, x, z, hi)) continue; h = Math.max(h, this.crest(c, x, z)); } return h;
+  }
+  /** What a head meets first above feet at level y: the underside of a floor, or whatever else hangs there. */
+  ceil(x, z, y) { let c = this.over?.at(x, z) ?? 1e9; if (c < y + .1) c = 1e9; if (x > -290 && x < 60 && z > -350 && z < -30) for (const w of this.at(this.wb, x, z)) { const b = w.b; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; const f = (w.f ? w.f(x, z) : w.y) - .15; if (f > y + .7 && f < c && inPoly(x, z, w.p)) c = f; } return c; }
   /** Walk from one spot to the next in short paces, up and down whatever steps there are: the level reached, or NaN if there is no way. */
   pace(x, z, y, X, Z, n = 5) { for (let i = 1; i <= n; i++) { const a = x + (X - x) * i / n, b = z + (Z - z) * i / n, f = this.floor(a, b, y, .3); if (f < y - .5 || this.low(a, b, f, .3)) return NaN; y = f; } return y; }
   inSolid(x, z, y = this.W.terr(x, z) + RAISE) { for (const s of this.at(this.sb, x, z)) { const b = s.b; if (on(s, y) && x > b[0] && x < b[2] && z > b[1] && z < b[3] && inPoly(x, z, s.p)) return true; } return false; }
@@ -24,11 +42,11 @@ export class Nav {
   posts(list) { for (const p of list) { const k = Math.floor(p[0] / PK) * 4096 + Math.floor(p[1] / PK), l = this.pb.get(k); l ? l.push(p) : this.pb.set(k, [p]); } }
   /** Every trunk and pole within a pace or two of (x, z). */
   trunks(x, z, r, fn) { for (let i = Math.floor((x - r) / PK); i <= Math.floor((x + r) / PK); i++) for (let j = Math.floor((z - r) / PK); j <= Math.floor((z + r) / PK); j++) { const l = this.pb.get(i * 4096 + j); if (l) for (const p of l) fn(p); } }
-  /** Move a round body standing at level y out of walls. Returns the corrected point. */
-  push(x, z, r = .32, y) {
-    for (let it = 0; it < 3; it++) { let moved = false;
-      for (const s of this.at(this.sb, x, z)) { const b = s.b; if (x < b[0] - r || x > b[2] + r || z < b[1] - r || z > b[3] + r || !on(s, y)) continue; const p = s.p, n = p.length, ins = inPoly(x, z, p); let bd = 1e9, bx = 0, bz = 0; for (let i = 0, j = n - 1; i < n; j = i++) { const ax = p[j][0], az = p[j][1], dx = p[i][0] - ax, dz = p[i][1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(x - qx, z - qz); if (d < bd) { bd = d; bx = qx; bz = qz; } } if (ins) { const k = (bd + r) / (bd || 1e-6); x += (bx - x) * k; z += (bz - z) * k; moved = true; } else if (bd < r) { const k = (r - bd) / (bd || 1e-6); x += (x - bx) * k; z += (z - bz) * k; moved = true; } }
-      const L = this.cb.get(Math.floor(x / 24) * 4096 + Math.floor(z / 24)); if (L) for (const c of L) { const dx = x - c.x, dz = z - c.z, u = dx * c.c + dz * c.s, v = -dx * c.s + dz * c.c, q = c.r; if (u < q[0] - r || u > q[2] + r || v < q[1] - r || v > q[3] + r) continue; const e = [u - q[0] + r, q[2] + r - u, v - q[1] + r, q[3] + r - v]; const m = Math.min(...e), k = e.indexOf(m), U = k === 0 ? -m : k === 1 ? m : 0, V = k === 2 ? -m : k === 3 ? m : 0; x += U * c.c - V * c.s; z += U * c.s + V * c.c; moved = true; }
+  /** Move a round body standing at level y out of walls. Returns the corrected point. Given the height of the feet, they go over whatever is lower; the last low thing they did not clear is kept in met. */
+  push(x, z, r = .32, y, feet) {
+    const hi = feet === undefined ? -1e9 : feet + TUCK; this.met = null; for (let it = 0; it < 3; it++) { let moved = false;
+      for (const s of this.at(this.sb, x, z)) { const b = s.b; if (x < b[0] - r || x > b[2] + r || z < b[1] - r || z > b[3] + r || !on(s, y, feet)) continue; const p = s.p, n = p.length, ins = inPoly(x, z, p); let bd = 1e9, bx = 0, bz = 0; for (let i = 0, j = n - 1; i < n; j = i++) { const ax = p[j][0], az = p[j][1], dx = p[i][0] - ax, dz = p[i][1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(x - qx, z - qz); if (d < bd) { bd = d; bx = qx; bz = qz; } } if (s.top <= hi && (ins ? this.clears(s, x, z, hi) : this.clears(s, x, z, hi, bx, bz))) continue; if (ins) { const k = (bd + r) / (bd || 1e-6); x += (bx - x) * k; z += (bz - z) * k; moved = true; if (s.top) this.met = s; } else if (bd < r) { const k = (r - bd) / (bd || 1e-6); x += (x - bx) * k; z += (z - bz) * k; moved = true; if (s.top) this.met = s; } }
+      const L = this.cb.get(Math.floor(x / 24) * 4096 + Math.floor(z / 24)); if (L) for (const c of L) { const dx = x - c.x, dz = z - c.z, u = dx * c.c + dz * c.s, v = -dx * c.s + dz * c.c, q = c.r; if (u < q[0] - r || u > q[2] + r || v < q[1] - r || v > q[3] + r || (c.h && hi > -1e9 && this.clears(c, x, z, hi))) continue; const e = [u - q[0] + r, q[2] + r - u, v - q[1] + r, q[3] + r - v]; const m = Math.min(...e), k = e.indexOf(m), U = k === 0 ? -m : k === 1 ? m : 0, V = k === 2 ? -m : k === 3 ? m : 0; x += U * c.c - V * c.s; z += U * c.s + V * c.c; moved = true; if (c.h) this.met = c; }
       for (let i = Math.floor((x - 1) / PK); i <= Math.floor((x + 1) / PK); i++) for (let j = Math.floor((z - 1) / PK); j <= Math.floor((z + 1) / PK); j++) { const l = this.pb.get(i * 4096 + j); if (l) for (const p of l) { const dx = x - p[0], dz = z - p[1], d = Math.hypot(dx, dz), m = p[2] + r; if (d >= m) continue; if (d < 1e-4) x += m; else { x += dx / d * (m - d); z += dz / d * (m - d); } moved = true; } }
       if (!moved) break; } return [x, z];
   }

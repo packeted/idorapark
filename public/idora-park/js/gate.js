@@ -3,7 +3,7 @@
 // solved together on the plan of the 1911 survey (83 points, most of them within three pixels). Where the two differ the photograph counts. Neither shows the side
 // toward the park: there the outline and the depth of the roofs are the survey's, the doors, windows and seats are mine.
 import { L } from './mat.js';
-import { S, edge, slab, arch, tiles, over, globe, bench, TILES } from './kit.js';
+import { S, edge, slab, arch, tiles, over, globe, bench, sittable, TILES } from './kit.js';
 import { win, door } from './houses.js';
 import { WHITE, CREAM, bulbs, sign, litWord } from './park1.js';
 import { atGate, guard } from './grounds.js';
@@ -140,7 +140,7 @@ function wing(P, g, stop, H) {
   const q = (x, z) => atGate(x, z), hF = Math.max(...[[x0, -5.8], [x1, -5.8], [x0, -8.1], [x1, -8.1]].map(p => H(...p))) + .05, xe = -4.62, zp = -7.72, n = 3; g.mat(L.CONC, 0xe6ddcc).box(x0, -1.1, -8.15, xe, hF, FACE - .5, 'b'); P.walk([q(x0, -8.15), q(xe, -8.15), q(xe, FACE - .5), q(x0, FACE - .5)], P.H(...S(1449, 897)) + hF);
   const yb = slope(ridge) - PITCH * (ridge - zp) - .24; g.mat(L.TIMBER, WOOD); for (let i = 0; i <= n; i++) { const x = lerp(x0 + .1, xe - .1, i / n); g.beam([x, hF - .05, zp], [x, yb - .16, zp], .16, .16, [0, 1, 0], false); for (const s of [-1, 1]) if (i + s >= 0 && i + s <= n) g.beam([x, yb - .8, zp], [x + s * .6, yb - .2, zp], .08, .1); P.ringSolid(...q(x, zp), .16, 6); }
   g.beam([x0, yb - .08, zp], [xe, yb - .08, zp], .13, .18); for (let i = 0, k = Math.round(l / .9); i <= k; i++) { const x = lerp(x0 + .1, x1 + .3, i / k); g.beam([x, yR - .16, ridge], [x, yB - .14, back + .05], .08, .13); }
-  for (let i = 0; i < n; i++) { const x = lerp(x0 + .1, xe - .1, (i + .5) / n), z = FACE - 1.0, p = q(x, z), a = g.world([0, 0, 0]), b = g.world([0, 0, -1]); bench(g, x, hF, z, PI, 2.2, 0x6a5a48); P.seat(p[0], P.H(...S(1449, 897)) + hF, p[1], Math.atan2(b[0] - a[0], b[2] - a[2])); stop(x - 1.1, z - .27, x + 1.1, z + .35); }
+  for (let i = 0; i < n; i++) { const x = lerp(x0 + .1, xe - .1, (i + .5) / n), z = FACE - 1.0, p = q(x, z), a = g.world([0, 0, 0]), b = g.world([0, 0, -1]); bench(g, x, hF, z, PI, 2.2, 0x6a5a48); P.seat(p[0], P.H(...S(1449, 897)) + hF, p[1], Math.atan2(b[0] - a[0], b[2] - a[2])); sittable(stop(x - 1.1, z - .27, x + 1.1, z + .35), P.H(...S(1449, 897)) + hF); }
   globe(g, P.fit, (x0 + xe) / 2, 2.75, -6.7, .17, { power: 4, hang: .62 });
 }
 /** A closed room, nineteen feet deep, on either side of the hall. Its roof keeps the front slope of the wing and climbs on to a higher ridge; toward the park it runs seven feet past the wall, over the terrace. */

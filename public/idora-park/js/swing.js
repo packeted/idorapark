@@ -49,6 +49,7 @@ function gate(P, g) {
 /** Red boards on the south, dark green ones on the east, and a gray ribbed roof that sweeps up to a red ridge. */
 function pagoda(P, g, x, y, z) {
   g.at(x, y, z, -A, g => {
+    P.solid([[-2.3, -2.45], [2.3, -2.45], [2.3, 2.45], [-2.3, 2.45]].map(q => P.wxz(g, ...q)));
     const hx = 2.3, hz = 2.45, E = 2.95, F = 3.3, H = 2.8, up = (v) => 2.66 + 3.1 * Math.max(0, v) ** 1.85, lift = (u, v) => Math.abs(2 * u - 1) ** 3 * lerp(.26, .34, v), at = (s, u, v) => [s * E * (1 - v), up(v) + lift(u, v), lerp(-F, F, u)];
     const side = (ax, az, bx, bz, col, fn) => { const l = Math.hypot(bx - ax, bz - az); g.push().move(ax, 0, az).rotY(Math.atan2(-(bz - az), bx - ax)); g.mat(L.VGROOVE, col); fn(l); g.mat(L.PAINT, DARK); for (const q of [0, l]) g.box(q - .1, -.5, -.02, q + .1, H, .06, 'k'); g.box(0, 1.98, 0, l, 2.1, .05, 'k'); g.pop(); };
     const gable = (l) => { const T = Array.from({ length: 17 }, (_, i) => { const X = l * i / 16, v = 1 - Math.abs(X - l / 2) / E; return [X, up(v) + .1]; }); return T; };

@@ -35,10 +35,10 @@ export class Park {
   walk(p, y) { this.walks.push({ p, y, b: box(p) }); }
   /** Sloping walk: corners a,b at the top height, c,d at the foot. With n, a flight of that many treads. */
   ramp(p, y0, y1, n = 0) { const [a, b, c, d] = p, m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m1 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2], dx = m1[0] - m0[0], dz = m1[1] - m0[1], l = dx * dx + dz * dz; this.walks.push({ p, b: box(p), f: (x, z) => { const u = clamp(((x - m0[0]) * dx + (z - m0[1]) * dz) / l); return lerp(y0, y1, n ? Math.min(n - 1, Math.floor(u * n)) / n : u); } }); }
-  /** A wall. Given lo and hi, it only stops feet that stand between those levels. */
-  solid(p, lo, hi, under) { const q = p.map(v => v.length > 2 ? [v[0], v[2]] : v), s = { p: q, b: box(q) }; if (typeof lo === 'number') { s.lo = lo; s.hi = hi; s.under = under; } this.solids.push(s); }
+  /** A wall. Given lo and hi, it only stops feet that stand between those levels. Something low can be given its height, as in P.solid(…).top = y + .8: then a jump clears it, and one can stand on it. Whatever has none stays shut. */
+  solid(p, lo, hi, under) { const q = p.map(v => v.length > 2 ? [v[0], v[2]] : v), s = { p: q, b: box(q) }; if (typeof lo === 'number') { s.lo = lo; s.hi = hi; s.under = under; } this.solids.push(s); return s; }
   /** A straight wall between two points, t to either side. */
-  bar(a, b, t = .06, lo, hi, under) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / l * t, z = (b[0] - a[0]) / l * t; this.solid([[a[0] - x, a[1] - z], [b[0] - x, b[1] - z], [b[0] + x, b[1] + z], [a[0] + x, a[1] + z]], lo, hi, under); }
+  bar(a, b, t = .06, lo, hi, under) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / l * t, z = (b[0] - a[0]) / l * t; return this.solid([[a[0] - x, a[1] - z], [b[0] - x, b[1] - z], [b[0] + x, b[1] + z], [a[0] + x, a[1] + z]], lo, hi, under); }
   ringSolid(x, z, r, n = 22) { this.solid(Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * TAU) * r, z + Math.sin(i / n * TAU) * r])); }
   place(id, name, at, ev = 1) { this.places.push({ id, name, x: at[0], z: at[1], ev }); }
   /** Somebody serving behind a counter: a point and facing in the shop's own frame. */

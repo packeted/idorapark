@@ -277,6 +277,8 @@ Judgements worth knowing about:
   place next to the sailor. What they say is `WHIRL` and `CRIES` in `lines.js`, with a letter for each of them.
 - `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
 - `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
+- `overhead.js`: what hangs low over people's heads, such as awnings, eaves and strings of lamps. It is read off the finished shapes near the
+  visitor, a little in every frame. Only the jump needs it.
 - `sound.js`: synthesizes everything but the voices, the band and the carousel organ included. The crowd is a murmur mixed from
   the recorded lines, too many at once to follow.
 - `carsound.js`: the streetcars, worked out from their machinery: gears, motors, wheels, rail joints, air pump, brakes, gong and bell. In the
@@ -289,6 +291,11 @@ Judgements worth knowing about:
 
 - Walls (`P.solid`, `P.bar`) can be given a height range, so a rail stops people on a platform but not those beneath it.
   The crowd keeps to the walking map in `nav.js`; the visitor is tested against the walls themselves.
+- The visitor jumps with Space, or with a quick tap on the right half of the picture on a phone (`leap()` and `land()` in `player.js`).
+  Nothing can be jumped until the plan says how high it is: `P.solid(…).top = y + .8`, `sittable(…)` for a bench, `h` for a fence in town.
+  Whatever has no height stays shut. Leave it out for tracks, rides, pens, water and buildings, and for a wall with nowhere to go behind it.
+  Two things shut by themselves: a wall under a roof too low to stand on it, and a bench where somebody sits. At the controller Space
+  is still the brake, in flight it climbs, and on the tour it goes on to the next picture.
 
 ## Voices
 `idora-park/tools/voices/` records them with Kokoro-82M, an open speech model (Apache 2.0) that runs in Chrome on this computer.
@@ -309,13 +316,15 @@ depths. Apple's iPhone simulator can't, and drew everything in shade, so in that
 
 ## Checking changes
 `node idora-park/tools/check.mjs` runs the world in headless Chrome (it needs Google Chrome installed at its usual place on a Mac)
-and takes a few minutes; with names it runs only those (`check.mjs town grass`). It looks for walls you can walk through and floors you can fall through, walks the visitor
+and takes a few minutes; with names it runs only those (`check.mjs town grass`). It looks for walls you can walk through and floors you can fall through, walks straight at every drawn wall, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
 passengers for several simulated minutes. It measures the room around every rider's head, and keeps the people on the sidewalks out of
 walls, trunks and poles, and looks straight down on the streets around the park for grass that would come up through a walk or a floor. `flat` looks for
 surfaces that lie in one plane, which flicker: keep a board or a band 12 mm off what is behind it, and a sign 25 mm. It
 also finds two faces of one colour whose bricks or boards do not line up; where walls meet at a corner, build them with `ends: false`. The checks also read every conversation and make sure that somebody stands where it can be said, let two dozen begin, ride a streetcar
 to hear the stops called, take a stroll through the park to see that whatever is begun is heard to its end, play every recording, and watch three minutes of play on the midway.
+`jump` presses Space and taps in every situation, jumps at everything low, everything tall and every vehicle, and works out all that jumping
+brings within reach: each spot needs a way back, and none may be on a track. Its tools are in `workbench/dev/jump.js`.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
 `BENCH(n)` times frames, `PH(id)` lines up a photograph. `idora-park/tools/shot.mjs` drives either page in headless Chrome:

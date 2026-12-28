@@ -3,7 +3,7 @@
 // and they agree on the heights to a few inches: parapet line 28 feet up, as the survey says, tower tops 62 feet.
 // Not on any picture I know: the street side, the west end and the inside. They are built to match, as a guess.
 import { L } from './mat.js';
-import { S, edge, plain, slab, arch, tiles, sweepRoof, globe, railing, bench } from './kit.js';
+import { S, edge, plain, slab, arch, tiles, sweepRoof, globe, railing, bench, sittable } from './kit.js';
 import { bulbs, litWord, sign, flag } from './park1.js';
 import { lerp, TAU, offsetPoly } from './util.js';
 const PI = Math.PI, ST = 0xe8dcc2, ST2 = 0xf4ebd8, LINE = 0x9a8c78, WOOD = 0x4a3628, RED = 0x552c24, SLAT = 0xe8deb8, GLASS = 0x5a6e70;
@@ -71,7 +71,7 @@ function arcade(P, g, y) {
   }
   EAST.slice(0, -1).forEach((p, i) => { back(P, g, EAST[i + 1], p, i % 2 === 0); bay(g, EAST[i + 1], p, LEDGE - .2); });
   // benches against the corners of the wall, for those who wait and those who only watch
-  for (const [i, n] of [[2, 2], [3, 1], [5, 2]]) { const c = EAST[i], a = Math.atan2(c[1] - HUB[1], c[0] - HUB[0]), q = [c[0] + Math.cos(a) * .42, c[1] + Math.sin(a) * .42], ry = PI / 2 - a; g.at(q[0], .06, q[1], ry, g => { bench(g, 0, 0, 0, 0, 1.5, 0x6a4a34); P.solid([[-.75, -.34], [.75, -.34], [.75, .26], [-.75, .26]].map(w)); const f = w([0, 1]), o = w([0, 0]), yaw = Math.atan2(f[0] - o[0], f[1] - o[1]); for (let k = 0; k < n; k++) { const s = w([n > 1 ? (k - .5) * .7 : .3, 0]); P.seat(s[0], y + .06, s[1], yaw); } }); }
+  for (const [i, n] of [[2, 2], [3, 1], [5, 2]]) { const c = EAST[i], a = Math.atan2(c[1] - HUB[1], c[0] - HUB[0]), q = [c[0] + Math.cos(a) * .42, c[1] + Math.sin(a) * .42], ry = PI / 2 - a; g.at(q[0], .06, q[1], ry, g => { bench(g, 0, 0, 0, 0, 1.5, 0x6a4a34); sittable(P.solid([[-.75, -.34], [.75, -.34], [.75, .26], [-.75, .26]].map(w)), y + .06); const f = w([0, 1]), o = w([0, 0]), yaw = Math.atan2(f[0] - o[0], f[1] - o[1]); for (let k = 0; k < n; k++) { const s = w([n > 1 ? (k - .5) * .7 : .3, 0]); P.seat(s[0], y + .06, s[1], yaw); } }); }
 }
 /** The outline of the gable over the entrance, stepped at the sides and round in the middle. */
 const gable = l => { const c = l / 2, half = [[0, 12.1], [.5, 12.07], [.95, 11.97], [1.35, 11.82], [1.75, 11.65], [2.15, 11.47], [2.57, 11.3], [2.95, 11.14], [3.31, 11.0], [3.31, 10.68], [4.05, 10.68], [4.05, 10.08], [4.72, 10.08], [4.72, 9.44], [c, 9.44]]; return [...half.slice(1).reverse().map(([d, y]) => [c - d, y]), ...half.map(([d, y]) => [c + d, y])]; };
@@ -95,7 +95,7 @@ function entrance(P, g) {
     // the wall at the back
     g.push().move(0, 0, -z); const D = .5, h = 2.7, doors = [[1.3, 3.7], [7.75, 10.15]]; let x = 0; g.ao = .85; for (const [p, q] of [...doors, [l, l]]) { g.mat(L.VGROOVE, RED); g.quad([x, -.7, 0], [p, -.7, 0], [p, 3.2, 0], [x, 3.2, 0]); if (q > p) { g.quad([p, h, 0], [q, h, 0], [q, 3.2, 0], [p, 3.2, 0]); g.mat(L.CLOTH, 0x100d0b).quad([p, -.7, -D], [q, -.7, -D], [q, h, -D], [p, h, -D]); g.quad([p, -.7, 0], [p, -.7, -D], [p, h, -D], [p, h, 0]); g.quad([q, -.7, -D], [q, -.7, 0], [q, h, 0], [q, h, -D]); g.quad([p, h, 0], [p, h, -D], [q, h, -D], [q, h, 0]); g.mat(L.PAINT, 0x43201a); g.box(p - .1, -.7, -.05, p + .02, h + .1, .06); g.box(q - .02, -.7, -.05, q + .1, h + .1, .06); g.box(p - .1, h - .02, -.05, q + .1, h + .12, .07); } x = q; } g.ao = 1;
     for (const [i, t] of [[0, 'TO THE CARS'], [1, 'WAY OUT']]) sign(P, g, t, doors[i][0] + .1, 2.24, 2.2, .4, -.03, { bg: '#7a2018', fg: '#f6e8c0', border: '#d8b868' }); slats(g, doors[1][0] + .02, fl(8, -z) + .02, doors[1][1] - .02, fl(8, -z) + .95, -.1);
-    { const c = (doors[0][1] + doors[1][0]) / 2, f = fl(c, -z); bench(g, c, f, .5, 0, 2.2, 0x6a4a34); P.solid([[c - 1.1, .1], [c + 1.1, .1], [c + 1.1, .78], [c - 1.1, .78]].map(q => w(...q))); const o = w(c, .5), q = w(c, 1.5), yaw = Math.atan2(q[0] - o[0], q[1] - o[1]); for (const e of [-.55, .4]) { const s = w(c + e, .5); P.seat(s[0], low + f, s[1], yaw); } } g.pop();
+    { const c = (doors[0][1] + doors[1][0]) / 2, f = fl(c, -z); bench(g, c, f, .5, 0, 2.2, 0x6a4a34); sittable(P.solid([[c - 1.1, .1], [c + 1.1, .1], [c + 1.1, .78], [c - 1.1, .78]].map(q => w(...q))), low + f); const o = w(c, .5), q = w(c, 1.5), yaw = Math.atan2(q[0] - o[0], q[1] - o[1]); for (const e of [-.55, .4]) { const s = w(c + e, .5); P.seat(s[0], low + f, s[1], yaw); } } g.pop();
   });
 }
 /** A tower: a balcony under every arch at the top, bracketed eaves, a flared tile roof and a flag. */

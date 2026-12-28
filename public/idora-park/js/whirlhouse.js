@@ -4,7 +4,7 @@
 // the wall to the left of them, a white lamp at the corner and, in front, a small yellow booth, which the panorama has as well. How high the floor lies follows from the steps and the rail.
 // In no picture, and therefore guesses: the two sides north of the balustrade, the back, everything indoors, and what the booth had on its far sides.
 import { L } from './mat.js';
-import { S, edge, walls, plain, slab, sweepRoof, globe, bench } from './kit.js';
+import { S, edge, walls, plain, slab, sweepRoof, globe, bench, sittable } from './kit.js';
 import { bulbs, litWord, sign } from './park1.js';
 import { lerp, TAU } from './util.js';
 const PI = Math.PI, N = 12, R = 8.9, WALL = 2.95, OPEN = 3.88, EAVE = 4.30, ST = [L.STUCCO, 0xc4b69f], PALE = 0xe4dac4, INNER = 4.45;
@@ -34,7 +34,7 @@ export function socialWhirl(P) {
     sweepRoof(g, a, a.map(() => [0, 0]), TOP, APEX, { lay: L.PAINT, col: 0xd3cdbf, gloss: 60, pow: 1, steps: 9, rib: 0x544b41, ribR: .05, under: 0x8a8478 }); const at = (q, t) => [q[0] * (1 - t), lerp(TOP, APEX, t) + .006, q[1] * (1 - t)]; g.mat(L.PAINT, 0x6e665a); a.forEach((q, i) => { for (let k = 1; k < 9; k++) g.beam(at(q, k / 9), at(a[(i + 1) % N], k / 9), .035, .016, [0, 1, 0], false); }); g.mat(L.PAINT, 0x544b41).push().move(0, APEX - .03, 0).lathe([[.26, 0], [.20, .08], [0, .13]], 12).pop();
     // indoors: boards, benches with their backs to the walls, and six lamps
     g.mat(L.PLANK, 0xcaa67c); for (const h of halves(true)) g.prism(h, FLOOR - .2, FLOOR, { sides: false });
-    for (let i = 0; i < N; i++) { if (i === WAY || i === LOW[0]) continue; const a = (i + 1) / N * TAU + TURN; g.at(Math.cos(a) * 7.4, FLOOR, Math.sin(a) * 7.4, -a - PI / 2, g => { bench(g, 0, 0, 0, 0, 2.6, 0x9a7a54); P.solid([[-1.3, -.34], [1.3, -.34], [1.3, .26], [-1.3, .26]].map(q => P.wxz(g, ...q))); for (const e of [-.7, .1, .8]) { const q = P.wxz(g, e, 0), o = P.wxz(g, e, 1); P.seat(q[0], y + FLOOR, q[1], Math.atan2(o[0] - q[0], o[1] - q[1])); } }); }
+    for (let i = 0; i < N; i++) { if (i === WAY || i === LOW[0]) continue; const a = (i + 1) / N * TAU + TURN; g.at(Math.cos(a) * 7.4, FLOOR, Math.sin(a) * 7.4, -a - PI / 2, g => { bench(g, 0, 0, 0, 0, 2.6, 0x9a7a54); sittable(P.solid([[-1.3, -.34], [1.3, -.34], [1.3, .26], [-1.3, .26]].map(q => P.wxz(g, ...q))), y + FLOOR); for (const e of [-.7, .1, .8]) { const q = P.wxz(g, e, 0), o = P.wxz(g, e, 1); P.seat(q[0], y + FLOOR, q[1], Math.atan2(o[0] - q[0], o[1] - q[1])); } }); }
     for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; globe(g, P.fit, Math.cos(a) * 5.6, 4.05, Math.sin(a) * 5.6, .16, { power: 6, hang: .30 }); }
   });
   for (const h of halves(false)) P.walk(h.map(q => [cx + q[0], cz + q[1]]), y + FLOOR);
