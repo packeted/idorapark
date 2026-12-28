@@ -17,17 +17,30 @@ export const VOICES = {
 
 /** Who speaks in each conversation, in the order in which they first open their mouths. */
 export const CAST = {
-  ninth: ['michael', 'puck'], stairs: ['sarah', 'ned'], trot: ['iris', 'rose'], blame: ['roy', 'bella'], meeting: ['emma', 'alma'], ballot: ['gus', 'kore'], height: ['jess', 'heart'],
-  newyork: ['dot', 'nora'], cityhall: ['joe', 'frank'], eight: ['aoede', 'ruth'], strike: ['fenrir', 'carl'], lifeboats: ['june', 'emma'], pole: ['art', 'michael'], harbor: ['puck', 'iris'],
-  crocker: ['bella', 'nora'], hen: ['ivy', 'rose'], poodle: ['george', 'bud'], slow: ['ned', 'lewis'], seer: ['kore', 'june'], newsies: ['lou', 'tim'], thorpe: ['hal', 'fenrir'], teddy: ['lewis', 'roy'],
-  lodge: ['frank', 'gus'], fog: ['alma', 'jess'], tent: ['ruth', 'joe'], cadillac: ['fenrir', 'george'], phone: ['heart', 'sarah'], hens: ['rose', 'emma'], comet: ['nora', 'carl'], broncho: ['tim', 'bud'],
-  movies: ['michael', 'aoede'], genoa: ['puck', 'joe'], lights: ['heart', 'lewis'], bedtime: ['lou', 'june'], lastcar: ['jess', 'roy'], dime: ['bud', 'hal'], syndicate: ['gus', 'heart'], fence: ['hal', 'lou'],
-  lanterns: ['may', 'sarah'], lamb: ['iris', 'michael'], free: ['ruth', 'bella'], ragtime: ['aoede', 'george'], dinner: ['alma', 'puck'], brakeman: ['june', 'frank'], hatpins: ['kore', 'fenrir'], hands: ['bud', 'tim'],
-  steady: ['art', 'nora'], drive: ['tim', 'iris'], volcano: ['lou', 'ned'], canvas: ['carl', 'michael'], skirt: ['jess', 'kore'], cone: ['dot', 'alma'], wet: ['bella', 'gus'], tub: ['roy', 'rose'], outside: ['ivy', 'heart'],
-  sister: ['sarah', 'bud'], edward: ['nora', 'iris'], cable: ['george', 'june'], airship: ['lewis', 'ned'], schooner: ['may', 'carl'], bear: ['ivy', 'joe'], otto: ['hal', 'ruth'], shave: ['puck', 'gus'], china: ['heart', 'art'],
-  portrait: ['rose', 'michael'], crazy: ['kore', 'frank'], boxing: ['tim', 'lou'], skate: ['aoede', 'puck'], pavilion: ['ned', 'bella'], houses: ['joe', 'sarah'], church: ['emma', 'june'], school: ['lou', 'bud'],
-  farm: ['lewis', 'fenrir'], horses: ['tim', 'hal'], coal: ['michael', 'carl'], books: ['dot', 'emma'], soupbone: ['bella', 'ruth'], shoes: ['alma', 'roy'], soda: ['frank', 'heart'], bellcord: ['hal', 'bud'], hills: ['iris', 'gus'], late: ['rose', 'nora'],
-  punch: ['puck', 'kore'], fortune: ['aoede', 'iris'],
+  ninth: ['michael', 'fenrir'], stairs: ['heart', 'puck'], trot: ['bella', 'sarah'], blame: ['gus', 'kore'], meeting: ['aoede', 'nora'], ballot: ['ned', 'heart'], height: ['emma', 'alma'],
+  newyork: ['dot', 'june'], cityhall: ['art', 'joe'], eight: ['rose', 'ruth'], strike: ['roy', 'george'], lifeboats: ['iris', 'bella'], pole: ['carl', 'frank'], harbor: ['lewis', 'jess'],
+  crocker: ['sarah', 'kore'], hen: ['may', 'aoede'], poodle: ['michael', 'tim'], slow: ['fenrir', 'puck'], newsies: ['bud', 'lou'], thorpe: ['hal', 'gus'], teddy: ['ned', 'art'], club: ['joe', 'roy'],
+  coat: ['heart', 'emma'], tent: ['nora', 'george'], cadillac: ['carl', 'frank'], phone: ['alma', 'rose'], hens: ['iris', 'june'], comet: ['ruth', 'lewis'], broncho: ['tim', 'bud'],
+  movies: ['michael', 'jess'], genoa: ['fenrir', 'puck'], lights: ['bella', 'gus'], bedtime: ['lou', 'sarah'], lastcar: ['kore', 'ned'], dime: ['hal', 'bud'], dog: ['aoede', 'art'], step: ['heart', 'joe'],
+  raise: ['roy', 'nora'], bluedress: ['emma', 'george'], iron: ['alma', 'carl'], typing: ['rose', 'june'], feathers: ['iris', 'ruth'], frog: ['jess', 'tim'], motorman: ['lou', 'lewis'],
+  cannery: ['ivy', 'frank'], nextdoor: ['dot', 'may'], twins: ['ivy', 'hal'], dollar: ['tim', 'dot'], syndicate: ['michael', 'bella'], fence: ['bud', 'lou'], lanterns: ['may', 'sarah'],
+  lamb: ['kore', 'fenrir'], free: ['aoede', 'heart'], opera: ['nora', 'puck'], oldstand: ['emma', 'gus'], ragtime: ['alma', 'ned'], drum: ['art', 'joe'], tuba: ['ivy', 'roy'], sitdown: ['rose', 'june'],
+  dinner: ['iris', 'george'], redhot: ['dot', 'ruth'], moving: ['may', 'sarah'], brakeman: ['jess', 'carl'], hatpins: ['bella', 'lewis'], hands: ['hal', 'bud'], chain: ['frank', 'michael'],
+  view: ['fenrir', 'kore'], steady: ['puck', 'aoede'], drive: ['tim', 'heart'], volcano: ['lou', 'gus'], canvas: ['ned', 'art'], mat: ['nora', 'joe'], skirt: ['emma', 'alma'], spin: ['rose', 'roy'],
+  cone: ['ivy', 'june'], bell: ['iris', 'george'], wet: ['ruth', 'carl'], cigar: ['lewis', 'frank'], tub: ['michael', 'jess'], outside: ['hal', 'fenrir'], organ: ['puck', 'bella'], tooold: ['gus', 'sarah'],
+  edward: ['kore', 'aoede'], boats: ['tim', 'ned'], aviator: ['art', 'heart'], cable: ['joe', 'nora'], airship: ['roy', 'george'], schooner: ['dot', 'emma'], plains: ['alma', 'carl'], bear: ['rose', 'lewis'],
+  lunch: ['bud', 'lou'], otto: ['may', 'iris'], supper: ['june', 'frank'], canary: ['ruth', 'michael'], shave: ['fenrir', 'puck'], serpentina: ['jess', 'gus'], china: ['bella', 'ned'],
+  portrait: ['sarah', 'art'], crazy: ['kore', 'joe'], crooked: ['roy', 'george'], pinboy: ['carl', 'frank'], seer: ['aoede', 'heart'], boxing: ['hal', 'bud'], skate: ['nora', 'lewis'],
+  acre: ['michael', 'fenrir'], pavilion: ['puck', 'emma'], oneswing: ['gus', 'alma'], houses: ['ned', 'rose'], church: ['iris', 'june'], chapel: ['ruth', 'art'], school: ['tim', 'lou'], farm: ['joe', 'roy'],
+  window: ['ivy', 'bella'], horses: ['hal', 'bud'], coal: ['george', 'frank'], books: ['dot', 'sarah'], soupbone: ['jess', 'kore'], shoes: ['aoede', 'carl'], soda: ['lewis', 'heart'],
+  bellcord: ['tim', 'nora'], newcar: ['emma', 'michael'], late: ['alma', 'rose'], fender: ['may', 'fenrir'], punch: ['puck', 'iris'], fortune: ['june', 'ruth'],
+  // a few words in passing
+  'by-first': ['gus', 'jess'], 'by-hungry': ['ned', 'bella'], 'by-slower': ['sarah', 'art'], 'by-fine': ['joe', 'kore'], 'by-stay': ['aoede', 'roy'], 'by-money': ['george', 'heart'],
+  'by-again': ['nora', 'carl'], 'by-fall': ['lewis', 'emma'], 'by-sunday': ['alma', 'frank'], 'by-smell': ['michael', 'rose'], 'by-hand': ['fenrir', 'iris'], 'by-lastride': ['june', 'puck'],
+  'by-hurry': ['ruth', 'gus'], 'by-door': ['ned', 'jess'], 'by-letter': ['bella', 'art'], 'by-laugh': ['sarah', 'kore'], 'by-lemonade': ['aoede', 'heart'], 'by-quiet': ['nora', 'emma'],
+  'by-baby': ['alma', 'rose'], 'by-dress': ['iris', 'june'], 'by-george': ['joe', 'roy'], 'by-bench': ['george', 'frank'], 'by-match': ['carl', 'fenrir'], 'by-shade': ['lewis', 'puck'],
+  'by-coaster': ['lou', 'hal'], 'by-nickel': ['tim', 'bud'], 'by-scared': ['ivy', 'may'], 'by-small': ['lou', 'dot'], 'by-thirsty': ['ivy', 'ruth'], 'by-home': ['dot', 'bella'], 'by-popcorn': ['hal', 'kore'],
+  'by-sight': ['jess', 'tim'], 'by-swings': ['may', 'michael'], 'by-front': ['bud', 'gus'],
 };
 /** Who calls out: the attendants are men; whoever stands at a counter may be either, so those are there twice. */
 export const CALLERS = {
@@ -47,9 +60,6 @@ const WORDS = [['əlˈAmdə', 'ˌæləmˈidə'], ['ʤɛnˈOə', 'ʤˈɛnOə'], [
 export const sounds = (s) => { for (const [a, b] of [...LETTERS, ...APART, ...WORDS]) s = s.replaceAll(a, b); return s.replace(/o(?![a-zʊ])/g, 'ɔ'); };
 /** Lines where the sense hangs on one word, spelled out so that it is the one that is stressed. */
 export const SAY = {
-  'I asked about you.': 'I ˈæskt əbˌWt jˈu.', 'It’s my rule.': 'ɪts mˈI ɹˌul.', 'And me home with the mumps.': 'ænd mˈi hˈOm wɪð ðə mˈʌmps.', 'I’ve seen the variations. That’s the turkey trot.': 'Iv sˈin ðə vˌɛɹiˈAʃənz. ðˈæts ðə tˈɜɹki tɹˌɑt.',
-  'You vote how you like, Albert. I’ll do the same.': 'ju vˈOt hˌW jˈu lˌIk, ˈælbəɹt. ˈIl dˌu ðə sˈAm.', 'So do you, and nobody pays a dime to watch.': 'sˌO dˌu jˈu, ænd nˈObɑdi pˈAz ə dˈIm tə wˈɑʧ.', 'I want to be him.': 'I wˈɔnt tə bi hˈɪm.', 'That’s because of you.': 'ðæts bɪkˈʌz əv jˈu.',
-  'Then it’s me.': 'ðˈɛn ɪts mˈi.', 'It didn’t move. We did.': 'ɪt dˈɪdᵊnt mˈuv. wˈi dɪd.', 'It’s my hat.': 'ɪts mˈI hˌæt.', 'And what do you do?': 'ænd wʌt dˌu jˈu dˌu?', 'I could if the floor would.': 'I kˈʊd ɪf ðə flˈɔɹ wʊd.', 'Not mine.': 'nˈɑt mˈIn.',
+  'And what do you do?': 'ænd wʌt dˌu jˈu dˌu?',
   'Easy getting up, folks! The floor has stopped. It’s you that’s turning!': 'ˈizi ɡˌɛTɪŋ ˈʌp, fˈOks! ðə flˈɔɹ həz stˈɑpt. ɪts jˈu ðæts tˈɜɹnɪŋ!',
-  'What is it, whist?': 'wˌʌt ˈɪz ɪt, wˈɪst?', 'That he should have seen the finish.': 'ðæt hi ʃˈʊd əv sˈin ðə fˈɪnɪʃ.', 'I expect hers was easier to see.': 'I ɛkspˈɛkt hˈɜɹz wʌz ˈiziəɹ tə sˈi.',
 };
