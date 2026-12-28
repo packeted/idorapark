@@ -80,12 +80,21 @@ export const REDO = {
   '49.05,-233.75': { r: [[-15.61, -1.06, 13.69, 11.6]], d: null },
   '51.61,-224.5': { a: .231, m: 'iron', r: [[-4.3, 3.9, 1.9, 7.4]], d: null },
   '58.77,-217.16': { r: [[-5.15, .72, -.75, 9.92]] }, '67.48,-215.33': { r: [[-4.95, 1.12, -.55, 9.72]] },
+  // Round the park, read again with the plan laid over the sheets: small dwellings (D) and stables (crossed) that the first plan took for sheds. t = height of the eaves where the survey gives more than one storey, o = parts drawn with a broken line, open under their roof
+  '-167.26,-32.09': { k: '1' }, '-147.59,-13.74': { k: '1' }, '-133.6,-8.68': { k: '1' }, '-366.09,-116.84': { k: '1' }, '-134.62,-439.04': { k: '1', r: [[-1.7, -4.6, 2.1, 4.4], [-3.1, -2, -1.7, 3.6]], d: null }, '-110.41,-387.34': { k: '1' }, '65.76,-70.54': { k: '1' },
+  '-78.19,-12.92': { k: 'X' }, '-318.77,-249.22': { k: 'X', t: 4.3 }, '-128.73,-404.62': { k: 'X', r: [[-2, -4.1, 2.4, 4.3]], d: null }, '-127.49,-397.01': { k: 'X', t: 5.3 }, '-99.53,-410.41': { k: 'X' }, '-146.7,-395.92': { t: 5.2 }, '23.8,-49.81': { k: 'A', r: [[-2.8, -2.8, 2.9, 2.7]] }, '45.34,4.35': { r: [[-3.7, -2.8, 3.6, 3.3]], d: null },
+  // two houses, or a house and a stable, traced as one: the other half is in LATER
+  '-225.16,0.43': { r: [[-7.3, -3, -.2, 6], [-6.1, -5.6, -1.4, -3]], d: null }, '-211.29,-21.14': { r: [[-.8, -4.3, 7.7, .2]], d: null }, '29.51,-1.23': { r: [[-2.3, -2.8, 4.8, 5], [-11.7, -3, -2.4, 4.9], [-2.2, -4.7, 4.7, -2.8]], o: [2], d: null },
+  // the telephone exchange: tile sides, seven metres by four
+  '-184.57,-17.93': { a: .218, r: [[-3.4, -2, 4, 2.1]], d: null },
 }, TMOVE = [[74.66, -218.66, 70.59, -214.25]];
 /** Houses that stand in the photograph of 1912 but not yet on the survey of April 1911. Places and outlines after the edition of 1950, in world metres, x east and z south from the middle of the house.
  *  gone = the surveyed house whose place they took. The cottage (the second) is in no survey: its place and size come from the photograph alone. */
 export const LATER = [
   { k: 'F', x: -297, z: -283.95, a: -.046, f: 2, r: [[-7.6, -4.3, 7.6, 4.3]], gone: '-300.04,-285.71' }, { k: '1', x: -296.55, z: -275.4, a: -.046, f: 2, r: [[-4.55, -3.1, 4.55, 3.1]] },
   { k: 'B', x: -336.91, z: -422.99, a: -.051, f: 1, r: [[-2.9, -7.6, 2.9, 7.6], [-1.3, 7.6, 1.1, 9.1], [-2.3, -8.4, .2, -7.6]] }, { k: 'B', x: -329.36, z: -423.47, a: -.051, f: 1, r: [[-2.7, -7.3, 2.7, 7.3], [-2.1, 7.3, .9, 9], [-1.9, -7.8, .2, -7.3]] },
+  // the other halves of three outlines above, all on the survey of 1911: 580 55th Street, 580½ (a shed of two storeys) and 457 56th Street
+  { k: 'B', x: -219.2, z: 1.6, a: .213, f: 3, r: [[-5.3, -3.3, 1.3, 4], [-5.3, -8.5, -2, -3.3], [-2, 4, 1.3, 5.9], [-5.3, 4, -2.2, 5.2]] }, { k: '-', x: -216.53, z: -19.61, a: .208, f: 3, r: [[-3.5, -1.9, 3.5, 1.9]], t: 5.2 }, { k: '1', x: 38.4, z: -1.3, a: .223, f: 1, r: [[-2.8, -3.1, 2.9, 4.3], [-2.8, -4.4, 2.9, -3.1], [-2.8, 4.3, -.4, 6.1]] },
 ];
 /** Circled levels at the crossings: [number on the contact pages (levels.mjs), feet]. h0 = height of the origin in metres. */
 export const LEVELS = { h0: 36.74725, at: [[0, 71], [1, 67], [2, 58], [3, 67], [4, 58], [5, 69], [6, 59], [7, 84], [8, 83], [12, 82], [13, 79], [14, 104], [15, 101], [16, 92], [17, 89], [18, 103], [19, 88], [20, 104], [21, 170], [22, 168], [23, 165], [24, 173], [25, 155], [26, 171], [27, 152], [28, 149], [29, 164], [32, 177], [33, 190], [34, 185],

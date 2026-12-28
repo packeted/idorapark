@@ -1,5 +1,5 @@
 // Buildings outside the park that a photograph or a note on the survey describes well enough to model by hand:
-// the Key Route stops, the telephone substation, the ball park and the lake.
+// the Key Route stops, the ball park and the lake.
 import { L } from './mat.js';
 import { win, door, frame } from './houses.js';
 import { boardFence, bench } from './kit.js';
@@ -12,10 +12,11 @@ import { washington } from './school.js';
 import { lerp } from './util.js';
 import { stores, SHOPS } from './stores.js';
 import { glasshouse } from './yards.js';
+import { exchange } from './lots.js';
 import { coalyard, hayRange } from './coalyard.js';
 import { ACROSS } from './across.js';
 import { vacant, grace, emmanuel, friends, peralta } from './parish.js';
-import { drugstore, signShop, sides, wall, flat } from './drugstore.js';
+import { drugstore, signShop, sides } from './drugstore.js';
 const PI = Math.PI;
 /** A small hipped roof of shingles with a boarded ceiling. */
 function hipShingles(g, x0, z0, x1, z1, y, rise, ov, col, trim) {
@@ -31,14 +32,8 @@ function shelter(g, h, D, S, l = 7.2, d = 4.6) {
   if (S) { S.on(g, S.text('KEY ROUTE', 3.6, .55, { bg: '#5a2018', fg: '#f4e4b0', border: '#d8b860', px: 60 }), -1.8, 3.02, 3.6, .55, z1 + .8); }
   return { P: [C, TR, TR, 0xffffff], st: 'shop', base: 0, ridge: 4.6 };
 }
-/** The brick telephone substation the survey names on 55th Street. */
-function substation(g, h, D, S) {
-  const l = 8.5, d = 5.9, x0 = -l / 2, z1 = d / 2, P = [0xf2ddd0, 0xe9e2d2, 0x3a4a40, 0];
-  sides(g, [[x0, z1], [-x0, z1], [-x0, -z1], [x0, -z1], [x0, z1]], (q, i) => { wall(g, L.BRICK, P[0], q, -.8, 4.7); g.mat(L.CONC, 0xe6ddcc).box(-.05, -.8, 0, q + .05, .45, .06, 'kb'); g.box(-.08, 4.1, 0, q + .08, 4.3, .14, 'k'); g.box(-.1, 4.65, -.3, q + .1, 4.8, .1); if (i === 0) { door(g, q / 2, .1, P, D, { w: 1.2 }); for (const x of [1.6, q - 1.6]) win(g, x, 1.1, 1.2, 2.0, P, D, { mun: 3 }); } else for (let k = 0; k < 2; k++) win(g, q * (k + .5) / 2, 1.1, 1.0, 2.0, P, D, { mun: 2 }); });
-  flat(g, x0, -z1, -x0, z1, 4.4); if (S) S.on(g, S.text('BAY CITIES HOME TELEPHONE CO.', 6.6, .42, { fg: '#4a3a2c', bg: '#e6ddc8', px: 44 }), -3.3, 3.55, 6.6, .42, z1 + .04); return { P, st: 'shop', base: 0, ridge: 5 };
-}
 /** Surveyed buildings that get their own model, by position. */
-export const LAND = { ...ACROSS, '38.75,-222': drugstore, '49.05,-233.75': signShop, '-294.99,-7.2': (g, h, D, S) => shelter(g, h, D, S), '-719.9,11.47': (g, h, D, S) => { g.push().rotY(PI / 2); const o = shelter(g, h, D, S); g.pop(); return o; }, '-1.26,90.2': (g, h, D, S) => shelter(g, h, D, S, 4, 2.6), '-184.57,-17.93': substation, '-297.83,-554.95': bungalow, '-294.98,-568.4': cottage, '-240.32,-934.85': church, '-190.42,-671.59': washington, '-297.13,-753.06': farmhouse, '-323.26,-714.96': slabHouse, '-318.26,-720.66': platform, '-323.77,-729.73': autoHouse, '-344.22,-712.95': cowShed, '-306.93,59.53': chapel, '-33.23,225.57': coalyard, '-30.01,214.27': hayRange };
+export const LAND = { ...ACROSS, '38.75,-222': drugstore, '49.05,-233.75': signShop, '-294.99,-7.2': (g, h, D, S) => shelter(g, h, D, S), '-719.9,11.47': (g, h, D, S) => { g.push().rotY(PI / 2); const o = shelter(g, h, D, S); g.pop(); return o; }, '-1.26,90.2': (g, h, D, S) => shelter(g, h, D, S, 4, 2.6), '-184.57,-17.93': exchange, '-297.83,-554.95': bungalow, '-294.98,-568.4': cottage, '-240.32,-934.85': church, '-190.42,-671.59': washington, '-297.13,-753.06': farmhouse, '-323.26,-714.96': slabHouse, '-318.26,-720.66': platform, '-323.77,-729.73': autoHouse, '-344.22,-712.95': cowShed, '-306.93,59.53': chapel, '-33.23,225.57': coalyard, '-30.01,214.27': hayRange };
 for (const k in SHOPS) LAND[k] ??= stores;
 /** Florists' greenhouses on the first set of sheets, which gives no heights for them. */
 const florist = (g, h, D, S, { gy }) => { const q = frame(h).R[0]; g.push().move(0, gy(0, 0), 0); glasshouse(g, q, 3.3, D); g.pop(); return { P: [0xe6e2d4, 0xf1efe4, 0x5a6a52, 0], st: 'shed', base: 0, ridge: 4, solid: [q] }; };

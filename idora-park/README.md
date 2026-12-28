@@ -160,6 +160,11 @@ Judgements worth knowing about:
   windows, light and dark come from the picture, whose camera was worked out from things that are on the survey. Beyond them stand single tall trees in Bushrod Park. Their direction,
   height and width are measured, but how far away each stands is not. What kinds they are is not known; I used a fir, a Monterey cypress and a blue gum of similar shape. The house at 58th
   Street west of the open lot rises higher in the picture than the "1½ stories" of the survey allow, so it has two here. Guesses: colors, and all sides that face away from the park.
+- **56th Street and the corner at Shattuck Avenue.** `lots.js`. The postcard of the Scenic Railway was taken from Shattuck Avenue over a field of grass that hides
+  the photographer's side of 56th Street up to the waist. Two white poles stand at its far edge and no tree. The survey has those lots empty, so the field is here, dry as it is in July; the green
+  on the card was added by hand at the printer's. The telephone exchange at No. 571 has the survey's plan, height and tile walls; its front is modelled on a picture of a larger branch
+  (*Greater Oakland*, 1911). The survey calls the lot at 56th and Vicente "Vegetable Garden". What grew there, the rows and the fence are guesses. With the plan laid over the sheets again, seven
+  buildings round the park that the first plan had as sheds turned out to be small dwellings and five to be stables, and three outlines were two buildings each (`REDO` and `LATER` in `tools/sheets2/hand.mjs`).
 - **Water towers.** The surveyor marks each tank with a circle in a square and writes how many feet up it stood. The first plan had
   missed 24 of them on the first 18 sheets (`FOUND` in `tools/sheets2/hand.mjs`). Five windmills of the photograph stand on masts of their
   own. Which of the other tanks had a windmill is on the survey too; the look of tanks, roofs and wheels is typical.
@@ -228,23 +233,25 @@ Judgements worth knowing about:
 - `app.js` builds everything in steps (so the page keeps painting), then `world(dt)` moves it and `draw()` renders.
   Three quality tiers; `tuner.js` picks one, then trades picture size and tier against the frame time and climbs back.
 - `mat.js`, `tex.js`: one material for the whole world, with procedural texture layers. No image textures.
-- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 4,429 surveyed buildings and 131 water towers, the rest filled in.
-  `LAND` in `landmarks.js` lists the 199 buildings with a form of their own by the position of their footprint, `bungalow.js` among them:
+- `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 4,432 surveyed buildings and 131 water towers, the rest filled in.
+  `LAND` in `landmarks.js` lists the 201 buildings with a form of their own by the position of their footprint, `bungalow.js` among them:
   shops and works from the tables in `stores.js` and `rows.js`, the others by hand. `LOOKS` in `across.js` gives an ordinary house a roof or
-  a wall that a photograph shows.
+  a wall that a photograph shows. `lots.js` has what stands on open ground. Dry grass comes up by itself wherever a lot has no lawn, soil or path painted on it.
   Each gets the frame of the surveyed footprint (street front toward +z) and is called twice, for close up and for far away.
   Such a building can add its own walls, floors and steps, and keep poles, fences and trees off its walk. `T.towers` keeps the
   town from putting a second windmill where a landmark has built one. Shop signs share one painted sheet (`fit.js`).
 - `views.js`: the camera behind each photograph. A view can also set the light: `day` (the sun's declination), `haze` (soft
   shadows) and `ex` (exposure). `clear` keeps a stretch of street empty (through `KEEP` in `util.js`), `room` the space in front of the lens.
-- `park*.js`, `rides*.js`, `slide.js`, `bandstand.js`, `amph.js`, `portal.js`, `midway.js`, `whirlhouse.js`, `restaurant.js`, `lamps.js`: the grounds. All twelve rides can be ridden.
+- `gate.js`, `park*.js`, `grounds.js`, `lamps.js`, `midway.js`, `sideshow.js`, `theatre.js`, `restaurant.js`, `rink.js`, `bandstand.js`, `amph.js`, `portal.js`: the grounds and their buildings.
+  `rides*.js`, `station.js`, `railway.js`, `course.js`, `slide.js`, `crag.js`, `swing.js`, `whirlhouse.js`: the rides. All twelve can be ridden. `crag.js` is written by `tools/crag/`, which reads the
+  slide's painted rock off the photograph.
 - `transit.js`, `cars.js`: streetcars and Key Route trains, stops, crossings. `player.js` lets a visitor ride or drive.
 - `fares.js`: people wait at the kerb, board when a car stops, pay, sit, and get off further on. They look before
   crossing, traffic stops for them, and a car waits a little for stragglers unless the visitor drives off early.
 - `talk.js`, `lines.js`: what people say. `talk.js` looks for two people near the visitor who fit one of the conversations in
   `lines.js`, turns them to each other and puts each line over the speaker's head. The least heard comes first, then what
   belongs to the place. Attendants call out, and the conductor announces the stops. `COMPANY` in `crowd.js` stands a pair of
-  people at each sight in town. The switch is under More, or C.
+  people at most sights in town. The switch is under More, or C.
 - `booths.js`, `games.js`, `gamesound.js`: the midway. `booths.js` builds what stands still; `games.js` has the people at play and
   everything that moves. Each game is a small script (a generator) that goes round and round, and `reach()` bends an arm until the
   hand is where it should be. A pose that the arms can't take shows in `check.mjs games`. `gamesound.js` computes the noises.
