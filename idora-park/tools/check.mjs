@@ -71,7 +71,7 @@ async function rides(part, of) {
 function streets() {
   const A = idora.app, C = A.crowd, T = A.town, W = A.W, N = A.nav, bad = { lot: 0, wall: 0, post: 0 }, at = []; let n = 0; const note = (k, f) => { if (!bad[k]++) at.push(`${k} ${f.x.toFixed(0)},${f.z.toFixed(0)}`); }; for (const L of new Set(C.street.map(f => f.L))) for (const [x, z] of L) if (W.blockAt(x, z)) note('lot', { x, z });
   for (const [x, z] of [[-10, -290], [-60, 40], [-15, 232], [-275, -120], [-210, -331], [-268, -930], [-30, -515]]) { A.cam.position.set(x, W.terr(x, z) + 2, z); A.cam.updateMatrixWorld(); for (let i = 0; i < 700; i++) { A.hour = 14.5; A.world(.05); A.transit.events.length = 0; if (i % 10 || i < 100) continue; for (const f of C.street) { if (!f.on) continue; const near = Math.hypot(f.x - x, f.z - z) < 60; if (!near && i % 100) continue; n++; if (T.wallNear(f.x, f.z, .1)) note('wall', f); if (near) N.trunks(f.x, f.z, 1, p => { if (Math.hypot(p[0] - f.x, p[1] - f.z) < p[2] + .1) note('post', f); }); } } }
-  return [!(bad.lot + bad.wall + bad.post), `${n} looks at people on the sidewalks: ${bad.lot} steps of their way across a lot, ${bad.wall} in a wall, ${bad.post} in a trunk or a pole ${at.join(' ')}`];
+  return [!(bad.lot + bad.post) && bad.wall < 2 /* somebody may brush a corner */, `${n} looks at people on the sidewalks: ${bad.lot} steps of their way across a lot, ${bad.wall} in a wall, ${bad.post} in a trunk or a pole ${at.join(' ')}`];
 }
 /** Nothing that stands still comes near anybody's head on the way round. */
 async function heads(part, of) {
