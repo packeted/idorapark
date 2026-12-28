@@ -56,10 +56,49 @@ const LETTERS = [['ʔn', 'tᵊn'], ['ʔ', 't'], ['aɪ', 'I'], ['aʊ', 'W'], ['d�
 /** Little words it runs together. */
 const APART = ['ɪn ðə', 'ɔn ðə', 'ɔn ðɪ', 'wɪð ðə', 'fəɹ ðə', 'fəɹ ə', 'fəɹ ən', 'fɹʌm ðə', 'ʌv ðə', 'əv ə', 'wʌz ə', 'wʌz ðɪ', 'ðæt ðə', 'tə bi', 'hˌæd ɪt', 'hæd tə', 'hæv bɪn', 'ðɛɹ wˌʌz', 'ðɛɹ ˈɪz', 'ðˈæt wˌʌn', 'I əm', 'dʌz nˈɑt', 'mˈʌst əv', 'ʃˌʊd əv', 'ˌWT əv'].map(s => [s.replace(' ', ''), s]);
 /** Names and words it gets wrong. */
-const WORDS = [['əlˈAmdə', 'ˌæləmˈidə'], ['ʤɛnˈOə', 'ʤˈɛnOə'], ['nˈuzwIz', 'nˈuziz'], ['pwˈɑɹiəɹ', 'pwˈɑɹiˌA'], ['ˈIdɔɹə', 'Idˈɔɹə'], ['kˈi ɹˈWt', 'kˈi ɹˌut'], ['ʃˈæTʌk', 'ʃˈæTək'], ['wˈIfz', 'wˈIfs'], ['ɡɹˈændmɑ', 'ɡɹˈænmɑ'], ['ðAəɹ', 'ðɛɹ'], ['nˈɑk ˈɛm', 'nˈɑk əm'], ['ɡɛt ˈɛm', 'ɡˈɛt əm'], ['ˈæTɪt', 'ˈæt ɪt'], ['nˌɑTə ', 'nˌɑt ə '], ['æTə ', 'æt ə '], ['ˌWT əv', 'ˌWt əv']];
-export const sounds = (s) => { for (const [a, b] of [...LETTERS, ...APART, ...WORDS]) s = s.replaceAll(a, b); return s.replace(/o(?![a-zʊ])/g, 'ɔ'); };
+const WORDS = [['əlˈAmdə', 'ˌæləmˈidə'], ['ʤɛnˈOə', 'ʤˈɛnOə'], ['nˈuzwIz', 'nˈuziz'], ['pwˈɑɹiəɹ', 'pwˈɑɹiˌA'], ['ˈIdɔɹə', 'Idˈɔɹə'], ['kˈi ɹˈWt', 'kˈi ɹˌut'], ['ʃˈæTʌk', 'ʃˈæTək'], ['wˈIfz', 'wˈIfs'], ['ɡɹˈændmɑ', 'ɡɹˈænmɑ'], ['ðAəɹ', 'ðɛɹ'], ['nˈɑk ˈɛm', 'nˈɑk əm'], ['ɡɛt ˈɛm', 'ɡˈɛt əm'], ['ˈæTɪt', 'ˈæt ɪt'], ['nˌɑTə ', 'nˌɑt ə '], ['æTə ', 'æt ə '], ['ˌWT əv', 'ˌWt əv'],
+  ['lˈIvz ɪn', 'lˈɪvz ɪn'], ['lˈIv nˈɛkst', 'lˈɪv nˈɛkst'], ['jˈuzd tə', 'jˈust tə'], ['sənt. lˈui', 'sˌAnt lˈuɪs'], ['klˈɑɹə', 'klˈɛɹə'], ['ɡˌOɹˈWnd', 'ɡOɹˌWnd'], ['ɹˈOləɹskˈAt', 'ɹˈOləɹskˌAt']];
+export const sounds = (s) => { const swap = (l) => { for (const [a, b] of l) s = s.replaceAll(a, b); }; swap(LETTERS); s = s.replace(/o(?![a-zʊ])/g, 'ɔ'); swap([...APART, ...WORDS]); return s; };
 /** Lines where the sense hangs on one word, spelled out so that it is the one that is stressed. */
 export const SAY = {
+  'And what do you say?': 'ænd wʌt dˌu jˈu sˌA?',
+  'Is that so? My house needs painting. Come and see me tomorrow.': 'ɪz ðæt sˈO? mˈI hˌWs nˈidz pˈAntɪŋ. kˈʌm ænd sˈi mˌi təmˈɑɹO.',
+  'Can he run faster than you?': 'kæn hi ɹˈʌn fˈæstəɹ ðən jˈu?',
+  'What does that have to do with you?': 'wˌʌt dˈʌz ðæt hæv tə dˈu wɪð jˈu?',
+  'That’s what she said this morning.': 'ðæts wʌt ʃˈi sˌɛd ðɪs mˈɔɹnɪŋ.',
+  'The real one! They make his pictures down in Niles now. He was as close as you are.': 'ðə ɹˈiᵊl wˌʌn! ðA mˌAk hɪz pˈɪkʧəɹz dˌWn ɪn nˈIlz nˈW. hi wʌz æz klˈOs æz jˈu ɑɹ.',
+  'All right, I’ll ask the conductor. But it was a nice walk.': 'ˈɔl ɹˈIt, Il ˈæsk ðə kəndˈʌktəɹ. bˌʌt ɪt wˈʌz ə nˈIs wˈɔk.',
+  'Ten cents. How much do you have?': 'tˈɛn sˈɛnts. hˌW mˈʌʧ dˌu jˈu hˌæv?',
+  'You iron the shirts this week, and then you tell me.': 'jˈu ˈIəɹn ðə ʃˈɜɹts ðɪs wˈik, ænd ðˈɛn jˈu tˈɛl mˌi.',
+  'I’ll have a dog, too. Then they can visit each other.': 'Il hæv ə dˈɑɡ, tˈu. ðˈɛn ðˈA kæn vˈɪzɪt ˈiʧ ˈʌðəɹ.',
+  'I could get lost.': 'I kˈʊd ɡɛt lˈɔst.',
+  'Then I’d ride the merry-go-round all day long. What would you do?': 'ðˈɛn Id ɹˈId ðə mˈɛɹiɡˌOɹˈWnd ˈɔl dˈA lˈɔŋ. wˌʌt wʊd jˈu dˌu?',
+  'You were looking at me? I thought you were looking at the drummer!': 'ju wɜɹ lˈʊkɪŋ æt mˈi? I θˈɔt ju wɜɹ lˈʊkɪŋ æt ðə dɹˈʌməɹ!',
+  'If you scream, I’ll scream, too.': 'ɪf jˈu skɹˈim, ˈIl skɹˈim, tˈu.',
+  'So I could hold on to you.': 'sˌO I kʊd hˈOld ˌɔn tə jˈu.',
+  'All right. You drive, and I’ll wave to the crowd.': 'ˈɔl ɹˈIt. jˈu dɹˈIv, ænd ˈIl wˈAv tə ðə kɹˈWd.',
+  'All right, I’ll try it. But you go first.': 'ˈɔl ɹˈIt, Il tɹˈI ɪt. bˌʌt jˈu ɡˌO fˈɜɹst.',
+  'Why me?': 'wˌI mˈi?',
+  'Then you sit in the front.': 'ðˈɛn jˈu sˈɪt ɪn ðə fɹˈʌnt.',
+  'And I’m wearing my good dress.': 'ænd ˈIm wˌɛɹɪŋ mI ɡˈʊd dɹˈɛs.',
+  'Well, if anybody falls on me, it had better be you.': 'wˈɛl, ɪf ˈɛnɪbˌɑdi fˈɔlz ˈɔn mˌi, ɪt hæd bˈɛTəɹ bi jˈu.',
+  'How many rides has she had?': 'hˌW mˈɛni ɹˈIdz həz ʃi hˈæd?',
+  'Then he isn’t at the office, either.': 'ðˈɛn hˈi ˌɪzənt æt ðɪ ˈɑfɪs, ˈiðəɹ.',
+  'Then you go up, and I’ll stay here and watch the cable.': 'ðˈɛn jˈu ɡˌO ˈʌp, ænd ˈIl stˈA hˈɪɹ ænd wˈɑʧ ðə kˈAbᵊl.',
+  'You ask him. I’m staying behind you.': 'jˈu ˈæsk hˌɪm. Im stˈAɪŋ bᵻhˈInd ju.',
+  'What is for supper?': 'wˌʌt ˈɪz fəɹ sˈʌpəɹ?',
+  'Then give me the ball. I’ll win it for you!': 'ðˈɛn ɡˈɪv mˌi ðə bˈɔl. ˈIl wˈɪn ɪt fɔɹ jˈu!',
+  'How much money have you spent on that ball-throwing game?': 'hˌW mˈʌʧ mˈʌni hæv ju spˈɛnt ˌɔn ðæt bˈɔlθɹˌOɪŋ ɡˌAm?',
+  'When I was a boy, that was my job. I set up pins every night until midnight.': 'wˌɛn I wʌz ə bˈY, ðæt wʌz mˈI ʤˌɑb. I sˈɛt ˌʌp pˈɪnz ˈɛvɹi nˈIt ʌntˈɪl mˈɪdnIt.',
+  'It’s my rule. Last week I had to carry them all myself.': 'ɪts mˈI ɹˌul. lˈæst wˈik I hæd tə kˈæɹi ðˌɛm ˈɔl mIsˈɛlf.',
+  'First I met Mrs. Olson, and then I met Mrs. Keller, and now I’ve met you.': 'fˈɜɹst I mˈɛt mˈɪsɪz ˈOlsən, ænd ðˈɛn I mˈɛt mˈɪsɪz kˈɛləɹ, ænd nˈW Iv mˈɛt jˈu.',
+  'Let me try.': 'lˈɛt mˈi tɹˈI.',
+  'I thought you did!': 'I θˈɔt jˈu dˌɪd!',
+  'You hold on to me, and I’ll hold on to you.': 'jˈu hˈOld ˌɔn tə mˈi, ænd ˈIl hˈOld ˌɔn tə jˈu.',
+  'The middle didn’t move. We did.': 'ðə mˈɪdᵊl dˈɪdᵊnt mˈuv. wˈi dˌɪd.',
+  'All right. But this time I’m holding on to you.': 'ˈɔl ɹˈIt. bˌʌt ðˈɪs tˌIm Im hˈOldɪŋ ˌɔn tə jˈu.',
+  'Back again? You must like it as much as I do.': 'bˈæk əɡˈɛn? ju mˈʌst lˈIk ɪT æz mˈʌʧ æz ˈI dˌu.',
+  'That’s my foot!': 'ðæts mˈI fˈʊt!',
   'And what do you do?': 'ænd wʌt dˌu jˈu dˌu?',
   'Easy getting up, folks! The floor has stopped. It’s you that’s turning!': 'ˈizi ɡˌɛTɪŋ ˈʌp, fˈOks! ðə flˈɔɹ həz stˈɑpt. ɪts jˈu ðæts tˈɜɹnɪŋ!',
 };
