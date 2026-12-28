@@ -20,11 +20,13 @@ export const KEEP = { box: null, out(x, z) { const b = this.box; return !!b && x
 /** Lamps outside the park that light what is round them after dark, metres: { x, y, z, top nothing above this is lit, r reach, c colour }. Only one near the visitor is lit at a time. */
 export const LANTERNS = [];
 
+/** A list of things on the ground, sorted into squares so that the few near a spot are found at once: near(x, z) gives them in the order of the list. `box` tells [x0, z0, x1, z1] of one; things added to the list later are taken in by themselves. */
+export function squareIndex(list, box, size, pad) { const m = new Map(), none = []; let n = 0; return (x, z) => { for (; n < list.length; n++) { const q = box(list[n]); for (let i = Math.floor((q[0] - pad) / size); i <= Math.floor((q[2] + pad) / size); i++) for (let j = Math.floor((q[1] - pad) / size); j <= Math.floor((q[3] + pad) / size); j++) { const k = i * 65536 + j, c = m.get(k); if (c) c.push(list[n]); else m.set(k, [list[n]]); } } return m.get(Math.floor(x / size) * 65536 + Math.floor(z / size)) || none; }; }
 // ---- polygons: arrays of [x, z] ----
 export const polyArea = (p) => { let a = 0; for (let i = 0, n = p.length; i < n; i++) { const q = p[(i + 1) % n]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; };
 export const polyCenter = (p) => { let x = 0, z = 0; for (const q of p) { x += q[0]; z += q[1]; } return [x / p.length, z / p.length]; };
 export const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-export const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+export const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)); const u = x - a[0] - dx * t, v = z - a[1] - dz * t; return Math.sqrt(u * u + v * v); };
 export const polyDist = (x, z, p, closed = true) => { let d = 1e9; for (let i = 0; i < p.length - (closed ? 0 : 1); i++) d = Math.min(d, segDist(x, z, p[i], p[(i + 1) % p.length])); return d; };
 /** Move every edge outward by d (inward if negative), mitred, mitres capped. */
 export function offsetPoly(p, d) {

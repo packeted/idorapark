@@ -10,7 +10,7 @@ import { LOOKS, path } from './across.js';
 import { BESIDE } from './lots.js';
 import { fronts } from './stores.js';
 import { tracks, nearTies } from './tracks.js';
-import { RNG, clamp, lerp, offsetEdges, inPoly, segDist, walkLine } from './util.js';
+import { RNG, clamp, lerp, offsetEdges, inPoly, segDist, squareIndex, walkLine } from './util.js';
 export const STEELC = [.045, .04, .035];
 /** From these distances on a block shows without its small parts, and then without its windows. Poles and lamps are lost to sight at the third. */
 const PLAIN = 330, BARE = 850, POLES = 750;
@@ -109,11 +109,11 @@ export class Town {
   /** The first building closer than m to a spot: [building, how far along it, how far behind its front], or nothing. */
   /** What is left of a fence from a to b where other buildings of the block stand in its way: a store or a shed in front of the house. at(x) gives the place on the ground, or several of which all must be free; with `walks` other people's walks count too. */
   gaps(h, a, b, at, walks) {
-    const cut = walks ? (this.blocks.get(h.b)?.walks || []).filter(q => q.of !== h) : [], near = (this.blocks.get(h.b)?.hs || []).filter(q => q !== h && q.x + ',' + q.z !== h.x + ',' + h.z && Math.abs(q.x - h.x) < 60 && Math.abs(q.z - h.z) < 60), n = Math.max(1, Math.ceil((b - a) / .4)), out = []; let s = null, e = null;
-    const on = ([x, z]) => cut.some(q => inPoly(x, z, q)) || near.some(q => { const { R, a } = q.fr ??= frame(q), dx = x - q.x, dz = z - q.z, c = Math.cos(a), t = Math.sin(a), u = dx * c + dz * t, v = -dx * t + dz * c; return R.some(k => u > k[0] - .25 && u < k[2] + .25 && v > k[1] - .25 && v < k[3] + .25); }), hit = (p) => typeof p[0] === 'number' ? on(p) : p.some(on);
+    const cut = walks ? (this.blocks.get(h.b)?.walks || []).filter(q => q.of !== h) : [], near = h.next ||= (this.blocks.get(h.b)?.hs || []).filter(q => q !== h && !(q.x === h.x && q.z === h.z) && Math.abs(q.x - h.x) < 60 && Math.abs(q.z - h.z) < 60).map(q => q.fr ||= (({ R, a }) => ({ x: q.x, z: q.z, R, c: Math.cos(a), t: Math.sin(a), far: (Math.sqrt(Math.max(...R.map(k => Math.max(k[0] ** 2, k[2] ** 2) + Math.max(k[1] ** 2, k[3] ** 2)))) + .4) ** 2 }))(frame(q))), n = Math.max(1, Math.ceil((b - a) / .4)), out = []; let s = null, e = null;
+    const on = ([x, z]) => cut.some(q => inPoly(x, z, q)) || near.some(q => { const dx = x - q.x, dz = z - q.z; if (dx * dx + dz * dz > q.far) return false; const { R, c, t } = q, u = dx * c + dz * t, v = -dx * t + dz * c; return R.some(k => u > k[0] - .25 && u < k[2] + .25 && v > k[1] - .25 && v < k[3] + .25); }), hit = (p) => typeof p[0] === 'number' ? on(p) : p.some(on);
     for (let i = 0; i <= n; i++) { const x = i === n ? b : a + (b - a) * i / n; if (!hit(at(x))) { s ??= x; e = x; } else if (s !== null) { out.push([s, e]); s = null; } } if (s !== null) out.push([s, e]); return out;
   }
-  wallNear(x, z, m) { for (const c of this.colliders) { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const u = dx * c.c + dz * c.s, v = -dx * c.s + dz * c.c, q = c.r; if (u > q[0] - m && u < q[2] + m && v > q[1] - m && v < q[3] + m) return [c, u, v]; } return null; }
+  wallNear(x, z, m) { this.walls ||= squareIndex(this.colliders, ({ x, z, c, s, r }) => { const u = [r[0], r[2], r[2], r[0]], v = [r[1], r[1], r[3], r[3]], X = u.map((a, i) => x + a * c - v[i] * s), Z = u.map((a, i) => z + a * s + v[i] * c); return [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)]; }, 24, 4); for (const c of m > 4 ? this.colliders : this.walls(x, z)) { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const u = dx * c.c + dz * c.s, v = -dx * c.s + dz * c.c, q = c.r; if (u > q[0] - m && u < q[2] + m && v > q[1] - m && v < q[3] + m) return [c, u, v]; } return null; }
   /** Where a plant meant for this spot can grow: a step out from a neighbor's wall, or nowhere if the yard is too narrow. */
   rootFor(x, z, m) {
     if (this.W.tanks.some(t => Math.hypot(x - t[0], z - t[1]) < t[4] + m || t[8]?.mast && Math.hypot(x - t[8].mast[0], z - t[8].mast[1]) < .6 + m)) return null; const id = this.W.blockAt(x, z); for (let n = 0; n < 3; n++) { const w = this.wallNear(x, z, m); if (!w) return this.W.blockAt(x, z) === id ? [x, z] : null; let [c, u, v] = w; const q = c.r, d = [u - q[0], q[2] - u, v - q[1], q[3] - v], i = d.indexOf(Math.min(...d)), e = m + .02; if (i === 0) u = q[0] - e; else if (i === 1) u = q[2] + e; else if (i === 2) v = q[1] - e; else v = q[3] + e; x = c.x + u * c.c - v * c.s; z = c.z + u * c.s + v * c.c; } return null;

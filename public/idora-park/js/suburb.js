@@ -14,16 +14,16 @@ const lots = (r, w) => { const o = []; for (let u = 1.5; ;) { const l = r.range(
 export function fillNear(W) {
   const r = RNG(5811), surveyed = W.blocks.slice(), DW = '1BHG2C3F4', all = W.houses.filter(h => DW.includes(h.k) && h.f !== undefined), rail = Object.values(STREETS).filter(s => s.p);
   const shape = all.map(h => { const f = h.f ?? 3, q = h.r[0], w = f === 3 || f === 1 ? q[2] - q[0] : q[3] - q[1], d = f === 3 || f === 1 ? q[3] - q[1] : q[2] - q[0], front = f === 3 ? q[3] : f === 1 ? -q[1] : f === 2 ? q[2] : -q[0], back = f === 3 ? -q[1] : f === 1 ? q[3] : f === 2 ? -q[0] : q[2]; return { h, w, d, front, back }; }).filter(s => s.w > 5.5 && s.w < 10.8 && s.d > 8 && s.d < 19 && s.h.s - s.front < 12);
-  const blocked = (x, z) => {
+  const blocked = (x, z, close) => {
     if (x < NEAR[0] + 14 || x > NEAR[2] - 14 || z < NEAR[1] + 14 || z > NEAR[3] - 14) return true;
-    for (const b of surveyed) { const q = b.bb; if (x < q[0] - 19 || x > q[2] + 19 || z < q[1] - 19 || z > q[3] + 19) continue; if (inPoly(x, z, b.p)) return true; for (let i = 0, n = b.p.length; i < n; i++) if (segDist(x, z, b.p[i], b.p[(i + 1) % n]) < 18.3) return true; }
+    for (const b of close) { const q = b.bb; if (x < q[0] - 19 || x > q[2] + 19 || z < q[1] - 19 || z > q[3] + 19) continue; if (inPoly(x, z, b.p)) return true; for (let i = 0, n = b.p.length; i < n; i++) if (segDist(x, z, b.p[i], b.p[(i + 1) % n]) < 18.3) return true; }
     for (const s of rail) for (let i = 0; i < s.p.length - 1; i++) if (segDist(x, z, s.p[i], s.p[i + 1]) < s.w / 2) return true;
     return Math.hypot(x - 420, z + 704) < 48;                      // the ornamental lake
   };
   const run = (n, ok) => { let a = -1, best = null; for (let i = 0; i <= n; i++) { if (i < n && ok(i)) { if (a < 0) a = i; } else if (a >= 0) { if (!best || i - a > best[1] - best[0]) best = [a, i]; a = -1; } } return best; };
   let id = 0, added = 0;
   for (let i = -6; i <= 6; i++) for (let j = -11; j <= 14; j++) {
-    const u0 = LAT.U0 + i * LAT.PU + LAT.half, u1 = u0 + LAT.PU - 2 * LAT.half, v0 = LAT.V0 + j * LAT.PV + LAT.half, v1 = v0 + LAT.PV - 2 * LAT.half, nu = 36, nv = 14, g = Array.from({ length: nu }, (_, a) => Array.from({ length: nv }, (_, b) => !blocked(...toXZ(lerp(u0, u1, (a + .5) / nu), lerp(v0, v1, (b + .5) / nv)))));
+    const u0 = LAT.U0 + i * LAT.PU + LAT.half, u1 = u0 + LAT.PU - 2 * LAT.half, v0 = LAT.V0 + j * LAT.PV + LAT.half, v1 = v0 + LAT.PV - 2 * LAT.half, nu = 36, nv = 14, E = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(q => toXZ(...q)), X = E.map(q => q[0]), Z = E.map(q => q[1]), close = surveyed.filter(b => b.bb[0] - 19 < Math.max(...X) && b.bb[2] + 19 > Math.min(...X) && b.bb[1] - 19 < Math.max(...Z) && b.bb[3] + 19 > Math.min(...Z)), g = Array.from({ length: nu }, (_, a) => Array.from({ length: nv }, (_, b) => !blocked(...toXZ(lerp(u0, u1, (a + .5) / nu), lerp(v0, v1, (b + .5) / nv)), close)));
     const cu = run(nu, a => g[a].every(Boolean)), cv = run(nv, b => g.every(c => c[b])); let R = null; if (cu && (cu[1] - cu[0]) * (u1 - u0) / nu > 32) R = [lerp(u0, u1, cu[0] / nu), v0, lerp(u0, u1, cu[1] / nu), v1]; else if (cv && (cv[1] - cv[0]) * (v1 - v0) / nv > 32) R = [u0, lerp(v0, v1, cv[0] / nv), u1, lerp(v0, v1, cv[1] / nv)]; if (!R) continue;
     const p = [[R[0], R[1]], [R[2], R[1]], [R[2], R[3]], [R[0], R[3]]].map(q => toXZ(...q)), xs = p.map(q => q[0]), zs = p.map(q => q[1]), B = { kind: 'block', id: 'typical' + id++, p, fill: 1, bb: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], c: polyCenter(p) }; W.blocks.push(B);
     const dense = r.range(.34, .8); for (const south of [0, 1]) for (const [u, lw] of lots(r, R[2] - R[0])) {

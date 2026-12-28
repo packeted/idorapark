@@ -3,7 +3,7 @@
 import * as THREE from './three.js';
 import { L, SIZE } from './tex.js';
 const hex = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a) => Math.hypot(a[0], a[1], a[2]), norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a) => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) /* several times as fast as Math.hypot, and called by the million */, norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const vec = { sub, add, cross, len, norm, dot };
 export class Geo {
   constructor(cap = 2048) { this.n = 0; this.ni = 0; this._alloc(cap); this.idx = new Uint32Array(cap * 2); this.M = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; this.stack = []; this.lay = 0; this.col = [255, 255, 255]; this.ao = 1; this.glow = 0; this.seed = 0; this.gloss = 128; this.uo = 0; this.vo = 0; }
@@ -25,15 +25,19 @@ export class Geo {
   vert(x, y, z, nx, ny, nz, u, v, ao = this.ao) {
     if (this.n >= this.cap) this._alloc(this.cap * 2); const i = this.n++, m = this.M, P = this.P, N = this.N; let k = i * 3;
     P[k] = m[0] * x + m[3] * y + m[6] * z + m[9]; P[k + 1] = m[1] * x + m[4] * y + m[7] * z + m[10]; P[k + 2] = m[2] * x + m[5] * y + m[8] * z + m[11];
-    const a = m[0] * nx + m[3] * ny + m[6] * nz, b = m[1] * nx + m[4] * ny + m[7] * nz, c = m[2] * nx + m[5] * ny + m[8] * nz, l = 127 / (Math.hypot(a, b, c) || 1); k = i * 4; N[k] = a * l; N[k + 1] = b * l; N[k + 2] = c * l;
+    const a = m[0] * nx + m[3] * ny + m[6] * nz, b = m[1] * nx + m[4] * ny + m[7] * nz, c = m[2] * nx + m[5] * ny + m[8] * nz, l = 127 / (Math.sqrt(a * a + b * b + c * c) || 1); k = i * 4; N[k] = a * l; N[k + 1] = b * l; N[k + 2] = c * l;
     this.U[i * 2] = u; this.U[i * 2 + 1] = v; const C = this.C, A = this.A, q = this.col; C[k] = q[0]; C[k + 1] = q[1]; C[k + 2] = q[2]; C[k + 3] = ao * 255; A[k] = this.lay; A[k + 1] = this.glow; A[k + 2] = this.seed; A[k + 3] = this.gloss; return i;
   }
   face(a, b, c) { if (this.ni + 3 > this.idx.length) { const o = this.idx; this.idx = new Uint32Array(o.length * 2); this.idx.set(o); } this.idx[this.ni++] = a; this.idx[this.ni++] = b; this.idx[this.ni++] = c; }
   /** Four corners, anticlockwise seen from the front. uv: [u0,v0,u1,v1] to override metre mapping. */
   quad(a, b, c, d, uv, ao) {
-    const e1 = sub(b, a), e2 = sub(d, a), w = len(e1), n = norm(cross(sub(c, a), sub(d, b))), s = 1 / SIZE[this.lay]; const t = norm(e1), bt = cross(n, t), U = (p) => { const q = sub(p, a); return [dot(q, t) * s + this.uo, dot(q, bt) * s + this.vo]; };
-    const q = uv ? [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]] : [U(a), U(b), U(c), U(d)], p = [a, b, c, d], i = this.n;
-    for (let k = 0; k < 4; k++) this.vert(p[k][0], p[k][1], p[k][2], n[0], n[1], n[2], q[k][0], q[k][1], ao ? ao[k] : this.ao); this.face(i, i + 1, i + 2); this.face(i, i + 2, i + 3); return this;
+    const px = c[0] - a[0], py = c[1] - a[1], pz = c[2] - a[2], qx = d[0] - b[0], qy = d[1] - b[1], qz = d[2] - b[2], i = this.n, A = this.ao; let nx = py * qz - pz * qy, ny = pz * qx - px * qz, nz = px * qy - py * qx; const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+    if (uv) { this.vert(a[0], a[1], a[2], nx, ny, nz, uv[0], uv[1], ao ? ao[0] : A); this.vert(b[0], b[1], b[2], nx, ny, nz, uv[2], uv[1], ao ? ao[1] : A); this.vert(c[0], c[1], c[2], nx, ny, nz, uv[2], uv[3], ao ? ao[2] : A); this.vert(d[0], d[1], d[2], nx, ny, nz, uv[0], uv[3], ao ? ao[3] : A); }
+    else { // metres along the first edge and across it, written out because this runs a million times while the page loads
+      let tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2]; const m = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1, s = 1 / SIZE[this.lay], u = this.uo, v = this.vo; tx /= m; ty /= m; tz /= m; const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
+      for (let k = 0; k < 4; k++) { const p = k === 0 ? a : k === 1 ? b : k === 2 ? c : d, x = p[0] - a[0], y = p[1] - a[1], z = p[2] - a[2]; this.vert(p[0], p[1], p[2], nx, ny, nz, (x * tx + y * ty + z * tz) * s + u, (x * bx + y * by + z * bz) * s + v, ao ? ao[k] : A); }
+    }
+    this.face(i, i + 1, i + 2); this.face(i, i + 2, i + 3); return this;
   }
   tri(a, b, c) { const n = norm(cross(sub(b, a), sub(c, a))), t = norm(sub(b, a)), bt = cross(n, t), s = 1 / SIZE[this.lay], i = this.n; for (const p of [a, b, c]) { const q = sub(p, a); this.vert(p[0], p[1], p[2], n[0], n[1], n[2], dot(q, t) * s + this.uo, dot(q, bt) * s + this.vo); } this.face(i, i + 1, i + 2); return this; }
   /** Both sides. */
@@ -89,7 +93,7 @@ export class Geo {
   /** Put what shows from far off first: walls and roofs, then windows, then all the small stuff. Returns how many indices make up the first group, and the first two. */
   sift() {
     const { P, A, idx, ni } = this, a = [], b = [], c = []; for (let i = 0; i < ni; i += 3) {
-      const p = idx[i] * 3, q = idx[i + 1] * 3, r = idx[i + 2] * 3, ax = P[q] - P[p], ay = P[q + 1] - P[p + 1], az = P[q + 2] - P[p + 2], bx = P[r] - P[p], by = P[r + 1] - P[p + 1], bz = P[r + 2] - P[p + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, s = Math.hypot(nx, ny, nz), l = Math.max(Math.hypot(ax, ay, az), Math.hypot(bx, by, bz), Math.hypot(bx - ax, by - ay, bz - az)), k = A[idx[i] * 4];
+      const p = idx[i] * 3, q = idx[i + 1] * 3, r = idx[i + 2] * 3, ax = P[q] - P[p], ay = P[q + 1] - P[p + 1], az = P[q + 2] - P[p + 2], bx = P[r] - P[p], by = P[r + 1] - P[p + 1], bz = P[r + 2] - P[p + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, s = Math.sqrt(nx * nx + ny * ny + nz * nz), l = Math.sqrt(Math.max(ax * ax + ay * ay + az * az, bx * bx + by * by + bz * bz, (bx - ax) ** 2 + (by - ay) ** 2 + (bz - az) ** 2)), k = A[idx[i] * 4];
       const o = s < .42 * l || k === L.LATTICE || ny < -.6 * s ? c : k === L.WINDOW || (k === L.PAINT && s < 4.4 && Math.abs(ny) < .2 * s) ? b : a; o.push(idx[i], idx[i + 1], idx[i + 2]);
     }
     idx.set(a, 0); idx.set(b, a.length); idx.set(c, a.length + b.length); return [a.length, a.length + b.length];

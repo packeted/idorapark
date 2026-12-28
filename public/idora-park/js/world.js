@@ -1,5 +1,5 @@
 // The surveyed ground plan: terrain, blocks, streets, buildings. Metres; +x east, +z south (true north is 8 degrees east of -z).
-import { clamp, lerp, smooth, inPoly, polyArea, polyCenter, polyDist, segDist, vnoise, offsetEdges, walkLine } from './util.js';
+import { clamp, lerp, smooth, inPoly, polyArea, polyCenter, polyDist, segDist, squareIndex, vnoise, offsetEdges, walkLine } from './util.js';
 export const RAISE = .15, WALK = 3.66;            // sidewalks stand 6 inches up and run 12 feet deep
 export const NEAR = [-1400, -1120, 960, 880];     // the ground modelled in detail
 const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -136,7 +136,7 @@ export class World {
   off(x, z) { const F = this.fix, u = clamp((x - F.at[0]) / F.step, 0, F.n - 1.0001), v = clamp((z - F.at[1]) / F.step, 0, F.m - 1.0001), i = Math.floor(u), j = Math.floor(v), a = j * F.n + i, h = F.h, p = lerp(h[a], h[a + 1], u - i); return lerp(p, lerp(h[a + F.n], h[a + F.n + 1], u - i), v - j); }
   /** Bare ground (roadway level). Beyond the survey the land falls to the bay and climbs to the hills. */
   terr(x, z) { const a = clamp(x, NEAR[0], NEAR[2]), b = clamp(z, NEAR[1], NEAR[3]); return a === x && b === z ? this.poly(x, z) + this.off(x, z) + lot(x, z) : this.poly(a, b) + this.off(a, b) + far(x, z) - far(a, b); }
-  blockAt(x, z, pad = 0) { for (const b of this.blocks) { const q = b.bb; if (x < q[0] - pad || x > q[2] + pad || z < q[1] - pad || z > q[3] + pad) continue; if (inPoly(x, z, b.p)) return b; if (pad) { const n = b.p.length; for (let i = 0; i < n; i++) if (segDist(x, z, b.p[i], b.p[(i + 1) % n]) < pad) return b; } } return null; }
+  blockAt(x, z, pad = 0) { this.lots ||= squareIndex(this.blocks, b => b.bb, 40, 4); for (const b of pad > 4 ? this.blocks : this.lots(x, z)) { const q = b.bb; if (x < q[0] - pad || x > q[2] + pad || z < q[1] - pad || z > q[3] + pad) continue; if (inPoly(x, z, b.p)) return b; if (pad) { const n = b.p.length; for (let i = 0; i < n; i++) if (segDist(x, z, b.p[i], b.p[(i + 1) % n]) < pad) return b; } } return null; }
   /** Within m metres of the middle of a railroad track (Adeline, Stanford, Lowell and Occidental Streets; the Key Route on 55th Street is keyLevel's business)? */
   onTrack(x, z, m) { for (const t of this.tracks) { const q = t.bb ||= t.p.reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [1e9, 1e9, -1e9, -1e9]); if (x < q[0] - m || x > q[2] + m || z < q[1] - m || z > q[3] + m) continue; for (let i = 1; i < t.p.length; i++) if (segDist(x, z, t.p[i - 1], t.p[i]) < m) return true; } return false; }
   /** The blocks so near to b that their sidewalks would run into each other. */

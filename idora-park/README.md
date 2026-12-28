@@ -46,6 +46,14 @@ rows of shops. `build.mjs` adds all that to the first plan and writes `public/id
 `town.json` as input (commit `d1e4dd8` has it). `mapsvg.mjs` draws the map that visitors see. Berkeley north of Alcatraz Avenue and the
 streets east of Hillegass Avenue are on no sheet used here, so the town there is made up.
 
+To correct a building, use the tables in `hand.mjs` and run `build.mjs` again: `REDO` replaces parts of a traced record, `LATER` adds new ones at
+the very end, `TMOVE` shifts a water tower. Don't insert or reorder records, and don't change a record's `x` and `z`: colors and details are
+drawn from them, and `LAND`, `LOOKS` and `stores.js` find their buildings by them. The tracing took the yellow inside the drawn lines, so an
+ordinary house is about 30 cm narrower on each side than its outline on the sheet.
+
+`gatecam.mjs` is the camera of the 1912 photograph of the entrance: `at x,height,z` tells where a point shows in the picture, `front col,row` which
+point of the drugstore's front, across the street, lies behind a pixel.
+
 `305I` is the inset on sheet 305: blocks along Claremont Avenue that the surveyor moved to an empty corner of the sheet.
 `georef.mjs` puts them back where they belong.
 
@@ -236,7 +244,9 @@ Judgements worth knowing about:
 - `ground.js`, `houses.js`, `town.js`, `suburb.js`, `landmarks.js`: streets, 4,432 surveyed buildings and 131 water towers, the rest filled in.
   `LAND` in `landmarks.js` lists the 201 buildings with a form of their own by the position of their footprint, `bungalow.js` among them:
   shops and works from the tables in `stores.js` and `rows.js`, the others by hand. `LOOKS` in `across.js` gives an ordinary house a roof or
-  a wall that a photograph shows. `lots.js` has what stands on open ground. Dry grass comes up by itself wherever a lot has no lawn, soil or path painted on it.
+  a wall that a photograph shows. `parish.js` (churches and a school half a mile out) and `yards.js` (works and sheds) help them. `lots.js` has what stands on open ground.
+  Dry grass comes up by itself wherever a lot has no lawn, soil or path painted on it. `Town.pave()` paints trodden earth under every floor and walk so
+  that nothing grows through; inside a building call `g.hard(...corners)` for each walk or low floor. Fences and plants keep off whatever is paved this way.
   Each gets the frame of the surveyed footprint (street front toward +z) and is called twice, for close up and for far away.
   Such a building can add its own walls, floors and steps, and keep poles, fences and trees off its walk. `T.towers` keeps the
   town from putting a second windmill where a landmark has built one. Shop signs share one painted sheet (`fit.js`).
@@ -245,7 +255,7 @@ Judgements worth knowing about:
 - `gate.js`, `park*.js`, `grounds.js`, `lamps.js`, `midway.js`, `sideshow.js`, `theatre.js`, `restaurant.js`, `rink.js`, `bandstand.js`, `amph.js`, `portal.js`: the grounds and their buildings.
   `rides*.js`, `station.js`, `railway.js`, `course.js`, `slide.js`, `crag.js`, `swing.js`, `whirlhouse.js`: the rides. All twelve can be ridden. `crag.js` is written by `tools/crag/`, which reads the
   slide's painted rock off the photograph.
-- `transit.js`, `cars.js`: streetcars and Key Route trains, stops, crossings. `player.js` lets a visitor ride or drive.
+- `transit.js`, `cars.js`, `tracks.js`: streetcars and Key Route trains, stops, crossings, rails and paving. `player.js` lets a visitor ride or drive.
 - `fares.js`: people wait at the kerb, board when a car stops, pay, sit, and get off further on. They look before
   crossing, traffic stops for them, and a car waits a little for stragglers unless the visitor drives off early.
 - `talk.js`, `lines.js`: what people say. `talk.js` looks for two people near the visitor who fit one of the conversations in
@@ -296,10 +306,10 @@ depths. Apple's iPhone simulator can't, and drew everything in shade, so in that
 
 ## Checking changes
 `node idora-park/tools/check.mjs` runs the world in headless Chrome (it needs Google Chrome installed at its usual place on a Mac)
-and takes about two minutes. It looks for walls you can walk through and floors you can fall through, walks the visitor
+and takes a few minutes; with names it runs only those (`check.mjs town grass`). It looks for walls you can walk through and floors you can fall through, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
 passengers for several simulated minutes. It measures the room around every rider's head, and keeps the people on the sidewalks out of
-walls, trunks and poles. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
+walls, trunks and poles, and looks straight down on the streets around the park for grass that would come up through a walk or a floor. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
 the stops called, plays every recording, and watches three minutes of play on the midway.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,

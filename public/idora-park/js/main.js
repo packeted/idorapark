@@ -10,7 +10,7 @@ const $ = (s) => document.querySelector(s), canvas = $('#world'), text = $('#loa
 const say = (t, k) => { text.textContent = t; bar.style.transform = `scaleX(${k})`; };
 const fail = (m) => { say(m, 1); text.style.whiteSpace = 'normal'; $('.bar').hidden = true; window.__failed = m; };
 /** The view behind the title: hanging over the mall as the afternoon goes gold. */
-const TITLE = { h: 17.6, a: [-6, 15, -148], b: [-16, 17, -156], la: [-104, 7, -214], lb: [-104, 7, -214], f: 44 };
+const TITLE = { h: 17.6, a: [-6, 25, -148], b: [-20, 25, -160], la: [-104, 11, -214], lb: [-108, 10, -218], f: 44 };
 
 async function start(saved) {
   let app; try { app = new App(canvas); } catch (e) { console.warn(e); fail('This browser can’t open a 3D window (WebGL 2). Try a current version of Chrome, Edge, Firefox or Safari.'); return; }
