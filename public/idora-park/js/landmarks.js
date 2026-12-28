@@ -28,7 +28,7 @@ function shelter(g, h, D, S, l = 7.2, d = 4.6) {
   const x0 = -l / 2, x1 = l / 2, z0 = -d / 2, z1 = d / 2, C = 0xc9a24a, TR = 0x4d3422; g.hard?.([x0 - .4, z0 - .4], [x1 + .4, z0 - .4], [x1 + .4, z1 + 1], [x0 - .4, z1 + 1]); g.mat(L.PLANK, 0xa8967c).box(x0 - .3, -.4, z0 - .3, x1 + .3, .12, z1 + .9, 'b');
   g.mat(L.VGROOVE, C); g.push().move(0, .1, 0); sides(g, [[x1, z1], [x1, z0], [x0, z0], [x0, z1]], (q) => { g.mat(L.VGROOVE, C); g.quad([0, 0, 0], [q, 0, 0], [q, 2.7, 0], [0, 2.7, 0]); g.quad([q, 0, -.08], [0, 0, -.08], [0, 2.7, -.08], [q, 2.7, -.08]); win(g, q / 2, 1.0, Math.min(1.4, q * .4), 1.1, [C, TR, TR, 0], D, { mun: 3 }); }); g.pop();
   g.mat(L.TIMBER, TR); for (let i = 0; i <= 3; i++) { const x = lerp(x0 + .1, x1 - .1, i / 3); g.beam([x, .1, z1 - .05], [x, 2.8, z1 - .05], .15, .15); if (D) for (const s of [-1, 1]) if ((i || s > 0) && (i < 3 || s < 0)) g.beam([x, 2.25, z1 - .05], [x + s * .55, 2.75, z1 - .05], .08, .1); }
-  g.beam([x0, 2.85, z1 - .05], [x1, 2.85, z1 - .05], .15, .2); hipShingles(g, x0, z0, x1, z1, 3.0, Math.min(l, d) * .3 + .2, .75, 0x9a7e68, TR); if (D) for (const q of l > 6 ? [-1.6, 1.6] : [0]) bench(g, q, .12, z0 + .5, 0, 2.4);
+  g.beam([x0 - .015, 2.85, z1 - .05], [x1 + .015, 2.85, z1 - .05], .15, .2); hipShingles(g, x0, z0, x1, z1, 3.0, Math.min(l, d) * .3 + .2, .75, 0x9a7e68, TR); if (D) for (const q of l > 6 ? [-1.6, 1.6] : [0]) bench(g, q, .12, z0 + .5, 0, 2.4);
   if (S) { S.on(g, S.text('KEY ROUTE', 3.6, .55, { bg: '#5a2018', fg: '#f4e4b0', border: '#d8b860', px: 60 }), -1.8, 3.02, 3.6, .55, z1 + .8); }
   return { P: [C, TR, TR, 0xffffff], st: 'shop', base: 0, ridge: 4.6 };
 }

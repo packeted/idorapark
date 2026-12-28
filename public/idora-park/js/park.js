@@ -31,7 +31,7 @@ export class Park {
   /** One mesh per corner of the park. */
   g(name) { let g = this.groups.get(name); if (!g) this.groups.set(name, g = new Geo(65536)); return g; }
   bulbText(t, pitch) { const k = t + pitch; let v = this.words.get(k); if (!v) this.words.set(k, v = bulbText(t, pitch)); return v; }
-  floor(p, y, lift = 0, lay = L.CONC, col = 0xf0e8dc) { const q = offsetPoly(p.map(v => v.length > 2 ? [v[0], v[2]] : v), -.012); this.g('floor').at(0, 0, 0, 0, g => g.mat(lay, col).prism(q, y + lift - .5, y + lift + .01)); this.walk(p, y + lift + .01); } // a hair inside its walls, or the two would flicker
+  floor(p, y, lift = 0, lay = L.CONC, col = 0xf0e8dc, inset = .012) { const q = offsetPoly(p.map(v => v.length > 2 ? [v[0], v[2]] : v), -inset); this.g('floor').at(0, 0, 0, 0, g => g.mat(lay, col).prism(q, y + lift - .5, y + lift + .01)); this.walk(p, y + lift + .01); } // a hair inside its walls, or the two would flicker
   walk(p, y) { this.walks.push({ p, y, b: box(p) }); }
   /** Sloping walk: corners a,b at the top height, c,d at the foot. With n, a flight of that many treads. */
   ramp(p, y0, y1, n = 0) { const [a, b, c, d] = p, m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m1 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2], dx = m1[0] - m0[0], dz = m1[1] - m0[1], l = dx * dx + dz * dz; this.walks.push({ p, b: box(p), f: (x, z) => { const u = clamp(((x - m0[0]) * dx + (z - m0[1]) * dz) / l); return lerp(y0, y1, n ? Math.min(n - 1, Math.floor(u * n)) / n : u); } }); }

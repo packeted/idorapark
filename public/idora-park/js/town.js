@@ -165,12 +165,12 @@ export class Town {
   }
   /** The boarded part of a tank house: walls that lean in with the legs, a door, a window to each storey, and a skirt of roof where the open frame begins. */
   tankHouse(g, r, half, top, w, h, storeys) {
-    const col = r.pick([0xe8e0cc, 0xcfc6ae, 0xb7b9a6, 0xa8876a, 0x9a4f3c, 0xd8cdb4]), trim = r.pick([0xf4eee0, 0xe6dcc4, 0x6a5a48]), lay = r.pick([L.CLAP, L.VGROOVE]), P = [col, trim, 0x5a4a3a, 0xffffff], e = .1, b = (Y) => half(Y) + e, lean = Math.atan2(w - half(top), top);
+    const col = r.pick([0xe8e0cc, 0xcfc6ae, 0xb7b9a6, 0xa8876a, 0x9a4f3c, 0xd8cdb4]), trim = r.pick([0xf4eee0, 0xe6dcc4, 0x6a5a48]), lay = r.pick([L.CLAP, L.VGROOVE]), P = [col, trim, 0x5a4a3a, 0xffffff], e = .1, b1 = half(top) + e, b0 = half(0) + e + .06, on = (Y) => lerp(b0, b1, (Y + .5) / (top + .5)) /* the face of the leaning wall */, lean = Math.atan2(b0 - b1, top + .5);
     for (let k = 0; k < 4; k++) {
-      g.push().rotY(k * Math.PI / 2); const b1 = b(top), b0 = b(0) + .06; g.mat(lay, col).quad([-b0, -.5, b0], [b0, -.5, b0], [b1, top, b1], [-b1, top, b1], undefined, [.75, .75, .95, .95]);
+      g.push().rotY(k * Math.PI / 2); g.mat(lay, col).quad([-b0, -.5, b0], [b0, -.5, b0], [b1, top, b1], [-b1, top, b1], undefined, [.75, .75, .95, .95]);
       g.mat(L.PAINT, trim).beam([-b0 - .01, -.4, b0 + .01], [-b1 - .01, top, b1 + .01], .14, .14, [0, 0, 1], false); g.beam([-b1, top - .08, b1 + .02], [b1, top - .08, b1 + .02], .05, .16);
-      for (let i = 0; i < storeys; i++) { const Y = i * 2.7 + (i ? 1 : 1.15); if (Y + 1.2 > top || !i && !k || (k + i) % 2) continue; g.push().move(0, Y, b(Y) + .012).rotX(-lean); win(g, 0, 0, .7, 1, P, true, { lit: 14, c: .07 }); g.pop(); }
-      if (!k) { g.push().move(0, .02, b(0) + .02).rotX(-lean); g.mat(L.CONC, 0xb8b0a0).box(-.55, -.4, -.1, .55, .02, .5, 'k'); g.mat(L.PLANK, P[2]).box(-.42, .04, 0, .42, 2.02, .04, 'k'); g.mat(L.PAINT, trim); for (const x of [-.5, .42]) g.box(x, .04, 0, x + .08, 2.12, .06, 'k'); g.box(-.5, 2.04, 0, .5, 2.14, .07, 'k'); g.mat(L.STEEL, 0x3a3632).sphere(.32, 1, .07, .03, 6, 4); g.pop(); }
+      for (let i = 0; i < storeys; i++) { const Y = i * 2.7 + (i ? 1 : 1.15); if (Y + 1.2 > top || !i && !k || (k + i) % 2) continue; g.push().move(0, Y, on(Y) + .004).rotX(-lean); win(g, 0, 0, .7, 1, P, true, { lit: 14, c: .07 }); g.pop(); }
+      if (!k) { g.push().move(0, .02, on(.02)).rotX(-lean); g.mat(L.CONC, 0xb8b0a0).box(-.55, -.4, -.1, .55, .02, .5, 'k'); g.mat(L.PLANK, P[2]).box(-.42, .04, 0, .42, 2.02, .04, 'k'); g.mat(L.PAINT, trim); for (const x of [-.5, .42]) g.box(x, .04, 0, x + .08, 2.12, .06, 'k'); g.box(-.5, 2.04, 0, .5, 2.14, .07, 'k'); g.mat(L.STEEL, 0x3a3632).sphere(.32, 1, .07, .03, 6, 4); g.pop(); }
       if (top < h) { const E = b1 + .24, u = half(top + .5) - .06; g.mat(L.ROOF, 0xffffff).quad([-E, top - .05, E], [E, top - .05, E], [u, top + .5, u], [-u, top + .5, u]); g.mat(L.PAINT, trim).quad([-E, top - .13, E], [E, top - .13, E], [E, top - .05, E], [-E, top - .05, E]); g.quad([E, top - .13, E], [-E, top - .13, E], [-b1, top - .13, b1], [b1, top - .13, b1]); }
       g.pop();
     }

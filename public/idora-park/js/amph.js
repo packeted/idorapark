@@ -86,7 +86,7 @@ function booth(P, g, x, z, ry, y, door) {
   g.at(x, 0, z, ry, g => {
     const R = .95, c = .35, H = 2.26, p = [[-R, R - c], [-R + c, R], [R - c, R], [R, R - c], [R, -R + c], [R - c, -R], [-R + c, -R], [-R, -R + c]], lo = P.H(x, z) - .4; P.solid(p.map(q => P.wxz(g, ...q)));
     for (let i = 0; i < 8; i++) { const a = p[i], b = p[(i + 1) % 8]; edge(g, a, b, 0, l => {
-      if (i === 5) { const w = arch(l / 2, y + 1.07, .56, .62, .28, 10); slab(g, [[0, y + H], [l, y + H]], l, lo, { t: .10, m: [L.CAST, ROUGH], holes: [w] }); g.mat(L.STUCCO, SMOOTH).box(l / 2 - .42, y + 1.0, -.10, l / 2 + .42, y + 1.07, .20); return; }
+      if (i === 5) { const w = arch(l / 2, y + 1.07, .56, .62, .28, 10); slab(g, [[0, y + H], [l, y + H]], l, lo, { t: .10, m: [L.CAST, ROUGH], holes: [w] }); g.mat(L.STUCCO, SMOOTH).box(l / 2 - .42, y + 1.0, -.10, l / 2 + .42, y + 1.085, .20); return; }
       g.mat(L.CAST, ROUGH); plain(g, l, lo, y + H);
       if (i === 4 || i === 6) { g.mat(L.PAINT, 0x3c352c, 120).box(l / 2 - .19, y + 1.43, 0, l / 2 + .19, y + 1.81, .025, 'k'); g.mat(L.PAINT, 0xd8c890); for (let k = 0; k < 4; k++) g.box(l / 2 - .13, y + 1.50 + k * .07, .025, l / 2 + .13 - (k % 2) * .06, y + 1.518 + k * .07, .028, 'k'); }
       if (i === 7 || i === 3) { const m = l / 2; g.mat(L.PAINT, WHITE).box(m - .50, y + .96, 0, m + .50, y + 1.80, .05, 'k'); g.mat(L.PAINT, 0x5a5348, 220).box(m - .40, y + 1.05, .05, m + .40, y + 1.71, .056, 'k'); g.mat(L.PAINT, 0xeee4cc); for (const [a, b, d, e] of [[-.34, 1.12, -.04, 1.64], [.03, 1.40, .34, 1.64], [.03, 1.12, .34, 1.35]]) g.box(m + a, y + b, .056, m + d, y + e, .059, 'k'); }
@@ -101,7 +101,7 @@ function booth(P, g, x, z, ry, y, door) {
 /** Broad steps from the walk down to the ground between two sloping side walls that end in lamp piers. Frame: x along the wall, z outward. */
 function stairs(P, g, y, x0, x1, z0, side, o = {}) {
   const m = (x0 + x1) / 2, w = x1 - x0, foot = P.H(...P.wxz(g, m, z0 + 2.4)), ze = steps(g, m, z0, foot, y, w, NONE, true, L.CONC, 0xe9e0d0, []), k = Math.round((ze - z0) / .28), W = (a, b) => P.wxz(g, a, b);
-  P.ramp([W(x0, z0), W(x1, z0), W(x1, ze), W(x0, ze)], y, foot, k); g.mat(L.CONC, 0xe2d6c2); g.prism([[x0, o.back ?? 0], [x1, o.back ?? 0], [x1, z0 + .01], [x0, z0 + .01]], y - .5, y, { bottom: false }); P.walk([W(x0, o.back ?? 0), W(x1, o.back ?? 0), W(x1, z0 + .02), W(x0, z0 + .02)], y);
+  P.ramp([W(x0, z0), W(x1, z0), W(x1, ze), W(x0, ze)], y, foot, k); g.mat(L.CONC, 0xe2d6c2); g.prism([[x0, o.back ?? 0], [x1, o.back ?? 0], [x1, z0], [x0, z0]], y - .5, y, { bottom: false }); P.walk([W(x0, o.back ?? 0), W(x1, o.back ?? 0), W(x1, z0 + .02), W(x0, z0 + .02)], y);
   for (const [x, zs, s] of side) { // the side wall leaves the pillar at the height of the low wall and comes down less steeply than the steps
     const lo = foot - .4, a = y + .60, b = foot + 1.18, z1 = ze + .02, t = .17, q = [[lo, zs], [lo, z1], [b, z1], [a, zs]]; for (const e of [-1, 1]) { const X = x + e * t, p = q.map(v => [X, v[0], v[1]]); g.mat(L.CAST, ROUGH); e > 0 ? g.quad(p[1], p[0], p[3], p[2]) : g.quad(p[0], p[1], p[2], p[3]); } g.mat(L.STUCCO, SMOOTH).beam([x, a + .08, zs - .02], [x, b + .08, z1 + .02], .50, .15); g.beam([x + s * .19, y - .06, zs], [x + s * .19, foot + .45, z1], .05, .10); box4(P, g, x - .22, x + .22, zs, z1 + .1); footPier(P, g, x, ze + .50, 0); }
 }

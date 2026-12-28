@@ -11,7 +11,7 @@ import { S, walls, plain, edge, path3, Track, sparing, boardFence } from './kit.
 import { door, win } from './houses.js';
 import { Coaster, headroom, tubCar } from './rides1.js';
 import { WARM, WHITE, PW, sign } from './park1.js';
-import { lerp, smooth, inPoly } from './util.js';
+import { lerp, smooth, inPoly, offsetPoly } from './util.js';
 const PI = Math.PI, WOOD = 0xe2ddd1, WORN = 0xc9c2b4, TRIM = 0xf4f0e6, OLD = 0x8c7c6a, BAY = 2.963, HALF = .9;
 const D = [.97815, .20791], N = [-.20791, .97815], O = S(515, 1275);
 /** Ground plan of the railway: u runs along 56th Street from the turn to the station, v from the park towards the street. */
@@ -93,7 +93,7 @@ function trestle(P, g, tk, F, flat) {
   g.mat(L.TIMBER, WOOD); for (const q of posts) g.beam([q.x, q.y - .1, q.z], [q.x, q.top, q.z], .17, .17, [D[0], 0, D[1]], false);
   const V = (q, y) => [q.x, y, q.z], brace = (a, b, ya, yb, up, w = .05, h = .13) => g.beam(V(a, ya), V(b, yb), w, h, up, false);
   for (const { f, y, set } of [...lower, ...upper]) {
-    if (set.length < 2) continue; const t = [-f.h[1], 0, f.h[0]], a = set[0], b = set[set.length - 1]; g.mat(L.TIMBER, WOOD).beam(flat(f, a.o - .16, -.34), flat(f, b.o + .16, -.34), .12, .2);
+    if (set.length < 2) continue; const t = [-f.h[1], 0, f.h[0]], a = set[0], b = set[set.length - 1]; g.mat(L.TIMBER, WOOD).beam(flat(f, a.o - .18, -.34), flat(f, b.o + .18, -.34), .12, .2);
     for (let i = 0; i + 1 < set.length; i++) { const p = set[i].q, q = set[i + 1].q, id = 'x' + Math.min(p.id, q.id) + '-' + Math.max(p.id, q.id); if (done.has(id) || set[i + 1].o - set[i].o < .8) continue; done.add(id); const lo = Math.max(p.y, q.y) + .2, hi = y - .5; if (hi - lo < 1.1) continue; if (f.leg === 'front' || f.leg === 'low') { g.mat(L.TIMBER, WOOD); set[i + 1].o > 0 ? brace(p, q, lo, hi, t) : brace(p, q, hi, lo, t); continue; } const m = Math.max(1, Math.round((hi - lo) / 3.4)); g.mat(L.TIMBER, WORN); for (let k = 0; k < m; k++) { const c = lerp(lo, hi, k / m), d = lerp(lo, hi, (k + 1) / m); (k + p.id) % 2 ? brace(p, q, c, d, t) : brace(p, q, d, c, t); if (k) brace(p, q, c, c, t, .07, .14); } }
   }
   // along the rows: a rail under the deck, one at half height, and slanting braces; crossed ones in the street front only where the postcard has them
@@ -127,7 +127,7 @@ function carShed(P, g, model) {
   const wall = (a, b, top0, top1, fn) => edge(g, a, b, y, l => { g.mat(L.VGROOVE, 0xcdbf9e); g.quad([0, -.8, 0], [l, -.8, 0], [l, top1, 0], [0, top0, 0]); g.mat(L.PLANK, IN); g.ao = .75; g.quad([l, -.8, -.12], [0, -.8, -.12], [0, top0, -.12], [l, top1, -.12]); g.ao = 1; g.mat(L.PAINT, WHITE).box(-.03, -.6, 0, .12, top0, .035, 'k').box(l - .12, -.6, 0, l + .03, top1, .035, 'k'); fn?.(l); });
   wall(p[0], p[1], T, T, l => { for (let i = 0; i < 7; i++) win(g, l * (i + .5) / 7, 4.1, 1.1, 1.0, PW, true, { lit: 40, curt: 0x4c5654, mun: 3 }); g.mat(L.PAINT, WHITE).box(0, T - .28, 0, l, T + .02, .12, 'k').box(0, 3.3, 0, l, 3.42, .03, 'k'); }); wall(p[1], p[2], T, R); wall(p[5], p[0], R, T, l => { door(g, l - 1.45, 1.52, [0, WHITE, 0x5a4636], true, { w: 1.1, h: 2.05, transom: 0, glass: false }); });
   g.at(0, y, 0, 0, g => {
-    g.mat(L.PLANK, 0x9c8a70).prism(p.map(q => [q[0], q[1]]), fl - .2, fl, { bottom: true }); const V = (q, h) => [q[0], h, q[1]], o = [U(77.4, 22.25), U(104.35, 22.55), U(104.15, 19.55), U(97, 17.68), U(93.7, 17.38), U(77.4, 17.43)], h = [T + .06, T + .06, R - .1, R + .08, R + .08, R + .08];
+    g.mat(L.PLANK, 0x9c8a70).prism(offsetPoly(p.map(q => [q[0], q[1]]), -.06), fl - .2, fl, { bottom: true }); const V = (q, h) => [q[0], h, q[1]], o = [U(77.4, 22.25), U(104.35, 22.55), U(104.15, 19.55), U(97, 17.68), U(93.7, 17.38), U(77.4, 17.43)], h = [T + .06, T + .06, R - .1, R + .08, R + .08, R + .08];
     // the roof falls towards the street; it is laid in strips, because its north edge has corners
     const strip = (i, j, k, m) => { g.mat(L.TARROOF, 0xb8b0a4).quad(V(o[i], h[i]), V(o[j], h[j]), V(o[k], h[k]), V(o[m], h[m])); g.mat(L.PLANK, IN); g.ao = .6; g.quad(V(o[j], h[j] - .1), V(o[i], h[i] - .1), V(o[m], h[m] - .1), V(o[k], h[k] - .1)); g.ao = 1; }; const s = [[93.7, 22.43], [97, 22.47]].map(q => U(...q)); o.push(...s); h.push(T + .06, T + .06); strip(0, 6, 4, 5); strip(6, 7, 3, 4); strip(7, 1, 2, 3);
     g.mat(L.PAINT, WHITE); for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]]) g.beam(V(o[i], h[i] - .06), V(o[j], h[j] - .06), .05, .17);

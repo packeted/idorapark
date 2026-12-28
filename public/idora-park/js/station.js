@@ -24,7 +24,7 @@ function port(g, x, y, r) {
   g.mat(L.PAINT, 0x35443f); g.box(x - .02, y - r, -.2, x + .02, y + r, -.16); g.box(x - r, y - .02, -.2, x + r, y + .02, -.16);
 }
 /** Thin lines drawn round the walls at the height of the roof and under the tiles. */
-const lines = (g, a, b, o = 0) => { g.mat(L.STUCCO, LINE); g.box(a, 8.52, o, b, 8.58, o + .05, 'k'); g.mat(L.STUCCO, ST2).box(a, 9.24, o, b, SILL, o + .08, 'k'); };
+const lines = (g, a, b, o = 0) => { g.mat(L.STUCCO, LINE); g.box(a, 8.52, o, b, 8.58, o + .05, 'k'); g.mat(L.STUCCO, ST2).box(a - .015, 9.24, o, b + .015, SILL, o + .08, 'k'); };
 /** One side of the hall's angular ends above the arcade: a round window between two piers, and a tiled coping. */
 function bay(g, A, B, y0, window = true) {
   edge(g, A, B, 0, l => {
@@ -87,8 +87,8 @@ function nameWall(P, g, A, B, y0, ports = []) {
 function entrance(P, g) {
   edge(g, [5.4, FRONT], [-6.05, FRONT], 0, l => {
     const X = [.72, 4.18, 7.64, 11.1], z = NORTH - FRONT, w = (a, b) => P.wxz(g, a, b), low = g.world([0, 0, 0])[1], fl = (x, q) => P.H(...w(x, q)) - low + .035; // it stands behind its front, so z runs from 0 to minus three metres
-    g.mat(L.STUCCO, ST); plain(g, l, 2.93, LEDGE - .15); g.ao = .7; g.quad([0, 2.93, -.35], [l, 2.93, -.35], [l, 2.93, 0], [0, 2.93, 0]); g.quad([l, 2.93, -.35], [0, 2.93, -.35], [0, 3.2, -.35], [l, 3.2, -.35]); g.ao = 1; g.mat(L.STUCCO, ST2).box(0, LEDGE - .17, -.3, l, LEDGE, .09, 'k'); g.mat(L.STUCCO, LINE).box(0, LEDGE - .2, 0, l, LEDGE - .17, .05, 'k');
-    for (const [x, ry, n] of [[0, -PI / 2, .92], [l, PI / 2, .34]]) { g.push().move(x, 0, ry < 0 ? -n : 0).rotY(ry); g.mat(L.STUCCO, ST); plain(g, n, 2.93, LEDGE); g.pop(); } g.mat(L.STUCCO, ST2).box(0, -.7, -.92, .46, 2.94, 0, 'tb');
+    g.mat(L.STUCCO, ST); plain(g, l, 2.93, LEDGE - .15); g.ao = .7; g.quad([0, 2.93, -.35], [l, 2.93, -.35], [l, 2.93, 0], [0, 2.93, 0]); g.quad([l, 2.93, -.35], [0, 2.93, -.35], [0, 3.2, -.35], [l, 3.2, -.35]); g.ao = 1; g.mat(L.STUCCO, ST2).box(-.03, LEDGE - .17, -.3, l + .03, LEDGE, .09, 'k'); g.mat(L.STUCCO, LINE).box(0, LEDGE - .2, 0, l, LEDGE - .17, .05, 'k');
+    for (const [x, ry, n] of [[0, -PI / 2, .92], [l, PI / 2, .34]]) { g.push().move(x, 0, ry < 0 ? -n : 0).rotY(ry); g.mat(L.STUCCO, ST); plain(g, n, 2.93, LEDGE); g.pop(); } g.mat(L.STUCCO, ST2).box(0, -.7, -.92, .46, 2.93, 0, 'tb');
     g.mat(L.TARROOF, 0xcfc4ae).quad([0, LEDGE - .04, -.3], [l, LEDGE - .04, -.3], [l, LEDGE - .02, -z], [0, LEDGE - .02, -z]); g.ao = .62; g.mat(L.VGROOVE, 0xd8c8a4).quad([l, 3.2, -.35], [0, 3.2, -.35], [0, 3.2, -z], [l, 3.2, -z]); g.ao = 1;
     X.forEach((x, i) => { beamEnd(g, x, 0, true); if (i) pier(g, x, -.24, i === 3 ? [-1] : [-1, 1]); g.beam([x, 3.06, -.4], [x, 3.06, -z], .2, .24); if (i) P.solid([[x - .27, -.5], [x + .27, -.5], [x + .27, .03], [x - .27, .03]].map(q => w(...q))); if (i < 3) { for (const t of [1 / 3, 2 / 3]) beamEnd(g, lerp(x, X[i + 1], t), 0, false); globe(g, P.fit, (x + X[i + 1]) / 2, 2.42, -1.7, .16, { power: 5, hang: .44 }); } }); P.solid([[0, -.92], [.46, -.92], [.46, 0], [0, 0]].map(q => w(...q)));
     g.mat(L.CONC, 0xe6ded0); for (let i = 0; i < 5; i++) { const a = l * i / 5, b = l * (i + 1) / 5; g.quad([a, fl(a, .1), .1], [b, fl(b, .1), .1], [b, fl(b, -z), -z], [a, fl(a, -z), -z]); }
@@ -110,7 +110,7 @@ function tower(P, g, name) {
     // eaves: a bracket in the middle and one near each corner
     for (const x of [.16, c, l - .16]) { g.box(x - .1, TOP - .62, 0, x + .1, TOP - .02, .16, 'k'); g.beam([x, TOP - .5, .1], [x, TOP - .06, .74], .12, .14); } g.mat(L.PAINT, 0x5a3426).box(-.9, TOP - .08, .02, l + .9, TOP, .9, 'k');
     if (face) { // window under a small tiled hood
-      g.mat(L.CLOTH, 0x1a1c1e).quad([c - .75, LEDGE, -.29], [c + .75, LEDGE, -.29], [c + .75, 6.22, -.29], [c - .75, 6.22, -.29]); g.mat(L.TIMBER, WOOD); for (const e of [-1, 1]) { const x = c + e * .98; g.box(x - .08, 5.45, 0, x + .08, 6.3, .12, 'k'); g.beam([x, 5.6, .08], [x, 6.22, .62], .1, .12); g.beam([x, 6.24, 0], [x, 6.24, .72], .1, .1); } g.mat(L.PAINT, 0x7a3a2c).box(c - 1.22, 6.2, .74, c + 1.22, 6.31, .82); tiles(g, [c - 1.2, 6.3, .82], [c + 1.2, 6.3, .82], [c + 1.2, 6.78, 0], [c - 1.2, 6.78, 0]); for (const s of [-1, 1]) { const x = c + s * 1.2, a = [x, 6.24, .78], b = [x, 6.24, 0], t = [x, 6.76, 0]; g.mat(L.STUCCO, ST2); s > 0 ? g.tri(a, b, t) : g.tri(b, a, t); }
+      g.mat(L.CLOTH, 0x1a1c1e).quad([c - .75, LEDGE, -.29], [c + .75, LEDGE, -.29], [c + .75, 6.22, -.29], [c - .75, 6.22, -.29]); g.mat(L.TIMBER, WOOD); for (const e of [-1, 1]) { const x = c + e * .98; g.box(x - .08, 5.45, 0, x + .08, 6.3, .12, 'k'); g.beam([x, 5.6, .08], [x, 6.22, .62], .1, .12); g.beam([x, 6.24, 0], [x, 6.24, .72], .1, .1); } g.mat(L.PAINT, 0x7a3a2c).box(c - 1.22, 6.2, .74, c + 1.22, 6.31, .835); tiles(g, [c - 1.2, 6.3, .82], [c + 1.2, 6.3, .82], [c + 1.2, 6.78, 0], [c - 1.2, 6.78, 0]); for (const s of [-1, 1]) { const x = c + s * 1.2, a = [x, 6.24, .78], b = [x, 6.24, 0], t = [x, 6.76, 0]; g.mat(L.STUCCO, ST2); s > 0 ? g.tri(a, b, t) : g.tri(b, a, t); }
     }
     if (side) g.mat(L.CLOTH, 0x1a1c1e).quad([l * .2 - .05, 5.1, -.29], [l * .78 + .05, 5.1, -.29], [l * .78 + .05, 6.2, -.29], [l * .2 - .05, 6.2, -.29]);
     if (name === 'NW' && face) { // the ticket window, with somebody behind it

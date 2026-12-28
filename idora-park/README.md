@@ -309,7 +309,8 @@ depths. Apple's iPhone simulator can't, and drew everything in shade, so in that
 and takes a few minutes; with names it runs only those (`check.mjs town grass`). It looks for walls you can walk through and floors you can fall through, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
 passengers for several simulated minutes. It measures the room around every rider's head, and keeps the people on the sidewalks out of
-walls, trunks and poles, and looks straight down on the streets around the park for grass that would come up through a walk or a floor. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
+walls, trunks and poles, and looks straight down on the streets around the park for grass that would come up through a walk or a floor. `flat` looks for
+surfaces that lie in one plane, which flicker: keep a board or a band 12 mm off what is behind it, and a sign 25 mm. It also reads every conversation, lets two dozen begin and rides a streetcar to hear
 the stops called, plays every recording, and watches three minutes of play on the midway.
 
 `dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,

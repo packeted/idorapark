@@ -1,5 +1,5 @@
 // Runs the world in headless Chrome and checks that it still holds together. About 45 seconds.
-//   node idora-park/tools/check.mjs [name ...]      names: files start seats walls reach foot run town streets grass porch rides heads traffic crowd fares talk voices cars games arcade whirl
+//   node idora-park/tools/check.mjs [name ...]      names: files start seats walls reach foot run town streets grass flat porch rides heads traffic crowd fares talk voices cars games arcade whirl
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
@@ -202,6 +202,12 @@ async function grass(part, of) {
   S.overrideMaterial = null; r.setRenderTarget(null); r.setClearColor(old, alpha); base.dispose(); over.dispose(); spots.sort((a, b) => b.a - a.a); const near = (c) => { let b = null, d = 1e9; for (const h of W.houses) { const q = Math.hypot(h.x - c.x, h.z - c.z); if (q < d) { d = q; b = h; } } return b ? b.x + ',' + b.z : ''; };
   globalThis.SPOTS = spots.map(c => ({ ...c, of: near(c) })); return [!spots.length, `${tiles.filter((_, i) => i % of === part).length} squares of 64 m: ${spots.length ? spots.length + ' spots, ' + globalThis.SPOTS.slice(0, 6).map(c => `${c.a.toFixed(1)} m2 at ${c.x.toFixed(1)},${c.z.toFixed(1)}, ${(c.h * 100).toFixed(0)} cm high, ${['', 'lawn', 'dry grass', 'tall grass'][c.k]}, by ${c.of}`).join('; ') : 'no blade through a floor'}`];
 }
+/** No two surfaces that look different lie in one plane, in the park and ten blocks around it: they would flicker. Square by square, first with the simple models that stand in for the houses from afar, then with the detailed ones. */
+async function flat(part, of) {
+  const A = idora.app, T = await import('/dev/audit.js'), L = [], bad = []; for (let x = -950; x < 525; x += 295) for (let z = -980; z < 495; z += 295) L.push([x, z, x + 295, z + 295]); const mine = L.filter((_, i) => i % of === part); let n = 0;
+  for (const b of mine) for (const near of [false, true]) { A.town.detailR = near ? 230 : 0; A.cam.position.set((b[0] + b[2]) / 2, near ? 6 : 600, (b[1] + b[3]) / 2); for (let i = 0; i < 60; i++) A.town.update(A.cam, 1e9); const far = new Set([...A.town.blocks.values()].map(B => B.far)), S = new T.Solid(A, b, { skip: m => near ? /buggy|people|horse/.test(m.name) : !far.has(m) }); n += S.n; for (const e of T.coplanar(S, { eps: .0012, min: .01 })) if (e.a > (/ground/.test(e.p + e.q) ? .5 : .06)) bad.push(e); } // a floor may dip into the slope of the street
+  bad.sort((a, b) => b.a - a.a); return [!bad.length && n > 1e5, `${mine.length} squares of 295 m, ${(n / 1e6).toFixed(1)} million triangles: ${bad.length ? bad.length + ' places flicker, ' + bad.slice(0, 5).map(e => `${e.a.toFixed(2)} m2 at ${e.x.toFixed(1)},${e.y.toFixed(1)},${e.z.toFixed(1)} (${e.p} and ${e.q})`).join('; ') : 'no two surfaces in one plane'}`];
+}
 function start() { return [!!globalThis.three170 && idora.app.ready, 'opens when the first library host does not answer']; }
 /** Nothing is used from three.js that js/three.js does not pass on, the page asks for every module up front, and the sources page has every source of the cards. */
 async function files() {
@@ -211,7 +217,7 @@ async function files() {
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
 }
 
-const JOBS = [['start', start], ['seats', seats], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['streets', streets], ...[0, 1, 2, 3].map(i => ['grass', grass, i, 4]), ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ...[0, 1, 2, 3].map(i => ['heads', heads, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['arcade', arcade], ['whirl', whirl], ['fares', fares], ['talk', talk], ['voices', voices]];
+const JOBS = [['start', start], ['seats', seats], ['walls', walls], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['streets', streets], ...[0, 1, 2, 3].map(i => ['grass', grass, i, 4]), ...[0, 1, 2, 3].map(i => ['flat', flat, i, 4]), ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ...[0, 1, 2, 3].map(i => ['heads', heads, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['arcade', arcade], ['whirl', whirl], ['fares', fares], ['talk', talk], ['voices', voices]];
 const want = process.argv.slice(2), todo = JOBS.filter(j => !want.length || want.includes(j[0])); for (const j of todo) if (j[0] === 'voices') j.push(await recorded());
 const server = spawn(process.execPath, [path.join(here, 'serve.mjs'), PORT], { stdio: 'ignore' }), t0 = Date.now(); let failed = 0;
 const run = ([name, fn, ...args]) => new Promise(done => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idora-')), js = `(async()=>JSON.stringify(await (${fn})(${args.map(a => JSON.stringify(a)).join(',')})))()`, p = spawn(process.execPath, [path.join(here, 'shot.mjs'), dir, `http://localhost:${PORT}/index.html?q=light`, dir, '-', '960', '600'], { env: { ...process.env, ...(name === 'start' ? { BLOCK: '*cdn.jsdelivr.net*' } : name === 'voices' ? { AUDIO: '1' } : {}) } }); let out = '';
