@@ -54,7 +54,7 @@ export class Clouds {
 export class Stage {
   /** sun: where the light comes from; key, fill: how strong; haze: its tone, how thick; pool: the lit circle [x, z, radius, how bright it is outside]; shade: the tone of a shadow on the floor. */
   constructor(figs, o) {
-    this.figs = figs; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(o.fov || 38, 1.4, .1, 3000); this.eye = o.eye; this.to = o.to; this.o = o; this.men = []; this.pools = {};
+    this.figs = figs; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(o.fov || 38, 1.4, .1, 3000); this.eye = o.eye; this.to = o.to; this.o = o; this.men = []; this.pools = {}; this.twins = [];
     this.U = { tA: G.tA, uL: { value: new V3(...(o.sun || [.3, .8, .5])).normalize() }, uK: { value: new THREE.Vector2(o.key ?? 1.5, o.fill ?? .7) }, uH: { value: new V3(...(o.haze || [.5, 0]), 0) }, uF: { value: o.floor || 0 }, uS: { value: o.shade ?? .10 }, uE: { value: o.expose || 1 }, uP: { value: new V4(...(o.pool || [0, 0, 1e6, 1])) } }; this.look();
   }
   look(eye = this.eye, to = this.to) { this.cam.position.set(...eye); this.cam.lookAt(...to); this.cam.updateMatrixWorld(); }
@@ -66,7 +66,7 @@ export class Stage {
   /** What moves, n of a kind: place them with setMatrixAt. */
   props(fn, n, shade) { const g = make(fn).build(), m = new THREE.InstancedMesh(g, this.stuff, n); m.frustumCulled = false; for (let i = 0; i < n; i++) m.setMatrixAt(i, NIL); this.scene.add(m); if (shade) this.shade(m); return m; }
   /** Its shadow on the floor: the same thing laid flat. */
-  shade(m) { const s = m.isInstancedMesh ? new THREE.InstancedMesh(m.geometry, this.flat, m.count) : new THREE.Mesh(m.geometry, this.flat); if (m.isInstancedMesh) s.instanceMatrix = m.instanceMatrix; else { s.matrix = m.matrix; s.matrixAutoUpdate = false; } s.frustumCulled = false; this.scene.add(s); }
+  shade(m) { const s = m.isInstancedMesh ? new THREE.InstancedMesh(m.geometry, this.flat, m.count) : new THREE.Mesh(m.geometry, this.flat); if (m.isInstancedMesh) s.instanceMatrix = m.instanceMatrix; else { s.matrix = m.matrix; s.matrixAutoUpdate = false; } s.frustumCulled = false; this.scene.add(s); this.twins.push([m, s]); }
   /** Somebody of a kind, in clothes [coat, trousers or skirt, hat, skin, hair, kind of hat: 3 none, 3.3 stripped to the waist, 3.7 in a nightgown]. far: drawn with less detail. */
   who(kind, s, c, far = 0) {
     const n = this.men.length, f = { kind: { name: kind }, a: new Float32Array(32), on: true, x: 0, y: 0, z: 0, r: 0, sd: n * 1.7 + .4, ph: 0 }; dress(f, kind, RNG(40 + n)); c?.forEach((v, i) => { if (v !== undefined) f.a[24 + i] = v; }); f.a[30] = 0; f.s = s; const b = new Body(f, 0, 0, 0, 0); this.men.push(b);
@@ -74,7 +74,7 @@ export class Stage {
   }
   /** Take the arms where they belong, however far they were on the card before. */
   pose(b, t) { for (let i = 0; i < 4; i++) b.pose(t, 0); }
-  flush() { for (const k in this.pools) { const p = this.pools[k]; let n = 0; for (const b of p.men) if (b.f.on && n < 32) p.arr.set(b.f.a, n++ * 32); p.g.instanceCount = n; p.buf.needsUpdate = true; } }
+  flush() { for (const [m, s] of this.twins) { s.visible = m.visible; if (m.isInstancedMesh) s.count = m.count; } for (const k in this.pools) { const p = this.pools[k]; let n = 0; for (const b of p.men) if (b.f.on && n < 32) p.arr.set(b.f.a, n++ * 32); p.g.instanceCount = n; p.buf.needsUpdate = true; } }
 }
 
 // ---- the machine ------------------------------------------------------------------------------------

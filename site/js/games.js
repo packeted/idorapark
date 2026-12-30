@@ -54,7 +54,7 @@ class Body {
   /** Where the palm really is, with something held at o from it. */
   palm(s, o = [0, 0, 0]) { const a = this.f.a, i = s < 0 ? 0 : 1, c = Math.cos(a[22]), n = Math.sin(a[22]); palm(s, a[16 + i], a[18 + i], a[20 + i], O); const y = O[1] - .94, z = O[2]; return this.out([O[0] + o[0], .94 + c * y + n * z + o[1] - (this.drop || 0) / this.f.s, c * z - n * y + o[2]]); }
   pose(t, dt) {
-    const f = this.f, a = f.a, y = f.y; if (this.walk > .02) Pose.walk(a, f.ph = (f.ph || 0) + this.walk * dt * 3.7 / f.s, clamp(this.walk / 1.1, .3, 1.2)); else Pose.idle(a, t, f.sd);
+    const f = this.f, a = f.a, y = f.y; if (this.walk > .02) { Pose.walk(a, f.ph = (f.ph || 0) + this.walk * dt * 3.7 / f.s, clamp(this.walk / 1.1, .3, 1.2) * (this.fast || 1)); if (this.fast > 1) { const k = this.fast - 1; a[18] += 2.0 * k; a[19] += 2.0 * k; a[22] += .26 * k; } } else Pose.idle(a, t, f.sd);
     if (this.sit > 0) { const b = a.slice(12, 24), k = this.sit; Pose.sit(a, t, f.sd); Pose.knees(f); a[22] -= .08; if (k < 1) for (let i = 0; i < 12; i++) a[12 + i] = lerp(b[i], a[12 + i], k); }
     a[22] += this.lean; a[23] = lerp(a[23], this.yaw, this.look); a[31] = this.pitch; if (this.stride) { a[12] += .55 * this.stride; a[14] += .30 * this.stride; a[13] -= .42 * this.stride; a[15] += .25 * this.stride; }
     if (this.squat > 0) { const h = Math.acos(clamp((.92 - this.squat * .5) / .92, .3, 1)) * 1.4, k = h + Math.asin(clamp(.43 * Math.sin(h) / .49)); a[12] += h; a[13] += h; a[14] += k; a[15] += k; } if (this.squat > 0 || this.stride) f.y = y - (.92 - Math.max(.43 * Math.cos(a[12]) + .49 * Math.cos(a[14] - a[12]), .43 * Math.cos(a[13]) + .49 * Math.cos(a[15] - a[13]))) * f.s;
