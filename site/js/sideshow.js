@@ -8,10 +8,13 @@ import { L } from './mat.js';
 import { edge } from './kit.js';
 import { surf, curve } from './forms.js';
 import { sign } from './park1.js';
+import { TRAY, TRUNK } from './tricks.js';
 import { globe } from './kit.js';
 import { lerp, clamp, TAU } from './util.js';
 const PI = Math.PI, WH = 0xf4f0e6, BLUE = 0x7f97b2, RED = 0x7c2a26;
 export const TENT = { A: [-146.04, -242.14], B: [-140.92, -252.76] };
+/** Before the tent, clear of the two names: the tub of the juggler, who works for nothing to bring the people over. How far along the front and before it, how high, and which way he looks. */
+export const BALLY = { s: 2.9, z: 2.05, h: .92, turn: .30 }; { const { A, B } = TENT, l = Math.hypot(B[0] - A[0], B[1] - A[1]), c = (B[0] - A[0]) / l, n = (B[1] - A[1]) / l; BALLY.at = [A[0] + c * BALLY.s - n * BALLY.z, A[1] + n * BALLY.s + c * BALLY.z]; BALLY.r = Math.atan2(-n, c) + PI + BALLY.turn; }
 /** Height of the canvas along the front, and of the opening under it. */
 const TOP = [[0, 3.11], [.37, 3.24], [1.6, 3.95], [2.9, 4.72], [3.82, 5.09], [5.6, 5.02], [7.5, 5.23], [7.95, 5.22], [9.6, 5.12], [11.4, 5.20], [11.79, 5.25]], LOW = [[0, 2.38], [1.97, 2.46], [3.84, 2.63], [7.73, 2.80], [11.79, 2.92]], line = (P, s) => { let i = 1; while (i < P.length - 1 && P[i][0] < s) i++; const [a, b] = [P[i - 1], P[i]]; return lerp(a[1], b[1], clamp((s - a[0]) / (b[0] - a[0]), 0, 1)); }, top = (s) => line(TOP, s), low = (s) => line(LOW, s);
 /** The serpent girl, lying on the sand. */
@@ -71,5 +74,20 @@ export function sideshow(P) {
     for (const s of [2.9, 6.1, 9.9]) globe(g, P.fit, s, 2.72, -1.5, .14, { power: 5, hang: .5 });
     const w = (a, b) => { const q = P.wxz(g, a, b); return [q[0], 0, q[1]]; }; P.solid([w(-.08, .18), w(R + .05, .18), w(R + .05, -.4), w(...BR), w(...BL)]);
     const face = Math.atan2(-(B[1] - A[1]) / l, (B[0] - A[0]) / l); P.talker = { at: g.world([8.40, ST, -1.78]), top: .74, ry: face }; P.helper = { at: g.world([6.22, .30, -.30]), ry: face }; P.player = { at: g.world([4.34, ST, -1.3]), ry: face };
-  }); P.place('sideshow', 'The Sideshow', [-138.83, -244.44], 2);
+  }); bally(P, g); P.place('sideshow', 'The Sideshow', [-138.83, -244.44], 2);
+}
+/** The tub, in twelve panels with a star on every other one, a stand with a tray for balls and clubs, and a trunk for the chair. */
+function bally(P, g) {
+  const [x, z] = BALLY.at, y = P.H(x, z), h = BALLY.h, r = BALLY.r; P.bally = { x, y: y + h, z, r };
+  g.at(x, y, z, r, () => {
+    const n = 12, a = (i) => (i - .5) * TAU / n, col = [0xb4262a, 0xf4ecd8], prof = [[.555, .06], [.485, h - .07]]; for (let i = 0; i < n; i++) g.mat(L.PAINT, col[i % 2], 170).lathe(prof, 3, false, a(i), a(i + 1)); g.mat(L.PAINT, 0x24407c, 170).lathe([[.55, -.05], [.59, -.05], [.59, .045], [.565, .07], [.55, .07]], 36, true).lathe([[.48, h - .08], [.505, h - .07], [.515, h - .02], [.50, h], [.44, h]], 36, true); g.mat(L.PLANK, 0xa88660).lathe([[.445, h - .002], [0, h - .002]], 24);
+    // gold stars on the light panels, blue ones on the red
+    for (let i = 0; i < n; i++) { const b = i * TAU / n, m = h * .52, R = .523, c = [Math.cos(b), Math.sin(b)], up = [-c[0] * .09, .996, -c[1] * .09], P5 = (k, q) => { const t = PI / 2 + k * PI / 5, u = Math.cos(t) * q, v = Math.sin(t) * q; return [c[0] * R - c[1] * u + up[0] * v, m + up[1] * v, c[1] * R + c[0] * u + up[2] * v]; }; g.mat(L.GOLD, i % 2 ? 0xe8b83c : 0xf6d878, 200); for (let k = 0; k < 10; k++) g.tri(P5(k + 1, k % 2 ? .085 : .034), P5(k, k % 2 ? .034 : .085), [c[0] * (R + .004), m, c[1] * (R + .004)]); }
+    // the stand
+    { const [tx, ty, tz] = TRAY, H = h + ty; g.push().move(tx, 0, tz); g.mat(L.STEEL, 0x2a2826, 180).rod([0, .02, 0], [0, H - .01, 0], .016, .013, 9); for (let i = 0; i < 3; i++) { const b = i * TAU / 3 + .4; g.rod([0, .16, 0], [Math.cos(b) * .24, -.02, Math.sin(b) * .24], .012, .012, 6); } g.mat(L.GOLD, 0xf0d070, 220).sphere(0, H * .52, 0, .034, 10, 7); g.mat(L.CLOTH, 0x7a1f26, 90).lathe([[.216, H - .10], [.214, H - .012]], 26, true).lathe([[.214, H - .012], [.216, H - .10]], 26, true); g.mat(L.GOLD, 0xe8c050, 200).lathe([[.219, H - .108], [.221, H - .094], [.217, H - .090]], 26, true).lathe([[.212, H - .014], [.222, H - .010], [.222, H + .012], [.212, H + .012]], 26, true); g.mat(L.CLOTH, 0x7a1f26, 90).lathe([[.214, H], [0, H]], 26); g.pop(); }
+    // two steps up to the tub from behind, and the trunk on a box
+    g.mat(L.PLANK, 0x9a7a56).box(-.24, -.05, .50, .24, h * .66, .78).box(-.24, -.05, .78, .24, h * .33, 1.06);
+    { const [tx, , tz] = TRUNK, w = .33, d = .30; g.push().move(tx, 0, tz); const e = h - .56; g.mat(L.PLANK, 0x8a6e50).box(-w + .03, -.05, -d + .03, w - .03, e, d - .03); g.mat(L.PAINT, 0x2c4a44, 150).box(-w, e, -d, w, h - .012, d); g.mat(L.TIMBER, 0x8a5c34, 150); for (const s of [-1, 1]) { g.box(s * .20 - .022, e, -d - .010, s * .20 + .022, h, -d).box(s * .20 - .022, e, d, s * .20 + .022, h, d + .010).box(s * .20 - .022, h - .012, -d - .010, s * .20 + .022, h, d + .010); } g.mat(L.PAINT, 0x2c4a44, 150).box(-w - .004, h - .012, -d - .004, w + .004, h - .002, d + .004); g.mat(L.STEEL, 0x9a8a50, 220); for (const s of [-1, 1]) for (const q of [-1, 1]) for (const [a0, b0] of [[e - .004, e + .08], [h - .08, h]]) g.box(s * w - .03 * (s > 0) - .006 * (s < 0), a0, q * d - .03 * (q > 0) - .006 * (q < 0), s * w + .03 * (s < 0) + .006 * (s > 0), b0, q * d + .03 * (q < 0) + .006 * (q > 0)); g.box(-.03, h - .13, d + .008, .03, h - .03, d + .018).box(-.03, h - .13, -d - .018, .03, h - .03, -d - .008); g.pop(); }
+    const at = (p) => { const q = g.world([p[0], 0, p[2]]); return [q[0], q[2]]; }; P.ringSolid(x, z, .58, 14); P.solid([[-.24, .5], [.24, .5], [.24, 1.06], [-.24, 1.06]].map(([a, b]) => at([a, 0, b]))); P.ringSolid(...at(TRAY), .24, 10); P.solid([[-.35, -.32], [.35, -.32], [.35, .32], [-.35, .32]].map(([a, b]) => at([TRUNK[0] + a, 0, TRUNK[2] + b])));
+  });
 }
