@@ -103,11 +103,22 @@ Judgements worth knowing about:
   theatre and the reflector lamps beside the sideshow are placed from photographs. The other star lamps copy the 1912
   form, but stand where no photograph looks, so their places are guesses.
 - **Shooting the Rapids.** The front is measured from the c.1912 crowd photograph. The channel inside is imagined.
-- **Skating rink.** `rink.js`. Outlines from the survey; ridge, walls, windows, ribs, porch and its first gable measured on two
-  postcards. The promenade stands on posts and is open underneath, and the north wing ends in a soft-drinks counter with rounded
+- **Skating rink.** `rink.js`, its roofs in `rinkroof.js`. The survey calls it a roller skating rink and gives the outlines, 14 ft for the wing's
+  walls and 16 ft for the rooms and the promenade. The roofs come from page 42 of The Architect and Engineer of California, 1907: a
+  photograph of the north-east side, whose camera was solved on the survey's plan, and the architect's bird's-eye drawing. The photograph
+  gives heights to a few centimetres and agrees with the survey's feet: ribs every twenty inches, main ribs every 24 feet over the steel
+  trusses, knobs on the ridges, a strip of roof laid crosswise along the gables. The survey draws the hips at the hall's far end as
+  curves, and so they are built. Walls, windows and the first entrance gable are measured on two postcards. The drawing is only good to
+  a few metres; it is used for what the photograph hides, above all the tall roof over the soft drinks, which may never have been built
+  that way. Guesses: how the low roofs meet behind the porch, what fills the gables, the second entrance gable, everything indoors, and
+  the floor. No source says what the floor was made of; rinks of those years had boards, some of maple.
+  The promenade stands on posts and is open underneath, and the north wing ends in a soft-drinks counter with rounded
   corners. The survey says the posts are 5 ft high. Here the west side stands about 2.4 m up, because the ground falls away
   there. It also seems to draw a wall along the wing's south side; that stretch is left open, since there is no other way on
-  to the skating floor. The second gable, the way in under it and everything indoors are guesses.
+  to the skating floor.
+- **Skaters.** `skaters.js`. Seventy people, some two by two, go round the hall and the open floor to the left, on clamp-on skates with four wooden
+  wheels each. Everybody in a lane has the lane's pace, so nobody rolls through anybody. One foot is always on the floor. They
+  leave room for a visitor in their way. How loud the wheels are, and from where, is worked out from the skaters around you.
 - **Scenic Railway station.** `station.js`. The cameras of two postcards, solved on the survey, agree to a few inches: parapet 28 ft up,
   as the survey says, tower tops 62 ft. The street side, the west end, the rooms and the small signs are guesses.
 - **Scenic Railway.** `railway.js`. The survey draws all four tracks as dashed lines, the turn, the power house (14 ft), a 20 ft shed on 56th
@@ -260,7 +271,7 @@ Judgements worth knowing about:
   town from putting a second windmill where a landmark has built one. Shop signs share one painted sheet (`fit.js`).
 - `views.js`: the camera behind each photograph. A view can also set the light: `day` (the sun's declination), `haze` (soft
   shadows) and `ex` (exposure). `clear` keeps a stretch of street empty (through `KEEP` in `util.js`), `room` the space in front of the lens.
-- `gate.js`, `park*.js`, `grounds.js`, `lamps.js`, `midway.js`, `sideshow.js`, `theatre.js`, `restaurant.js`, `rink.js`, `bandstand.js`, `amph.js`, `portal.js`: the grounds and their buildings.
+- `gate.js`, `park*.js`, `grounds.js`, `lamps.js`, `midway.js`, `sideshow.js`, `theatre.js`, `restaurant.js`, `rink.js`, `rinkroof.js`, `bandstand.js`, `amph.js`, `portal.js`: the grounds and their buildings.
   `rides*.js`, `station.js`, `railway.js`, `course.js`, `slide.js`, `crag.js`, `swing.js`, `whirlhouse.js`: the rides. All twelve can be ridden. `crag.js` is written by `tools/crag/`, which reads the
   slide's painted rock off the photograph.
 - `transit.js`, `cars.js`, `tracks.js`: streetcars and Key Route trains, stops, crossings, rails and paving. `player.js` lets a visitor ride or drive.
@@ -282,7 +293,7 @@ Judgements worth knowing about:
   anybody else, and on foot they find their way round those who sit on a small net of rings and spokes. A visitor who rides gets the
   place next to the sailor. What they say is `WHIRL` and `CRIES` in `lines.js`, with a letter for each of them.
 - `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
-- `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
+- `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `skaters.js` (round the rink), `nav.js` (floors, walls, routes).
 - `overhead.js`: what hangs low over people's heads, such as awnings, eaves and strings of lamps. It is read off the finished shapes near the
   visitor, a little in every frame. Only the jump needs it.
 - `sound.js`: synthesizes everything but the voices, the band and the carousel organ included. The crowd is a murmur mixed from
@@ -329,6 +340,7 @@ walls, trunks and poles, and looks straight down on the streets around the park 
 surfaces that lie in one plane, which flicker: keep a board or a band 12 mm off what is behind it, and a sign 25 mm. It
 also finds two faces of one colour whose bricks or boards do not line up; where walls meet at a corner, build them with `ends: false`. The checks also read every conversation and make sure that somebody stands where it can be said, let two dozen begin, ride a streetcar
 to hear the stops called, take a stroll through the park to see that whatever is begun is heard to its end, play every recording, and watch three minutes of play on the midway.
+`skate` follows the skaters for fifty seconds: wheels on the floor, a metre from every post and wall, room for whoever stands in the way.
 `jump` presses Space and taps in every situation, jumps at everything low, everything tall and every vehicle, and works out all that jumping
 brings within reach: each spot needs a way back, and none may be on a track. Its tools are in `workbench/dev/jump.js`.
 

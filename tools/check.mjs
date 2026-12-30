@@ -1,5 +1,5 @@
 // Runs the world in headless Chrome and checks that it still holds together. All of it takes two to three minutes.
-//   node tools/check.mjs [name ...]      names: files start seats walls reach foot run town streets grass flat porch rides heads traffic crowd fares talk stroll voices cars games arcade whirl jump
+//   node tools/check.mjs [name ...]      names: files start seats walls reach foot run town streets grass flat porch rides heads traffic crowd fares talk stroll voices cars games arcade skate whirl jump
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
@@ -200,6 +200,20 @@ function fares() {
   return [!bad && on > 5 && off > 5 && hold < 45 && close < pairs * .004, `${on} boarded, ${off} got off, longest wait at a stop ${hold.toFixed(0)} s; ${(close / pairs * 100).toFixed(2)} % of ${pairs} pairs inside each other, closest ${who}`];
 }
 
+/** The rink: wheels stand on the floor and never both feet in the air, nobody goes through a post, a rail or another group, and whoever stands in a lane is given room. */
+function skate() {
+  const A = idora.app, R = A.crowd.rink, F = A.park.rinkY, bad = [], L = A.park.solids.filter(s => s.lo === undefined || (s.lo < F + 1.7 && s.hi > F + .15)), way = (s, x, z) => { let c = false, d = 1e9; for (let i = 0, j = s.p.length - 1; i < s.p.length; j = i++) { const [a, b] = s.p[i], [p, q] = s.p[j], k = Math.max(0, Math.min(1, ((x - a) * (p - a) + (z - b) * (q - b)) / ((p - a) ** 2 + (q - b) ** 2 || 1))); d = Math.min(d, Math.hypot(a + (p - a) * k - x, b + (q - b) * k - z)); if ((b > z) !== (q > z) && x < (p - a) * (z - b) / (q - b) + a) c = !c; } return c ? 0 : d; };
+  let low = 1, high = 0, air = 0, wall = 9, near = 9, berth = 9, at = '', n = 0; const lane = R.lanes[1].L, me = lane[Math.floor(lane.length / 3)];
+  for (let i = 0; i < 1500; i++) { // fifty seconds: once round for the quick ones
+    const stands = i >= 750; R.update(1 / 30, i / 30, stands ? me[0] : 1e4, F + 1.6, stands ? me[1] : 1e4, 1); if (i % 5) continue;
+    const g = R.gaps(); for (let k = 0; k < g.length; k += 2) { const a = g[k].gap, b = g[k + 1].gap; low = Math.min(low, a, b); high = Math.max(high, Math.min(a, b)); if (Math.min(a, b) > .012) air++; }
+    const P = R.list.filter(f => f.on); n = P.length; if (stands) { if (i > 900) for (const f of P) berth = Math.min(berth, Math.hypot(f.x - me[0], f.z - me[1])); } if (i % 15) continue;
+    for (const f of P) for (const s of L) { if (f.x < s.b[0] - 1 || f.x > s.b[2] + 1 || f.z < s.b[1] - 1 || f.z > s.b[3] + 1) continue; const d = way(s, f.x, f.z); if (d < wall) { wall = d; at = f.x.toFixed(1) + ',' + f.z.toFixed(1); } }
+    const U = R.units.filter(u => u.who[0].on); for (let a = 0; a < U.length; a++) for (let b = a + 1; b < U.length; b++) for (const f of U[a].who) for (const h of U[b].who) near = Math.min(near, Math.hypot(f.x - h.x, f.z - h.z));
+  }
+  if (low < -.004) bad.push(`a wheel ${(-low * 100).toFixed(1)} cm in the floor`); if (air) bad.push(`both feet in the air ${air} times, up to ${(high * 100).toFixed(1)} cm`); if (wall < .4) bad.push(`somebody ${wall.toFixed(2)} m from a wall or post at ${at}`); if (near < .75) bad.push(`two groups ${near.toFixed(2)} m apart`); if (berth < .6) bad.push(`only ${berth.toFixed(2)} m left for a visitor`);
+  return [!bad.length && n > 30, `${n} skaters: ${bad.join('; ') || `always a skate on the floor, ${wall.toFixed(2)} m from walls and posts, ${near.toFixed(2)} m between groups, ${berth.toFixed(2)} m for whoever stands in the way`}`];
+}
 /** The first library host is blocked for this one, so the world has to come up with the second. */
 /** No grass comes up through a floor. Looks straight down on the lots round the park, measures how high whatever lies there stands above the ground, and asks the rule that plants the blades what would grow at that spot. */
 async function grass(part, of) {
@@ -251,7 +265,7 @@ async function files() {
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
 }
 
-const JOBS = [['start', start], ['seats', seats], ['walls', walls], ['walls', drawn], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['streets', streets], ...[0, 1, 2, 3].map(i => ['grass', grass, i, 4]), ...[0, 1, 2, 3].map(i => ['flat', flat, i, 4]), ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ...[0, 1, 2, 3].map(i => ['heads', heads, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['arcade', arcade], ['whirl', whirl], ['fares', fares], ['talk', talk], ['stroll', stroll, 0], ['stroll', stroll, 1], ...[0, 1, 2].map(i => ['jump', jump, i]), ['voices', voices]];
+const JOBS = [['start', start], ['seats', seats], ['walls', walls], ['walls', drawn], ['reach', reach], ...[0, 1, 2].map(i => ['foot', foot, i, 3]), ['run', pace], ['town', town], ['streets', streets], ...[0, 1, 2, 3].map(i => ['grass', grass, i, 4]), ...[0, 1, 2, 3].map(i => ['flat', flat, i, 4]), ['porch', porch], ...[0, 1, 2, 3].map(i => ['rides', rides, i, 4]), ...[0, 1, 2, 3].map(i => ['heads', heads, i, 4]), ['traffic', traffic, 14.5], ['traffic', traffic, 21.5], ['crowd', crowd], ['cars', cars], ['games', games], ['arcade', arcade], ['skate', skate], ['whirl', whirl], ['fares', fares], ['talk', talk], ['stroll', stroll, 0], ['stroll', stroll, 1], ...[0, 1, 2].map(i => ['jump', jump, i]), ['voices', voices]];
 const want = process.argv.slice(2), todo = JOBS.filter(j => !want.length || want.includes(j[0])); for (const j of todo) if (j[0] === 'voices') j.push(await recorded());
 const server = spawn(process.execPath, [path.join(here, 'serve.mjs'), PORT], { stdio: 'ignore' }), t0 = Date.now(); let failed = 0;
 const run = ([name, fn, ...args]) => new Promise(done => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idora-')), js = `(async()=>JSON.stringify(await (${fn})(${args.map(a => JSON.stringify(a)).join(',')})))()`, p = spawn(process.execPath, [path.join(here, 'shot.mjs'), dir, `http://localhost:${PORT}/index.html?q=${name === 'talk' || name === 'stroll' ? 'best' : 'light'}`, dir, '-', '960', '600'], { env: { ...process.env, ...(name === 'start' ? { BLOCK: '*cdn.jsdelivr.net*', HANG: '*fonts.googleapis.com*' } : name === 'voices' ? { AUDIO: '1' } : {}) } }); let out = '';

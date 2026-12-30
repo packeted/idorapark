@@ -11,9 +11,11 @@ import { HALL_IN, OPEN_Y } from './rink.js';
 import { RNG, lerp, polyArea, walkLine } from './util.js';
 const STEP = .5, SWAY = .12, ROOM = .95, NEAR = 45 * 45, POSED = 70 * 70;
 /** Lanes on either floor: distance from its edge, pace in metres a second, how many go round in it alone or two by two. */
-const OPEN = [[1.9, 2.5, 8], [3.5, 3.2, 8], [5.3, 2.8, 7], [7.3, 3.6, 6], [9.6, 2.9, 5], [12.4, 2.3, 4]], HALL = [[2.8, 2.7, 6], [4.5, 3.3, 5], [6.5, 2.9, 4], [8.9, 2.4, 3]];
+const OPEN = [[1.9, 2.5, 8], [3.5, 3.2, 8], [5.3, 2.8, 7], [7.3, 3.6, 6], [9.6, 2.9, 5], [12.4, 2.3, 4]], HALL = [[2.8, 2.7, 6], [4.5, 3.3, 5], [6.5, 2.9, 4]], INNER = [[8.9, 2.4, 3]];
 /** The way round the open floor: its outline, but past the soft-drinks counter in one sweep. */
 const ROUND = [[523, 986], [500, 1117], [543.5, 1176], [671, 1200], [811.5, 1243.5], [853, 1004], [738, 1018], [700, 1039], [606, 1022]];
+/** The hall without the first m metres of its north end, where the wing's end wall and a short wall under the gable stand in the way. */
+const south = (m) => [0, 1].map(i => [0, 1].map(k => lerp(HALL_IN[i][k], HALL_IN[3 - i][k], m / 74))).concat([HALL_IN[2], HALL_IN[3]]);
 /** Lanes at these distances (rising) from the edge of a floor, each a ring of points STEP apart: x, z, direction, and how sharply it turns to the left. The edge is moved in
  *  a little at a time and smoothed as it goes, so that the lanes stay side by side round every corner. */
 export function lanes(poly, dist) {
@@ -37,14 +39,14 @@ const shade = (n) => new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotat
 export class Skaters {
   constructor(crowd, mul = 1) {
     const { P, r } = crowd; this.floor = P.rinkY; this.crowd = crowd; const all = [], some = (n, r) => { for (let i = 0; i < n; i++) { const f = crowd.one(r.pick(['man', 'woman', 'man', 'woman', 'boy', 'girl']), {}); f.k0 = r(); f.k1 = r(); f.ph = r() * 6; all.push(f); } };
-    const total = [...OPEN, ...HALL].reduce((s, q) => s + Math.round(q[2] * mul), 0), pairs = Math.round(total / 4); some(Math.round(46 * mul), r); const own = crowd.r = RNG(1907); some(Math.max(0, total + pairs - all.length), own); crowd.r = r;
+    const total = [...OPEN, ...HALL, ...INNER].reduce((s, q) => s + Math.round(q[2] * mul), 0), pairs = Math.round(total / 4); some(Math.round(46 * mul), r); const own = crowd.r = RNG(1907); some(Math.max(0, total + pairs - all.length), own); crowd.r = r;
     // two by two: a man and a woman as a rule, or two children; the rest skate alone
     const by = (...k) => { const i = all.findIndex(f => !f.taken && k.includes(f.kind.name)); if (i < 0) return null; all[i].taken = true; return all[i]; }, sets = [];
     for (let i = 0; i < pairs; i++) { const kids = i % 4 === 3, a = by(...kids ? ['girl', 'boy'] : ['woman']), b = by(...kids ? ['girl', 'boy'] : ['man']); if (a && b) sets.push([b, a]); else for (const f of [a, b]) if (f) f.taken = false; } for (const f of all) if (!f.taken) sets.push([f]);
     for (let i = sets.length - 1; i > 0; i--) { const j = own.int(0, i); [sets[i], sets[j]] = [sets[j], sets[i]]; }
-    this.lanes = [[ROUND, OPEN], [HALL_IN, HALL]].flatMap(([poly, list]) => { const L = lanes(poly, list.map(q => q[0])); return list.map(([d, v, n], i) => ({ L: L[i], v, n, d, y: this.floor + (poly === ROUND ? OPEN_Y : 0), sets: [] })); });
+    this.lanes = [[ROUND, OPEN], [south(2.7), HALL], [south(6.2), INNER]].flatMap(([poly, list]) => { const L = lanes(poly, list.map(q => q[0])); return list.map(([d, v, n], i) => ({ L: L[i], v, n, d, y: this.floor + (poly === ROUND ? OPEN_Y : 0), sets: [] })); });
     { let i = 0, left = this.lanes.map(l => Math.round(l.n * mul)); for (const s of sets) { let k = 0; while (left[i] <= 0 && k++ < left.length) i = (i + 1) % left.length; if (left[i] <= 0) break; this.lanes[i].sets.push(s); left[i]--; i = (i + 1) % left.length; } }
-    this.units = this.lanes.flatMap(lane => { const n = lane.sets.length, gap = lane.L.length / n; return lane.sets.map((who, i) => ({ who, lane, at: (i + (who[0].k0 - .5) * .5) * gap, sway: Math.min(1.6, gap * .12), sd: who[0].sd, q: Math.min(...who.map(f => f.q)), dg: 0 })); });
+    this.units = this.lanes.flatMap(lane => { const n = lane.sets.length, gap = lane.L.length / n; return lane.sets.map((who, i) => ({ who, lane, at: (i + (who[0].k0 - .5) * .5) * gap, sway: Math.min(1.6, gap * .12), sd: who[0].sd, q: Math.min(...who.map(f => f.q)), dg: 0, side: 0 })); });
     const used = new Set(); for (const u of this.units) u.who.forEach((f, i) => { used.add(f); f.a[30] = -1; const m = f.kind.name; if (u.who.length > 1) { f.sta = 4 - i; /* he is on her left */ f.off = i ? .34 : -.34; f.hold = [.86 * Math.max(...u.who.map(f => f.s)), .34]; } else { f.sta = m === 'man' ? (f.k1 < .4 ? 1 : 0) : f.k1 > .82 ? 2 : 0; f.off = (f.k1 - .5) * .3; } });
     for (const f of all) if (!used.has(f)) f.on = false; this.list = [...used];
     const m = this.mesh = new THREE.InstancedMesh(skate().build(), crowd.mat, this.list.length * 2); m.name = 'skates'; m.castShadow = m.receiveShadow = true; this.dark = shade(this.list.length * 2); this.dark.name = 'under the skates'; for (const o of [m, this.dark]) { o.count = 0; o.visible = false; o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); crowd.scene.add(o); } this.update(0, 0, 0, 0, 0, 1);
@@ -55,8 +57,8 @@ export class Skaters {
     for (const u of this.units) {
       const on = u.q < lv * 1.1; for (const f of u.who) f.on = on; if (!on) continue; const { L, v } = u.lane, n = L.length; u.at = (u.at + v * dt / STEP) % n;
       const w = (u.at + u.sway * Math.sin(t * .15 + u.sd) + n) % n, i = Math.floor(w), e = w - i, a = L[i % n], b = L[(i + 1) % n], x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e); let dx = lerp(a[2], b[2], e), dz = lerp(a[3], b[3], e); const l = Math.hypot(dx, dz); dx /= l; dz /= l;
-      // round somebody who stands in the way: to the side that is nearer, begun some steps before
-      let go = 0; if (here) { const X = px - x, Z = pz - z, s = X * dx + Z * dz, p = Z * dx - X * dz, r = ROOM + (u.who.length > 1 ? .4 : 0); if (s > -1.6 && s < 5.5 && Math.abs(p) < r) go = p > 0 ? p - r : p + r; } u.dg += (go - u.dg) * Math.min(1, dt * (go ? 3.2 : 1.2));
+      // round somebody who stands in the way, begun some steps before: to the side that is nearer, along the rail always to the inside, and once chosen it stays
+      let go = 0; if (here) { const X = px - x, Z = pz - z, s = X * dx + Z * dz, p = Z * dx - X * dz, r = ROOM + (u.who.length > 1 ? .4 : 0); if (s > -1.6 && s < 5.5 && Math.abs(p) < r + (u.side ? .3 : 0)) { u.side ||= p > 0 || u.lane.d < 3 ? -1 : 1; go = p + u.side * r; } else u.side = 0; } u.dg += (go - u.dg) * Math.min(1, dt * (go ? 3.2 : 1.2));
       const first = u.who[0], rate = v * 1.25 / Math.sqrt(first.s), R = Math.atan2(-dx, -dz), turn = Math.atan(v * v * lerp(a[4], b[4], e) / 9.81); first.ph += dt * rate; const ph = first.ph, off = SWAY * Math.sin(ph) + u.dg, h = R - Math.atan(SWAY * rate / v * Math.cos(ph));
       for (const f of u.who) {
         const o = off + f.off; f.x = x - dz * o; f.z = z + dx * o; f.r = h; const D = (f.x - px) ** 2 + (f.z - pz) ** 2; f.ph = ph; if (D < POSED || !f.foot) f.up = Pose.skate(f, ph, .05 * Math.cos(ph) - turn * .6); f.fl = u.lane.y; f.y = f.fl + f.up * f.s; Figures.stand(f); if (D < NEAR) k = this.shoe(f, M, k);
