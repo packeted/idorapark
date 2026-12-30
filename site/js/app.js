@@ -90,5 +90,6 @@ export class App {
     this.town.tick(t); this.trees.update(cam, all); this.ground.uCam.value.copy(cam.position); const am = 6 * lerp(.04, 1, clamp((this.sky.elev + 6) / 14)); Wires.amb.value.set(am, am, am); if (this.animals.gu) this.animals.gu.amb.value?.setScalar?.(am * .84);
     if (dt || all) { this.rides.update(dt, t); this.transit.update(dt, t, cam); this.crowd.update(dt, t, cam, h, this.music); this.fares.update(dt, t, cam, this.crowd.level); this.games.update(dt, t, cam, h, this.crowd.level, exposureAt(this.sky.elev) * this.expo); this.whirl.update(dt, t, cam, h, this.crowd.level); this.traffic.update(dt, t, cam, h, this.crowd.level); this.animals.update(dt, t, cam, h); }
   }
-  draw(all) { this.figs.flush(this.cam, this.q.near, this.q.mid); this.sun.update(this.cam, all); this.post.exposure = exposureAt(this.sky.elev) * this.expo; this.r.info.reset(); this.post.render(this.scene, this.cam, this.t); }
+  /** view, where there is one, draws something else instead: what the visitor sees with his eyes to a picture machine. */
+  draw(all) { if (this.view?.()) return; this.figs.flush(this.cam, this.q.near, this.q.mid); this.sun.update(this.cam, all); this.post.exposure = exposureAt(this.sky.elev) * this.expo; this.r.info.reset(); this.post.render(this.scene, this.cam, this.t); }
 }

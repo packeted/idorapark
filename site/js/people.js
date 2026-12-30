@@ -59,7 +59,7 @@ vec3 unp(float c){return vec3(floor(c/65536.),mod(floor(c/256.),256.),mod(c,256.
 #define RZ(o,a) {float a_=a;p=rZ(p-o,a_)+o;n=rZ(n,a_);}
 void place(vec3 p,vec3 n){gP=vec3(dot(iA0,vec4(p,1.)),dot(iA1,vec4(p,1.)),dot(iA2,vec4(p,1.)));gN=normalize(vec3(dot(iA0.xyz,n),dot(iA1.xyz,n),dot(iA2.xyz,n)));}
 `;
-const HUMAN = COMMON + /* glsl */`
+export const HUMAN = COMMON + /* glsl */`
 #define OUT ${OUT}
 #define TOE ${TOE}
 void pose(vec3 p,vec3 n){ float lb=floor(aL.z+.5),y0=p.y; bool up=lb<3.5||lb>9.5; float o=iP4.z>0.&&iP4.z<.5?iP4.z*2.5:0.; bool sk=iP4.z<-.5; // o: knees apart, astride a horse; sk: on roller skates, soles level, the leg that pushes off turned out
