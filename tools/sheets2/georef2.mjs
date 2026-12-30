@@ -1,7 +1,7 @@
 // Place the new sheets on the old ones.  node georef2.mjs <snap.json> <georef.json(old)> <out.json>
 // One similarity per sheet; the 18 old sheets and their corners do not move.
 import fs from 'node:fs';
-const [,, sn, gf, out] = process.argv, PX = .2032, O = [790*PX, 730*PX], S = JSON.parse(fs.readFileSync(sn)), G = JSON.parse(fs.readFileSync(gf)), W = JSON.parse(fs.readFileSync(new URL('../survey/idora-park/tools/corners.json', import.meta.url)));
+const [,, sn, gf, out] = process.argv, PX = .2032, O = [790*PX, 730*PX], S = JSON.parse(fs.readFileSync(sn)), G = JSON.parse(fs.readFileSync(gf)), W = JSON.parse(fs.readFileSync(new URL('../corners.json', import.meta.url)));
 const oldAt = (s, [x, y]) => { const t = G.T[s]; return [t.a*x-t.b*y+t.tx-O[0], t.b*x+t.a*y+t.ty-O[1]]; };
 const W0 = { ...W }; for (const k of ['Te52.NW','Sh52.NE','Sh52.NW']) delete W[k]; // sheet 303 ended just before 52nd Street: sheet 309 shows these corners
 for (const [k, s, p] of [['GrLn.SE', 291, [402,85.2]], ['GrLn.NE', 291, [402,63.6]], ['LnE.S', 291, [1150,108.4]]]) W[k] = oldAt(s, p);

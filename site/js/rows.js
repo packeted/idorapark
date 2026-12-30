@@ -1,4 +1,4 @@
-// Shops, works and yards on the second set of survey sheets. Written by idora-park/tools/sheets2/rows.mjs from rows.txt.mjs: change them there. The format is that of SHOPS in stores.js;
+// Shops, works and yards on the second set of survey sheets. Written by tools/sheets2/rows.mjs from rows.txt.mjs: change them there. The format is that of SHOPS in stores.js;
 // e: walls from the fifth on, by number. o: open sides, gb: gable roof with its ridge along x or z, up: feet above ground on posts, over: awning over the walk.
 export const ROWS = {
   '-1024.61,-956.41': [{p:[[-2.88,6.51],[2.88,6.51],[2.88,-6.51],[-1.57,-6.51],[-1.57,-.76],[-2.88,-.76]],h:24,n:2,f:{s:[[-2.88,2.88,1634]]}}, {a:[-10.05,-9.54,-2.88,6.51],h:24,n:2,x:1,f:{s:[[-10.05,-2.88,1636,'JACOB MUELLER','MEATS']]}}, {a:[-1.57,-9.34,1.46,-6.51],h:9,x:1}],

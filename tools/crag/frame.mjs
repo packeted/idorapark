@@ -1,7 +1,7 @@
 // The Mountain Slide's own frame and the camera of the 1912 photograph (js/views.js, "midway"): which place in the park a point of the picture shows, and the other way round.
 // The picture is reckoned at 1914 x 1558 points. Frame [u, w, h]: u to the right, w toward the photographer, h up from the ground at CC.
-import { readFileSync } from 'node:fs'; import { project, ray, ground } from '../../workbench/dev/solve.js'; import { World } from '../../../public/idora-park/js/world.js';
-const JS = new URL('../../../public/idora-park/js/', import.meta.url); export const W = new World(JSON.parse(readFileSync(new URL('../data/town.json', JS))));
+import { readFileSync } from 'node:fs'; import { project, ray, ground } from '../../workbench/dev/solve.js'; import { World } from '../../site/js/world.js';
+const JS = new URL('../../site/js/', import.meta.url); export const W = new World(JSON.parse(readFileSync(new URL('../data/town.json', JS))));
 export const q = [-108.81, 5.93, -215.74, 1.1216, -.0675, -.0011, 2223.1], w = 1914, h = 1558, gr = (x, z) => W.terr(x, z) + .15;
 /** Picture place of a world point given as x, height above ground, z. */
 export const P = (x, y, z) => project(q, [x, gr(x, z) + y, z], w, h);

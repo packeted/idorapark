@@ -1,5 +1,5 @@
 // Which traced buildings may really be several? Cluster their main rectangles; draw candidates large with the rectangles in red.
-import fs from 'node:fs'; import path from 'node:path'; const { readBMP, writePNG } = await import(path.resolve('../survey/idora-park/tools/img.mjs')); const J = f => JSON.parse(fs.readFileSync(f));
+import fs from 'node:fs'; const { readBMP, writePNG } = await import('../img.mjs'); const J = f => JSON.parse(fs.readFileSync(f));
 const N = J('raw-new.json').filter(b => !b.old), out = [], C = new Map(J('ct/codes.json').map(c => [c.slice(0,3).join(), c[3]]));
 for (const b of N) { const big = b.r.map((r, i) => ({ r, i, a: (r[2]-r[0])*(r[3]-r[1]) })).filter(q => q.a > 38); if (!big.length) continue; const m = big.map((q, i) => i), f = i => m[i] === i ? i : (m[i] = f(m[i]));
   for (let i = 0; i < big.length; i++) for (let j = i+1; j < big.length; j++) { const a = big[i].r, c = big[j].r, u = Math.min(a[2], c[2])-Math.max(a[0], c[0]), v = Math.min(a[3], c[3])-Math.max(a[1], c[1]); if (u > -.7 && v > -.7 && Math.max(u, v) > 3.4) m[f(i)] = f(j); }

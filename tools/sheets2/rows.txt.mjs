@@ -4,6 +4,7 @@
 //         h: height in feet, n: storeys, x: 1 shingled, m: material, o: 1 open shed on posts, sky: skylights, tank: [x, y, feet]
 //         o: open sides (compass letters, or f r k l for an outline), g: gable roof with the ridge across ('h') or down ('v') the sheet, up: feet above ground on posts, over: 1 awning over the walk,
 //         hs: a dwelling of that code, stack: [x, y, feet], glass: 1 greenhouse, pile: 1 stacked lumber, coal: 1
+//         fit: metres added to left, back, right and front in the model only, where two walls would otherwise lie in one plane
 //   options  t: [cx, cy, degrees]: all positions are read in a grid turned about that point (gridr.mjs)
 //   walls of an a-part by compass letter N E S W; walls of a p-part by order: f r k l s5 s6
 //   s: shops [from, to, number, name, trade, more], d: doors [at, number], b: bays, w: windows; positions are x along a wall that runs across the sheet, else y
@@ -286,7 +287,7 @@ export const ROWS = [
     { a: [400, 585, 465, 670], h: 24, n: 2, m: 'brick', E: { s: [[585, 670, 534, 'PACIFIC GAS & ELECTRIC CO.', '', HALL]] } },
     { a: [349.5, 508, 465, 585], h: 20, m: 'brick', sky: [[377, 528], [407.5, 528], [439, 528], [377, 566], [407.5, 566], [439, 566]], E: { s: [[508, 569, 532, '', '', HALL]] }, W: { w: [524, 547, 570] } },
     { a: [363.5, 585, 400, 641], h: 20, m: 'brick', W: { w: [598, 614, 630] } },
-    { a: [449, 569, 465, 585], h: 30, m: 'brick', E: { q: 1 } },
+    { a: [449, 569, 465, 585], h: 30, m: 'brick', E: { q: 1 }, fit: [-.07, 0, 0, .07] },
     { a: [350, 585, 363.5, 596.5], h: 12, m: 'iron' }]],
   [309, 'E', [
     { a: [318, 549.5, 334, 568], h: 10, m: 'iron' }]],

@@ -1,6 +1,6 @@
 // Across Telegraph Avenue from the gate: the flats with the drugstore, the billboards beside them and the electric-sign makers' iron shop.
 // All three stand on the right-hand side of the entrance photograph of 1912. Its camera is known to a few centimetres, and the survey's outline of the
-// flats laid into the picture fits it to a third of a pixel, so every size here is read off the picture (the camera is in idora-park/tools/gatecam.mjs).
+// flats laid into the picture fits it to a third of a pixel, so every size here is read off the picture (the camera is in tools/gatecam.mjs).
 // What the picture hides, the backs and the north sides, follows the survey. x runs along the street to the south, z toward it; the front wall is z = 0.
 import { L } from './mat.js';
 import { win, door, chimney } from './houses.js';

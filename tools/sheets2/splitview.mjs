@@ -1,5 +1,5 @@
 // node splitview.mjs out.png sheet:x:y … – merged tracings, large, with their rectangles numbered and their sheet pixels listed
-import fs from 'node:fs'; import path from 'node:path'; const { readBMP, writePNG } = await import(path.resolve('../survey/idora-park/tools/img.mjs')); const J = f => JSON.parse(fs.readFileSync(f));
+import fs from 'node:fs'; const { readBMP, writePNG } = await import('../img.mjs'); const J = f => JSON.parse(fs.readFileSync(f));
 const [,, out, ...sel] = process.argv, N = J('raw-new.json'), T = J('new.json').T, GL = {0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],3:[7,1,3,1,7],4:[5,5,7,1,1],5:[7,4,7,1,7],6:[7,4,7,5,7],7:[7,1,2,2,2],8:[7,5,7,5,7],9:[7,5,7,1,7]};
 const cols = Math.min(3, sel.length), S = 620, H = Math.ceil(sel.length / cols) * S, W = cols * S, rgb = Buffer.alloc(W * H * 3, 40), cache = {}, im = s => cache[s] ??= readBMP(`../ref/sheets/${s.replace(/[NSIL]$/, '')}.bmp`);
 sel.forEach((q, n) => { const [s, x, y] = q.split(':'), b = N.filter(b => String(b.sheet) === s).sort((a, c) => Math.hypot(a.sx - x, a.sy - y) - Math.hypot(c.sx - x, c.sy - y))[0], t = T[s], mm = Math.hypot(t.a, t.b), ang = b.a - Math.atan2(t.b, t.a), m = im(s), X = (n % cols) * S, Y = ((n / cols) | 0) * S, dim = Math.max(...b.r.map(r => Math.max(Math.hypot(r[0], r[1]), Math.hypot(r[2], r[3])))) / mm * 2, win = Math.max(80, dim * 1.12), z = (S - 4) / win;

@@ -1,4 +1,4 @@
-# Writes public/idora-park/js/crag.js from grid.json (see faces.mjs). The module's code stands below; change it here, not there.
+# Writes site/js/crag.js from grid.json (see faces.mjs). The module's code stands below; change it here, not there.
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 import json
@@ -48,4 +48,4 @@ export function crag(g, upper, { paint, back, mouth }) {
 body = '''/** The picture with the finest relief and the paint; the park does without it if it cannot be had. */
 export const face = () => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'img/crag.jpg'; });
 ''' + body
-open(os.path.join(HERE,'../../../public/idora-park/js/crag.js'),'w').write(head+part('ABOVE',g['U'])+part('BELOW',g['L'])+body)
+open(os.path.join(HERE,'../../site/js/crag.js'),'w').write(head+part('ABOVE',g['U'])+part('BELOW',g['L'])+body)

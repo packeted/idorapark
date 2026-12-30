@@ -1,0 +1,13 @@
+{
+  "name": "idora-park",
+  "version": "1.0.0",
+  "description": "Idora Park in Oakland, California, in July 1912: a 3D world to walk through",
+  "homepage": "https://bushrod.org/idora-park/",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "check": "node tools/check.mjs"
+  }
+}

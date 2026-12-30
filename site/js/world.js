@@ -3,7 +3,7 @@ import { clamp, lerp, smooth, inPoly, polyArea, polyCenter, polyDist, segDist, s
 export const RAISE = .15, WALK = 3.66;            // sidewalks stand 6 inches up and run 12 feet deep
 export const NEAR = [-1400, -1120, 960, 880];     // the ground modelled in detail
 const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-/** The streets: name, width from lot line to lot line, middle line. They run midway between the surveyed block corners (idora-park/tools/sheets2/streets.mjs); where only one side is on the sheets, half a street's width off that side. rail: car tracks in the roadway; rr: a railroad shares the street. Two pieces of one name are one street with a jog in it. */
+/** The streets: name, width from lot line to lot line, middle line. They run midway between the surveyed block corners (tools/sheets2/streets.mjs); where only one side is on the sheets, half a street's width off that side. rail: car tracks in the roadway; rr: a railroad shares the street. Two pieces of one name are one street with a jog in it. */
 export const STREETS = {
   shattuck: { name: 'Shattuck Avenue', w: 22, rail: 1, p: [[-262.5, -1400], [-268, -1110], [-269, -1002], [-270.3, -920], [-271.2, -830], [-272, -745], [-273, -590], [-275, -450], [-276.6, -340], [-277.8, -230], [-278, -80], [-279.5, 8], [-281, 130], [-282.5, 225], [-283.6, 303], [-287, 470], [-290, 640], [-296, 900]] },
   telegraph: { name: 'Telegraph Avenue', w: 30.5, rail: 1, p: [[285, -1400], [219, -1110], [199, -1024], [165, -880], [146.5, -799], [127.5, -717], [109.5, -637], [90, -548], [72, -466], [52.8, -385], [42.4, -341], [6, -188], [-29.6, -37], [-50, 57], [-78, 180], [-105, 296], [-128.5, 402], [-171.7, 524.6], [-198, 601], [-232, 700], [-262, 790], [-284, 855]] },

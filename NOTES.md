@@ -1,20 +1,18 @@
 # Idora Park, Wednesday, July 17, 1912: how the world is put together
 
-The park is served at <https://bushrod.org/idora-park/>. It lives in two folders:
+The park is served at <https://bushrod.org/idora-park/>.
 
-- `public/idora-park/` is the whole thing: plain ES modules that Astro copies as they are, no build step. `boot.js` fetches
-  three.js r170 from one public CDN, or from a second if that one fails or takes more than six seconds. New modules go in the
-  preload list in `index.html`, and new names from three.js in `js/three.js`. `sources/` is the page that lists every source.
-- `idora-park/` (here) holds what visitors don't get: these notes, the tools, and a workbench.
+- `site/` is the whole thing: plain ES modules, no build step. `boot.js` fetches three.js r170 from one public CDN, or from a
+  second if that one fails or takes more than six seconds. New modules go in the preload list in `index.html`, and new names
+  from three.js in `js/three.js`. `sources/` is the page that lists every source.
+- `tools/` and `workbench/` hold what visitors don't get: the scripts that drew the ground plan from the survey, the voices,
+  the checks, and a page without the interface for trying things out.
 
-To run it, from the top of the repository:
+To run it, from the top of the repository (Node.js 22 or newer, nothing to install):
 
-    node idora-park/tools/serve.mjs          # http://localhost:8123/
+    npm start          # http://localhost:8123/
 
-`npm run dev` has it too, but only at `/idora-park/index.html`: Astro's dev server doesn't look for an index file in
-`public/`. The built site does, so `/idora-park/` works there and in `npm run preview`.
-
-File names below are in `public/idora-park/js/` unless they say otherwise.
+File names below are in `site/js/` unless they say otherwise.
 
 World units are metres. x = east on the survey sheet, z = south, y = up. The origin is
 sheet 293, 25% pixel (1490,1730), just south-east of the park; the park's middle is about (-142,-203).
@@ -24,16 +22,16 @@ sheet 293, 25% pixel (1490,1730), just south-east of the park; the park's middle
 - Buildings, blocks, tracks, creek, ground levels: Sanborn Fire Insurance Map, Oakland, vol. 3, 1911
   (Library of Congress, item sanborn00727_007), sheets 253-260, 271-278, 281, 289-296, 301-307, 309-313, 332, 335.
   A few houses that were new in 1912, and the church, from the edition of 1950 (sanborn00727_017).
-- Looks: photographs and postcards of 1905-1915. Seven are reproduced in `public/idora-park/photos/`. Six are public
+- Looks: photographs and postcards of 1905-1915. Seven are reproduced in `site/photos/`. Six are public
   domain. The seventh, `house.jpg` (5965 Shattuck), is from a private copy, photographer unknown; the site's owner agreed to
   its use here in December 2026.
 - Who lived at 5965 Shattuck, and who kept which shop: Oakland city directories of 1908-1921 (Internet Archive).
 - What people talk about: the San Francisco Call of July 17, 1912, and a few histories. The notes in `lines.js` name them.
 - Every place has a card in `guide.js` that says what is documented about it and what is not, with its sources.
-- `public/idora-park/sources/index.html` lists them all for visitors. A new source belongs there too. The Library of Congress,
+- `site/sources/index.html` lists them all for visitors. A new source belongs there too. The Library of Congress,
   the California Digital Newspaper Collection and the Historical Marker Database turn scripts away, so check those links in a browser.
 
-## Digitizing (idora-park/tools/)
+## Digitizing (`tools/`)
 1. `grid.mjs`: pixel grid over a sheet, corners read by eye into `sheets.mjs`
 2. `georef.mjs`: one similarity transform per sheet, solved together (rms 0.27 to 1.23 m)
 3. `extract.mjs`: colour to material, footprints broken into rectangles
@@ -42,9 +40,17 @@ sheet 293, 25% pixel (1490,1730), just south-east of the park; the park's middle
 
 `sheets2/` did the same for 21 sheets farther out: `georef2.mjs` places them on the first 18, `read.mjs` has the block corners, `merge.mjs`
 joins the traced buildings, `hand.mjs` holds what was read by eye (churches, tanks, ground levels, car lines, corrections), `rows.txt.mjs` the
-rows of shops. `build.mjs` adds all that to the first plan and writes `public/idora-park/data/town.json`; it takes the first plan's
-`town.json` as input (commit `d1e4dd8` has it). `mapsvg.mjs` draws the map that visitors see. Berkeley north of Alcatraz Avenue and the
+rows of shops. `build.mjs` adds all that to the first plan and writes `site/data/town.json`; it takes the first plan's
+`town.json` as input, which is in an older commit:
+
+    git show 9fd557c:public/idora-park/data/town.json > first.json
+    node tools/sheets2/build.mjs first.json site/data
+
+`mapsvg.mjs` draws the map that visitors see. Berkeley north of Alcatraz Avenue and the
 streets east of Hillegass Avenue are on no sheet used here, so the town there is made up.
+
+The scripts that look at the scans want them as BMP files at a quarter of their size in `../ref/sheets/`, seen from the folder they are run
+in, and they leave their results in that folder. Neither the scans nor those results are in this repository.
 
 To correct a building, use the tables in `hand.mjs` and run `build.mjs` again: `REDO` replaces parts of a traced record, `LATER` adds new ones at
 the very end, `TMOVE` shifts a water tower. Don't insert or reorder records, and don't change a record's `x` and `z`: colors and details are
@@ -65,7 +71,7 @@ surveyed (on the 1911 sheets), photographed (looks taken from a period picture),
 Conjectural blocks carry `guess:1` in town.json.
 
 Judgements worth knowing about:
-- **Photographs.** `idora-park/workbench/dev/solve.js` finds the camera behind five of the photographs from points measured in both
+- **Photographs.** `workbench/dev/solve.js` finds the camera behind five of the photographs from points measured in both
   picture and survey (rms 7.5 px of 1914 for the panorama). `views.js` holds the results. The same tool finds the cameras of the tinted
   postcards. The midway camera was solved a second time, because the first answer rested on things close by and put the far side of Shattuck
   Avenue in the wrong place. It now rests on eighteen points on both sides of the avenue, among them the row of cottages at 58th Street and
@@ -298,12 +304,12 @@ Judgements worth knowing about:
   is still the brake, in flight it climbs, and on the tour it goes on to the next picture.
 
 ## Voices
-`idora-park/tools/voices/` records them with Kokoro-82M, an open speech model (Apache 2.0) that runs in Chrome on this computer.
+`tools/voices/` records them with Kokoro-82M, an open speech model (Apache 2.0) that runs in Chrome on this computer.
 `cast.js` has the 32 voices, who speaks in which conversation, and the words the model says wrong. After a change in `lines.js` or
 `cast.js`:
 
-    node idora-park/tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything (7 minutes)
-    node idora-park/tools/voices/record.mjs <kit> crowd             # the murmur, mixed from all of them
+    node tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything (7 minutes)
+    node tools/voices/record.mjs <kit> crowd             # the murmur, mixed from all of them
 
 The kit is about 380 MB and isn't in this repository; the first lines of `record.mjs` say what belongs in it and where it comes from.
 `takes.json` keeps a fingerprint of the words each recording was made from, so `check.mjs voices` notices when one is out of date.
@@ -315,8 +321,8 @@ clock lowers that if it can't keep up. `COMPARES` in `mat.js` asks the graphics 
 depths. Apple's iPhone simulator can't, and drew everything in shade, so in that case the shader does the comparing.
 
 ## Checking changes
-`node idora-park/tools/check.mjs` runs the world in headless Chrome (it needs Google Chrome installed at its usual place on a Mac)
-and takes a few minutes; with names it runs only those (`check.mjs town grass`). It looks for walls you can walk through and floors you can fall through, walks straight at every drawn wall, walks the visitor
+`npm run check` runs the world in headless Chrome (it needs Google Chrome installed at its usual place on a Mac)
+and takes a few minutes; with names it runs only those (`npm run check town grass`). It looks for walls you can walk through and floors you can fall through, walks straight at every drawn wall, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
 passengers for several simulated minutes. It measures the room around every rider's head, and keeps the people on the sidewalks out of
 walls, trunks and poles, and looks straight down on the streets around the park for grass that would come up through a walk or a floor. `flat` looks for
@@ -326,15 +332,16 @@ to hear the stops called, take a stroll through the park to see that whatever is
 `jump` presses Space and taps in every situation, jumps at everything low, everything tall and every vehicle, and works out all that jumping
 brings within reach: each spot needs a way back, and none may be on a track. Its tools are in `workbench/dev/jump.js`.
 
-`dev.html` is the workbench, without the interface (`idora-park/workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
-`BENCH(n)` times frames, `PH(id)` lines up a photograph. `idora-park/tools/shot.mjs` drives either page in headless Chrome:
+`dev.html` is the workbench, without the interface (in `workbench/`): `V(hour,x,y,z,lookX,lookY,lookZ)` places the camera,
+`BENCH(n)` times frames, `PH(id)` lines up a photograph. `tools/shot.mjs` drives either page in headless Chrome:
 
     echo '[{"eval":"V(14.5,3.5,1.66,-196,-14,2.6,-180)","wait":300,"shot":"gate"}]' |
-      node idora-park/tools/shot.mjs /tmp/profile http://localhost:8123/dev.html idora-park/shots - 1600 900
+      node tools/shot.mjs /tmp/profile http://localhost:8123/dev.html shots - 1600 900
 
 `TOUCH=1` emulates a phone, `AUDIO=1` lets sound start without a click, `BLOCK='*cdn.jsdelivr.net*'` makes requests fail
 and `HANG=` with the same pattern leaves them unanswered. Add `?q=light|good|best` to fix the tier.
 
 ## Putting it online
-It goes out with the rest of the site: a push to `main` builds and deploys everything. `idora.bushrod.org` only sends people
-here (`workers/idora-redirect/`). `public/idora-park/img/share.jpg` is the picture shown when someone shares the link.
+Visitors still get the copy in bushrod.org's own repository, so a change made here goes live only once it is copied there.
+`idora.bushrod.org` sends people on to `bushrod.org/idora-park/`. `site/img/share.jpg` is the picture shown when someone shares
+the link.

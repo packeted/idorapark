@@ -1,5 +1,5 @@
 // The front of the Mountain Slide as two surfaces, above and below the chute: outline, depth, relief, tone
-// Run in an empty folder:  sips -s format bmp -z 1558 1914 <repo>/public/idora-park/photos/midway.jpg --out midway.bmp ; node faces.mjs ; python3 write.py
+// Run in an empty folder:  sips -s format bmp -z 1558 1914 <repo>/site/photos/midway.jpg --out midway.bmp ; node faces.mjs ; python3 write.py
 // It writes grid.json (the two surfaces) and face.png (the finest relief and the paint); write.py makes js/crag.js of the first; save the second as img/crag.jpg.
 import fs from 'node:fs'; import { writePNG } from '../img.mjs'; import * as K from './relief.mjs'; import { P, gr, uw, xz, y0, NET, PT, px as npx, fit } from './frame.mjs';
 const { X0, Y0, W, H, lum, fill, blur, mblur, raster, relief, shade, save, place } = K, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };

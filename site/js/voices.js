@@ -1,4 +1,4 @@
-// What people say, out loud. The recordings are made with a speech model (idora-park/tools/voices): one for each conversation,
+// What people say, out loud. The recordings are made with a speech model (tools/voices): one for each conversation,
 // for each attendant and for the conductor. A recording is fetched when it is about to be needed, and each line plays at its speaker's head.
 import { SPOKEN } from './spoken.js';
 /** Metres: how near a voice is at its full loudness, and how quickly it falls off. */

@@ -1,5 +1,5 @@
 // Contact sheets of the new buildings, for reading storey counts and uses by eye.  node contact2.mjs <sheetsDir> <raw-new.json> <outDir> [minArea maxArea]
-import fs from 'node:fs'; import path from 'node:path'; const { readBMP, writePNG } = await import(path.resolve('../survey/idora-park/tools/img.mjs'));
+import fs from 'node:fs'; const { readBMP, writePNG } = await import('../img.mjs');
 const [,, dir, rawF, outDir, lo = 45, hi = 1e9, cols = 11] = process.argv, all = JSON.parse(fs.readFileSync(rawF)), C = +cols, R = +cols, CELL = Math.floor(1870 / C);
 const list = all.filter(b => !b.old && b.area > +lo && b.area <= +hi).sort((a, b) => a.sheet < b.sheet ? -1 : a.sheet > b.sheet ? 1 : (Math.round(a.sy/60)-Math.round(b.sy/60)) || a.sx-b.sx);
 const GL = {0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],3:[7,1,3,1,7],4:[5,5,7,1,1],5:[7,4,7,1,7],6:[7,4,7,5,7],7:[7,1,2,2,2],8:[7,5,7,5,7],9:[7,5,7,1,7]}, cache = {}, im = s => cache[s] ??= readBMP(`${dir}/${s.replace(/[NSIL]$/, '')}.bmp`);

@@ -1,10 +1,10 @@
 import fs from 'node:fs'; import { B2, GONE } from './blocks.mjs'; const [,, gf, sn, out] = process.argv;
-const { T, C, W } = JSON.parse(fs.readFileSync(gf)), S = JSON.parse(fs.readFileSync(sn)), G = JSON.parse(fs.readFileSync('../survey/idora-park/tools/georef.json')), PX = .2032, O = [790*PX, 730*PX];
+const { T, C, W } = JSON.parse(fs.readFileSync(gf)), S = JSON.parse(fs.readFileSync(sn)), G = JSON.parse(fs.readFileSync(new URL('../georef.json', import.meta.url))), PX = .2032, O = [790*PX, 730*PX];
 const at = (s, [x, y]) => { const t = T[s] || G.T[s]; return [t.a*x-t.b*y+t.tx-O[0], t.b*x+t.a*y+t.ty-O[1]]; };
 const X = { ...W, ...C, DoLn: at(291, [1351,107]), 'LnE.N': at(291, [1150,85.2]) };
 const vtx = r => { let m; if (r[0] === 'x' && r[1] === ':') { const [a, b, c, d] = r.slice(2).split(',').map(q => vtx(q)[0]), u = [b[0]-a[0], b[1]-a[1]], v = [d[0]-c[0], d[1]-c[1]], k = u[0]*v[1]-u[1]*v[0], t = ((c[0]-a[0])*v[1]-(c[1]-a[1])*v[0])/k; return [[a[0]+u[0]*t, a[1]+u[1]*t]]; } if (m = r.match(/^(\w+)@([\d.]+),([\d.]+)$/)) return [at(m[1], [+m[2], +m[3]])]; if (m = r.match(/^(\w+):(\w+)\/(\*|\d+)$/)) { const q = S[m[1]][m[2]]; if (!q) throw new Error(r); const f = v => v.n !== '.' && X[v.n] ? X[v.n] : at(m[1], v.p); return m[3] === '*' ? q.map(f) : [f(q[+m[3]])]; } if (X[r]) return [X[r]]; for (const s in S) for (const b in S[s]) for (const v of S[s][b]) if (v.n === r) return [at(s, v.p)]; throw new Error('no corner '+r); };
 export const N = {}; for (const k in B2) N[k] = B2[k].split(' ').flatMap(vtx);
-const old = JSON.parse(fs.readFileSync('../survey/public/idora-park/data/town.json')).filter(o => o.kind === 'block'), all = {}; for (const o of old) if (!o.guess && !GONE.includes(o.id)) all[o.id] = o.p; const was = new Set(Object.keys(all)); for (const k in N) all[k] = N[k];
+const old = JSON.parse(fs.readFileSync(new URL('../../site/data/town.json', import.meta.url))).filter(o => o.kind === 'block'), all = {}; for (const o of old) if (!o.guess && !GONE.includes(o.id)) all[o.id] = o.p; const was = new Set(Object.keys(all)); for (const k in N) all[k] = N[k];
 const inside = (p, q) => { let c = false; for (let i = 0, j = q.length-1; i < q.length; j = i++) { const [a, b] = q[i], [d, e] = q[j]; if ((b > p[1]) !== (e > p[1]) && p[0] < (d-a)*(p[1]-b)/(e-b)+a) c = !c; } return c; };
 // overlaps between blocks, and self-crossing outlines
 const seg = (a, b, c, d) => { const o = (p, q, r) => (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]); return o(a,b,c)*o(a,b,d) < -1e-9 && o(c,d,a)*o(c,d,b) < -1e-9; };

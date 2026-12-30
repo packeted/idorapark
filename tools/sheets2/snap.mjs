@@ -1,7 +1,7 @@
 // Fit every block edge to the ink of its property line.  node snap.mjs <readings> <sheetsDir> <out.json> [overlayDir] [sheet ...]
 import fs from 'node:fs'; import path from 'node:path';
 const [,, rd, dir, outF, ov, ...only] = process.argv;
-const { readBMP, writePNG } = await import(path.resolve('../survey/idora-park/tools/img.mjs')); const { RD } = await import(path.resolve(rd));
+const { readBMP, writePNG } = await import('../img.mjs'); const { RD } = await import(path.resolve(rd));
 const K = .78, R = 16, old = fs.existsSync(outF) ? JSON.parse(fs.readFileSync(outF)) : {}, res = only.length ? old : {};
 const F = ['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
 for (const s of Object.keys(RD)) { if (only.length && !only.includes(s)) continue;

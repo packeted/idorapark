@@ -1,6 +1,6 @@
 // Everything that is recorded, and who says it. A name is a conversation, a few words in passing (by-hungry), an attendant's call (call-fig8; call-lunch-m and -w for a
 // man and a woman), the conductor's stops, or the company on the Social Whirl (whirl-gale, and whirl-cries for all it shouts).
-import { createHash } from 'node:crypto'; import { CAST, CALLERS, CONDUCTOR, COMPANY } from './cast.js'; import { TALKS, PASSING, CALLS, STREETS, WHIRL, CRIES, PENNY } from '../../../public/idora-park/js/lines.js';
+import { createHash } from 'node:crypto'; import { CAST, CALLERS, CONDUCTOR, COMPANY } from './cast.js'; import { TALKS, PASSING, CALLS, STREETS, WHIRL, CRIES, PENNY } from '../../site/js/lines.js';
 export const list = () => {
   const o = {}, T = { ...TALKS, ...PENNY, ...Object.fromEntries(Object.entries(PASSING).map(([k, t]) => ['by-' + k, t])) }; for (const id in T) { const who = {}, c = CAST[id]; let n = 0; o[id] = T[id].l.map(l => ({ text: l.slice(2), who: who[l[0]] ??= c?.[n++] })); }
   for (const k in CALLS) CALLERS[k].forEach((who, i) => { o['call-' + k + (CALLERS[k].length > 1 ? '-' + 'mw'[i] : '')] = CALLS[k].map(text => ({ text, who, call: 1, pace: .95 })); });

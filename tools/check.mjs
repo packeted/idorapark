@@ -1,5 +1,5 @@
-// Runs the world in headless Chrome and checks that it still holds together. About 45 seconds.
-//   node idora-park/tools/check.mjs [name ...]      names: files start seats walls reach foot run town streets grass flat porch rides heads traffic crowd fares talk stroll voices cars games arcade whirl jump
+// Runs the world in headless Chrome and checks that it still holds together. All of it takes two to three minutes.
+//   node tools/check.mjs [name ...]      names: files start seats walls reach foot run town streets grass flat porch rides heads traffic crowd fares talk stroll voices cars games arcade whirl jump
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = 8190 + process.pid % 600, SIDE = 5;
 
@@ -123,7 +123,7 @@ function stroll(part) {
 }
 /** Everything that is said has its recording, made from today's words: the part that needs no browser. */
 async function recorded() {
-  const { list, stamp } = await import('./voices/list.mjs'), { SPOKEN } = await import('../../public/idora-park/js/spoken.js'), all = list(), made = JSON.parse(fs.readFileSync(path.join(here, 'voices/takes.json'))), dir = path.join(here, '../../public/idora-park/voices'), bad = [];
+  const { list, stamp } = await import('./voices/list.mjs'), { SPOKEN } = await import('../site/js/spoken.js'), all = list(), made = JSON.parse(fs.readFileSync(path.join(here, 'voices/takes.json'))), dir = path.join(here, '../site/voices'), bad = [];
   for (const k in all) { if (all[k].some(l => !l.who)) bad.push(`${k} has a part without a voice`); if (!SPOKEN[k]) bad.push(`${k} is not recorded`); else if (SPOKEN[k].length !== all[k].length || made[k] !== stamp(all[k])) bad.push(`${k} has changed since it was recorded`); } for (const k in SPOKEN) if (!all[k]) bad.push(`nobody says ${k} any more`);
   for (const f of fs.readdirSync(dir)) if (f !== 'crowd.m4a' && !SPOKEN[f.replace('.m4a', '')]) bad.push(`voices/${f} is not used`); if (!fs.existsSync(path.join(dir, 'crowd.m4a'))) bad.push('the crowd is not recorded'); return bad;
 }
@@ -245,7 +245,7 @@ async function jump(part) {
 function start() { return [!!globalThis.three170 && idora.app.ready, 'opens when the first library host does not answer and the lettering never comes']; }
 /** Nothing is used from three.js that js/three.js does not pass on, the page asks for every module up front, and the sources page has every source of the cards. */
 async function files() {
-  const js = path.join(here, '../../public/idora-park/js'), read = f => fs.readFileSync(path.join(js, f), 'utf8'), L = fs.readdirSync(js).filter(f => f.endsWith('.js')), given = new Set(read('three.js').match(/\{([^}]*)\}/)[1].match(/\w+/g)), page = read('../index.html'), bad = [];
+  const js = path.join(here, '../site/js'), read = f => fs.readFileSync(path.join(js, f), 'utf8'), L = fs.readdirSync(js).filter(f => f.endsWith('.js')), given = new Set(read('three.js').match(/\{([^}]*)\}/)[1].match(/\w+/g)), page = read('../index.html'), bad = [];
   for (const f of L) { for (const m of read(f).matchAll(/\bTHREE\.(\w+)/g)) if (!given.has(m[1])) bad.push(`${f} uses THREE.${m[1]}`); if (!page.includes(`"js/${f}"`)) bad.push(`index.html does not preload ${f}`); }
   const { GUIDE, TOWN, PHOTOS, SRC } = await import(pathToFileURL(path.join(js, 'guide.js'))), list = read('../sources/index.html').replaceAll('&amp;', '&'), used = new Set([...Object.values(GUIDE), ...Object.values(TOWN), ...PHOTOS].flatMap(g => g.s || []).filter(k => SRC[k])); for (const k of used) if (!list.includes(`href="${SRC[k][1]}"`)) bad.push(`the sources page lacks ${SRC[k][0]}`);
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
