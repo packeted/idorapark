@@ -52,7 +52,7 @@ export function pennies(G) {
     yield* penny(s); const l0 = s.lean, p0 = s.pitch; yield* over(.7, k => { const e = ease(k); s.lean = lerp(l0, s.q.lean, e); s.pitch = lerp(p0, s.q.pitch, e); s.w[0] = 1 - e; s.on = e; s.down = e; }); for (let t = 0; t < sec && !s.stop;) { const dt = yield; t += dt; s.v += (1.0 + .18 * Math.sin(t * .7 + s.i) - s.v) * Math.min(1, dt * 2.5); } s.stop = 0;
     yield* over(.35, k => { s.v *= 1 - k; }); s.v = 0; if (over1) yield* over1(s); yield* over(.6, k => { const e = 1 - ease(k); s.lean = s.q.lean * e; s.pitch = s.q.pitch * e; s.on = e; s.down = e; }); s.free();
   };
-  const watch = (s, dt, t) => { // hands on the crank and on the case, and the cards going by: a thousand to the reel, about sixteen a second
+  const watch = (s, dt, t) => { // hands on the crank and on the case, and the cards going by: 850 to the reel, about fourteen a second
     turn[s.i] += s.v * dt * TAU; const [cx, cy, cz] = MUTO.crank, a = turn[s.i], k = s.M.at(cx + .055, cy + Math.cos(a) * MUTO.arm, cz + Math.sin(a) * MUTO.arm); if (s.on > .01) { s.hold(1, k, s.on); s.hold(-1, s.M.at(...MUTO.rest), s.on); } s.knob = k; if (s.v > .25 && (s.fl -= dt) <= 0) { s.fl = .5 / s.v; say('flutter', s.M.at(0, .95, .1), .55 * Math.min(1, s.v), .92 + .1 * s.v); } s.f.busy = s.down > .5 ? 1 : 0; setCrank(s.i); s.pose(t, dt);
   };
   const manRun = function* () { yield* over(.01, () => { }); for (;;) { yield* look(man, r.range(46, 62)); yield* wait(r.range(2.5, 6)); } };

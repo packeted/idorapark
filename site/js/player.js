@@ -68,7 +68,7 @@ export class Player {
       const d = this.door(), q = !d && this.play.offer(this.x, this.z); if (d) add('E', 'Step aboard', 'Fare 5¢', () => this.aboard(d.c, d.end > 0 ? (d.c.sp.L ? 3 : 0) : 0)); else if (q) add('E', q.label || q.g.label, q.g.fare, () => this.play.start(q.g, q.k)); else { let b = null, bd = 7.5; for (const p of this.app.park.places) { if (!RIDES[p.id]) continue; const e = Math.min(Math.hypot(p.x - this.x, p.z - this.z), p.top ? Math.hypot(p.top[0] - this.x, p.top[1] - this.z) : 1e9); if (e < bd) { bd = e; b = p; } } if (b) add('E', b.id === 'rapids' ? 'Shoot the Rapids' : 'Ride ' + the(b.name), b.id === 'race' ? '10¢' : '5¢', () => this.board(b.id)); }
       const w = this.near; if (w?.[1]) add('R', 'About ' + (w[2] ? w[2].replace(/^The /, 'the ') : the(w[0])), null, () => this.tell('read', w[1]));
     } else if (this.mode === 'ride') { add('E', 'Get off', null, () => this.getOff()); add('V', this.out ? 'Back to your seat' : 'Watch from outside', null, () => this.view()); }
-    else if (this.mode === 'play') add('E', 'Step away', null, () => this.play.leave());
+    else if (this.mode === 'play') add('E', this.play.now?.bye || 'Step away', null, () => this.play.leave());
     else if (this.mode === 'car') { add('E', 'Take the controller', null, () => this.takeController()); add('V', 'Change places', null, () => this.view()); if (this.car.v < 1.3) add('X', 'Step off', null, () => this.stepOff()); }
     else if (this.mode === 'drive') { add('E', 'Hand back the controller', null, () => this.handBack()); add('V', this.out ? 'Back to the platform' : 'Watch from outside', null, () => this.view()); }
     return A;

@@ -19,6 +19,9 @@ void main(){ vec3 p=position,n=normal,c=pow(aC.rgb,vec3(2.2)); vA=aC.a; vU=aU; v
  if(iP4.y>3.5&&iP4.y<3.9&&floor(aL.z+.5)==6.&&p.y<.95) p.y=.95-(.95-p.y)*1.76; /* a nightgown down to the floor */ pose(p,n); p=gP; n=gN; float sl=floor(aL.y+.5),lb=floor(aL.z+.5); vec3 q=sl==1.?unp(iP3.x):sl==2.?unp(iP3.y):sl==3.?unp(iP3.z):sl==4.?unp(iP3.w):sl==5.?unp(iP4.x):vec3(-1.); if(q.r>=0.) c*=pow(q,vec3(2.2)); if(sl>3.5) vU*=.015; vK.y=0.;
  if(iP4.y>3.2&&iP4.y<3.4){ if(lb==0.||lb==2.||lb==3.) c=pow(unp(iP3.w),vec3(2.2))*(sl==4.?.22:1.); else if(lb==6.) c=pow(unp(iP3.y),vec3(2.2)); } // stripped to the waist, for the ring
  #endif
+ #ifdef USE_INSTANCING_COLOR
+ if(aL.y>.5&&aL.y<3.5) c*=instanceColor; // a hat in the colours of whoever took it off
+ #endif
  #ifdef USE_INSTANCING
  p=(instanceMatrix*vec4(p,1.)).xyz; n=mat3(instanceMatrix)*n;
  #endif
@@ -52,13 +55,13 @@ export class Clouds {
 
 /** A set, a cast and a camera. at(t) of a film puts everything where it is t seconds after the start. */
 export class Stage {
-  /** sun: where the light comes from; key, fill: how strong; haze: its tone, how thick; pool: the lit circle [x, z, radius, how bright it is outside]; shade: the tone of a shadow on the floor. */
+  /** sun: where the light comes from; key, fill: how strong; haze: its tone, how thick; pool: the lit circle [x, z, radius, how bright it is outside]; shade: the tone of a shadow on the floor; fs, uniforms: another way to colour it. */
   constructor(figs, o) {
     this.figs = figs; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(o.fov || 38, 1.4, .1, 3000); this.eye = o.eye; this.to = o.to; this.o = o; this.men = []; this.pools = {}; this.twins = [];
-    this.U = { tA: G.tA, uL: { value: new V3(...(o.sun || [.3, .8, .5])).normalize() }, uK: { value: new THREE.Vector2(o.key ?? 1.5, o.fill ?? .7) }, uH: { value: new V3(...(o.haze || [.5, 0]), 0) }, uF: { value: o.floor || 0 }, uS: { value: o.shade ?? .10 }, uE: { value: o.expose || 1 }, uP: { value: new V4(...(o.pool || [0, 0, 1e6, 1])) } }; this.look();
+    this.U = { tA: G.tA, uL: { value: new V3(...(o.sun || [.3, .8, .5])).normalize() }, uK: { value: new THREE.Vector2(o.key ?? 1.5, o.fill ?? .7) }, uH: { value: new V3(...(o.haze || [.5, 0]), 0) }, uF: { value: o.floor || 0 }, uS: { value: o.shade ?? .10 }, uE: { value: o.expose || 1 }, uP: { value: new V4(...(o.pool || [0, 0, 1e6, 1])) }, ...o.uniforms }; this.look();
   }
   look(eye = this.eye, to = this.to) { this.cam.position.set(...eye); this.cam.lookAt(...to); this.cam.updateMatrixWorld(); }
-  mat(defs = {}, side = THREE.DoubleSide) { return new THREE.ShaderMaterial({ uniforms: this.U, vertexShader: VS, fragmentShader: FS, defines: defs, side }); }
+  mat(defs = {}, side = THREE.DoubleSide) { return new THREE.ShaderMaterial({ uniforms: this.U, vertexShader: VS, fragmentShader: this.o.fs || FS, defines: defs, side }); }
   get stuff() { return this.m0 ||= this.mat(); }
   get flat() { return this.m1 ||= this.mat({ FLAT: 1 }); }
   /** What stands there. */
