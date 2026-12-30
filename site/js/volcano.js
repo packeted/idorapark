@@ -1,0 +1,47 @@
+// The Mountain Slide after dark. "On Saturday nights it turned into a volcano, with fireworks": more than that is not known. Here it goes off every few minutes from a quarter to nine on, because
+// everybody comes on a Wednesday. The mountain smokes and rumbles, throws fire, rockets go up behind it, and the whole park looks.
+import { G } from './mat.js';
+import { Puffs } from './games.js';
+import { Sparks, SHELLS, climb, RED, GREEN, WHITE, SILVER, GOLD, AMBER } from './fireworks.js';
+import { RNG, clamp, lerp, smooth, TAU } from './util.js';
+/** When it goes off, how long it lasts and how long it rests. */
+export const HOURS = [20.75, 23.2], LONG = 104, REST = 110;
+/** What goes up, and when: seconds, how high, how far to the side, which kind and its colours. */
+const BILL = [[44, 62, -10, 'peony', RED], [48, 70, 14, 'peony', GREEN], [52, 58, -22, 'ring', WHITE], [55.5, 76, 3, 'willow'], [60, 64, 22, 'double', GREEN, RED], [63, 70, -16, 'glitter'], [66.5, 60, 8, 'peony', RED, WHITE], [69, 82, -4, 'willow'], [72.5, 66, -26, 'peony', SILVER], [74.5, 72, 24, 'ring', RED], [77, 60, 2, 'salute'], [78.5, 78, -12, 'double', RED, GREEN], [81, 68, 16, 'glitter'], [83, 74, -20, 'peony', GREEN, WHITE],
+  [86, 60, -28, 'peony', RED], [86.7, 70, 26, 'peony', GREEN], [87.5, 82, 0, 'glitter'], [88.2, 58, 14, 'salute'], [88.7, 66, -14, 'salute'], [89.4, 76, 20, 'double', RED, WHITE], [90.1, 72, -24, 'ring', GREEN], [90.8, 62, 6, 'peony', WHITE, RED], [91.5, 84, -8, 'willow'], [92.2, 80, 12, 'willow'], [93, 90, 0, 'willow']];
+
+export class Volcano {
+  constructor(o) { Object.assign(this, o); this.r = RNG(1906); this.t = -12; this.on = false; this.glow = 0; this.flash = [0, 0, 0]; this.fp = [0, 0, 0]; this.fl = 0; this.S = null; this.k = 0; this.n = 0; this.debt = 0; this.heat = 0; }
+  /** Sparks and smoke are only made for whoever comes in the evening. */
+  make() { const q = this.app.q?.lean ? .4 : 1; this.m = q; this.S = new Sparks(this.scene, Math.round(7000 * q)); this.smoke = new Puffs(this.scene, Math.round(130 * q)); const { P } = this; this.C = P.crater([.35, -1.9, 16.2]); this.back = P.crater([1.5, -9.5, .4]); this.rim = [-4.6, -3.2, -1.7, -.4, .9, 2.2, 3.6].map((u, i) => P.crater([u, [-.6, -.3, .7, 1.0, 1.05, 1.1, .8][i], [13.4, 13.5, 13.9, 14.0, 14.0, 14.0, 13.6][i]])); this.feet = [[-7.2, 4.2, .4], [8.2, 5.4, .3]].map(q => P.crater(q)); this.X = P.crater([1, 0, 0]).map((v, i) => v - P.crater([0, 0, 0])[i]); this.Z = P.crater([0, 1, 0]).map((v, i) => v - P.crater([0, 0, 0])[i]); }
+  say(k, p, v = 1, rate = 1, at = 0) { this.games.say(k, p, v, rate, at); }
+  /** Where everybody looks while it lasts. */
+  get sight() { if (this.t < 0 || this.t > LONG || !this.S) return null; return this.fl > .12 ? this.fp : this.t > 43 && this.t < 97 ? [this.C[0], this.C[1] + 34, this.C[2]] : [this.C[0], this.C[1] + 5, this.C[2]]; }
+  update(dt, t, cam, hour, lv, expo) {
+    const on = hour >= HOURS[0] && hour < HOURS[1] && lv > .1; if (!on) { if (this.on) { this.on = false; this.t = -12; this.k = this.n = 0; } if (!this.S) return; this.glow = 0; } else { if (!this.S) this.make(); if (!this.on) { this.on = true; this.t = -12; this.k = this.n = 0; } }
+    const { S, r, C, m } = this, far = Math.hypot(cam.position.x - C[0], cam.position.z - C[2]); if (on) { const a = this.t; this.t += dt; if (this.t > LONG + REST) { this.t = -8; this.k = this.n = 0; } this.play(a, this.t, dt, far); }
+    this.app.rides.slide.shut = on && this.t > -5 && this.t < 98; this.heat += ((on && this.t > 0 && this.t < LONG - 5 ? 1 : 0) - this.heat) * Math.min(1, dt * .8); this.fl *= Math.exp(-dt * 2.6); S.update(dt, expo, this.app.bw, this.app.bh); this.smoke.update(dt, expo); const P = G.mlP.value, D = G.mlD.value, K = G.mlC.value, f = this.glow * (.75 + .25 * Math.sin(t * 17) * Math.sin(t * 7.3)); /* two lamps are kept for this: the fire on the mountain and the last shell */
+    if (f > .01) { P[6].set(C[0] + this.Z[0] * 3, C[1] + 4, C[2] + this.Z[2] * 3, 120); D[6].set(0, -1, 0, -1); K[6].set(1500 * f, 430 * f, 90 * f); } else K[6].set(0, 0, 0); if (this.fl > .004) { P[7].set(...this.fp, 320); D[7].set(0, -1, 0, -1); const v = 9000 * this.fl; K[7].set(...this.flash.map(q => (q * .8 + .2) * v)); } else K[7].set(0, 0, 0);
+  }
+  /** Everything that begins between the seconds a and b of the show. */
+  play(a, b, dt, far) {
+    const { S, r, C, m } = this, X = this.X, Z = this.Z, now = (s) => a < s && b >= s, near = far < 420; if (b < 0 || b > LONG + 12) { this.glow = Math.max(0, this.glow - dt * .3); return; }
+    // smoke, and the glow under it
+    const T = b, fire = smooth(1, 9, T) * (1 - smooth(96, 103, T)), up = fire * (.45 + .55 * smooth(12, 16, T)), beat = .5 + .5 * Math.sin(T * .9 + Math.sin(T * .37) * 2); this.glow = up * (.55 + .45 * beat); if (near && fire > .02 && r() < dt * 9 * fire * m) this.smoke.add([C[0] + (r() - .5) * 2.4, C[1] + .6, C[2] + (r() - .5) * 2.4], [.5 + r() * .8, 3.4 + 2.2 * r(), .2 + r() * .5], .9, 5.5 + 3 * r(), 8 + 4 * r(), .34, { k: .16, c: [4.2 * (.3 + up), 1.25 * (.3 + up), .45 * (.3 + up)], to: [.62 + .25 * up, .42 + .06 * up, .38] });
+    if (now(.4)) { this.say('rumbling', C, .8); this.say('gasp', this.at(16, 4), .7, 1, 1.4); } for (const s of [8, 15.6, 23.2, 30.8, 38.4]) if (now(s)) this.say('rumbling', C, .8, .94 + .1 * r()); for (const s of [2.5, 26]) for (const p of this.feet) if (now(s)) { this.say('fizz', p, .5); }
+    for (const p of this.feet) if (T > 2.5 && T < 48 && near) this.spray(p, .55 * smooth(2.5, 4, T) * (1 - smooth(44, 48, T)), dt, 26, 3.2, .5, RED, .5, 2.0); // red fire at the foot of the mountain
+    // the crater: pulses of gold, stones that glow, and a curtain of fire from the lookout
+    for (const [s, h] of [[13, 13], [19, 15], [25, 17], [31, 19], [37, 21], [42.5, 24], [86, 22], [91, 26]]) { if (now(s)) { this.say('mortar', C, .9, .8); this.say('fizz', C, 1, .9); this.say('ooh', this.at(14, r() * 8 - 4), .6, .94 + .12 * r(), .7); for (let i = 0; i < 16 * m; i++) { const q = r() * TAU, e = .16 + .34 * r(), v = 13 + 9 * r(); S.add(C, [Math.cos(q) * e * v, v, Math.sin(q) * e * v], 2.6 + r(), AMBER.map(f => f * 5), .17, { k: .12, g: 9.8, tr: .16, kind: 2, at: .3 * r() }); } } const k = smooth(s, s + .4, T) * (1 - smooth(s + 3.2, s + 4.6, T)); if (k && near) this.spray(C, k, dt, 520, h, .20, GOLD, 1.5, 1.5); }
+    if (T > 29 && T < 44.5 && near) for (const p of this.rim) this.fall(p, smooth(29, 31, T) * (1 - smooth(41, 44.5, T)), dt); if (T > 84 && T < 97 && near) for (const p of this.rim) this.fall(p, smooth(84, 85, T) * (1 - smooth(94, 97, T)), dt); if (now(29.2) || now(84.2)) { this.say('fizz', this.rim[3], 1.1, 1.2); this.say('fizz', this.rim[1], 1, 1.1, 4); }
+    // rockets and shells from behind it
+    for (; this.k < BILL.length && b >= BILL[this.k][0] - 1.9; this.k++) { const [, h, x, , a1] = BILL[this.k], from = [this.back[0] + X[0] * x * .25, this.back[1], this.back[2] + X[2] * x * .25], p = [this.back[0] + X[0] * x + (r() - .5) * 8, this.back[1] + h, this.back[2] + X[2] * x + (r() - .5) * 8]; climb(S, from, p, 1.9, r, m, a1 && a1 !== WHITE ? GOLD : SILVER); this.say('mortar', from, .8, .95 + .1 * r()); this.up ||= []; this.up.push([this.k, p]); }
+    while (this.up?.length && b >= BILL[this.up[0][0]][0]) { const [i, p] = this.up.shift(), [, , , kind, c1, c2] = BILL[i]; this.flash = SHELLS[kind](S, p, r, m, c1, c2); this.fp = p; this.fl = kind === 'salute' ? 2.2 : kind === 'willow' ? .7 : 1; this.say('boom', p, kind === 'salute' ? 1.25 : kind === 'willow' ? .6 : .85, .9 + .2 * r()); if (kind === 'glitter' || kind === 'willow') this.say('crackle', p, kind === 'glitter' ? .9 : .45, .95 + .1 * r(), .5); if (i % 3 === 0 || i > 20) this.say('ooh', this.at(12 + 6 * r(), r() * 14 - 7), .75, .92 + .16 * r(), .5 + .4 * r()); if (near) this.smoke.add(p, [1.2, .1, .4], 2, 9, 5, .10, { c: [2.2, 2, 2] }); }
+    if (now(96.4)) { for (const [d, e, v] of [[13, -8, .9], [14, 6, .9], [22, 0, 1]]) { this.say('cheer', this.at(d, e), v, .94 + .12 * r(), .3 * r()); this.say('applause', this.at(d - 2, e + 2), v, .95 + .1 * r(), .5 + r() * .5); this.say('applause', this.at(d + 3, e - 3), v * .8, .9 + .1 * r(), 2.4 + r()); } this.cheer = this.t; }
+  }
+  /** A spot among the crowd before the mountain. */
+  at(d, e) { const { C, X, Z, P } = this, x = C[0] + Z[0] * d + X[0] * e, z = C[2] + Z[2] * d + X[2] * e; return [x, P.H(x, z) + 1.6, z]; }
+  /** Sparks straight up from p: n a second, h metres high. */
+  spray(p, k, dt, n, h, wide, c, hot, life) { this.debt += n * k * dt * this.m; const v0 = Math.sqrt(2 * 9.8 * h) * 1.12, { r } = this; for (; this.debt > 1; this.debt--) { const a = r() * TAU, e = wide * Math.sqrt(r()), v = v0 * (.62 + .42 * r()) * (.7 + .3 * k); this.S.add([p[0] + (r() - .5) * .5, p[1], p[2] + (r() - .5) * .5], [Math.cos(a) * e * v, v, Math.sin(a) * e * v], life * (.8 + .8 * r()), c.map(q => q * (2.5 + 3 * r()) * hot), .042, { k: .35, g: 9, tr: .11, tw: .5, at: -dt * r() }); } }
+  /** Sparks that fall from an edge like water. */
+  fall(p, k, dt) { this.wet = (this.wet || 0) + 80 * k * dt * this.m; const { r, X, Z } = this; for (; this.wet > 1; this.wet--) { const u = (r() - .5) * 1.5, out = .5 + 1.5 * r(); this.S.add([p[0] + X[0] * u, p[1] - .1, p[2] + X[2] * u], [Z[0] * out + (r() - .5) * .8, .6 * r(), Z[2] * out + (r() - .5) * .8], 1.1 + .7 * r(), GOLD.map((q, i) => (q * .6 + SILVER[i] * .4) * (5 + 4 * r())), .055, { k: .5, g: 8, tr: .17, tw: .3, at: -dt * r() }); } }
+}

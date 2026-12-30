@@ -66,7 +66,7 @@ class Body {
 
 // ---- smoke and fire ---------------------------------------------------------------------------------
 /** Soft puffs that face the eye: powder smoke, dust from a broken pipe, the light at a muzzle. */
-class Puffs {
+export class Puffs {
   constructor(scene, n = 72) {
     this.n = n; this.l = []; const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.b = new THREE.InstancedInterleavedBuffer(new Float32Array(n * 12), 12, 1); this.b.setUsage(THREE.DynamicDrawUsage); ['iA', 'iB', 'iC'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(this.b, 4, i * 4))); g.instanceCount = 0;
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'attribute vec4 iA,iB,iC; varying vec4 vB; varying vec4 vQ; void main(){ vB=iB; vQ=vec4(position.xy,iC.yz); float c=cos(iC.x),s=sin(iC.x); vec4 p=viewMatrix*vec4(iA.xyz,1.); p.xy+=vec2(c*position.x-s*position.y,s*position.x+c*position.y)*iA.w; gl_Position=projectionMatrix*p; }',
@@ -75,11 +75,11 @@ class Puffs {
           float n=ns(vQ.xy*2.2+vQ.z*7.)*.65+ns(vQ.xy*5.+vQ.z*3.)*.35,a=vB.a*smoothstep(1.,.15,r+.75*(n-.45)); gl_FragColor=vec4(vB.rgb*(.8+.4*n)*a,a); }` });
     const me = this.mesh = new THREE.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 6; me.name = 'puffs'; me.visible = false; scene.add(me);
   }
-  /** Smoke at p with speed v, growing from s0 to s1 over a life of so many seconds. fire: a flash instead, brighter than any wall. */
-  add(p, v, s0, s1, life, a = .5, o = {}) { if (this.l.length < this.n) this.l.push({ p: p.slice(), v: v.slice(), s0, s1, life, a, t: 0, r: Math.random() * TAU, sd: Math.random() * 10, c: o.c || [.92, .94, 1], fire: o.fire || 0, star: o.soft ? 0 : 1 }); }
+  /** Smoke at p with speed v, growing from s0 to s1 over a life of so many seconds. fire: a flash instead, brighter than any wall. k: how fast the air stops it, g: how heavy it is, to: the colour it cools to. */
+  add(p, v, s0, s1, life, a = .5, o = {}) { if (this.l.length < this.n) this.l.push({ p: p.slice(), v: v.slice(), s0, s1, life, a, t: 0, r: Math.random() * TAU, sd: Math.random() * 10, c: o.c || [.92, .94, 1], to: o.to, k: o.k ?? 2.6, g: o.g || 0, fire: o.fire || 0, star: o.soft ? 0 : 1 }); }
   update(dt, expo) {
     const A = this.b.array, m = Wires.amb.value.x * .30; let k = 0; this.l = this.l.filter(q => (q.t += dt) < q.life);
-    for (const q of this.l) { const u = q.t / q.life, d = Math.exp(-dt * 2.6); for (let i = 0; i < 3; i++) { q.p[i] += q.v[i] * dt; q.v[i] *= d; } q.v[1] += dt * .12; q.r += dt * .3; const s = lerp(q.s0, q.s1, Math.sqrt(u)), f = q.fire ? q.fire / expo * (1 - u * .6) : m, o = k * 12; A[o] = q.p[0]; A[o + 1] = q.p[1]; A[o + 2] = q.p[2]; A[o + 3] = s; A[o + 4] = q.c[0] * f; A[o + 5] = q.c[1] * f; A[o + 6] = q.c[2] * f; A[o + 7] = q.fire ? -1 : q.a * (1 - u) ** 1.4 * Math.min(1, q.t * 24); A[o + 8] = q.r; A[o + 9] = q.sd; A[o + 10] = q.star; k++; }
+    for (const q of this.l) { const u = q.t / q.life, d = Math.exp(-dt * q.k), w = q.to ? Math.min(1, u * 2.6) : 0, C = (i) => q.to ? lerp(q.c[i], q.to[i], w) : q.c[i]; for (let i = 0; i < 3; i++) { q.p[i] += q.v[i] * dt; q.v[i] *= d; } q.v[1] += dt * (.12 - q.g); q.r += dt * .3; const s = lerp(q.s0, q.s1, Math.sqrt(u)), f = q.fire ? q.fire / expo * (1 - u * .6) : m, o = k * 12; A[o] = q.p[0]; A[o + 1] = q.p[1]; A[o + 2] = q.p[2]; A[o + 3] = s; A[o + 4] = C(0) * f; A[o + 5] = C(1) * f; A[o + 6] = C(2) * f; A[o + 7] = q.fire ? -1 : q.a * (1 - u) ** 1.4 * Math.min(1, q.t * 24); A[o + 8] = q.r; A[o + 9] = q.sd; A[o + 10] = q.star; k++; }
     this.mesh.geometry.instanceCount = k; this.mesh.visible = k > 0; if (k) this.b.needsUpdate = true;
   }
 }
@@ -119,7 +119,7 @@ class Frame {
 }
 const FLOOR = .11, NIL = new M4().makeScale(0, 0, 0), ONE = new V3(1, 1, 1), X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
 
-export { Body, Frame, make, over, wait };
+export { Body, Frame, make, over, wait, palm };
 export class Games {
   /** o: scene, P (the park), crowd, figs, nav, W */
   constructor(o) { Object.assign(this, o); this.r = RNG(1890); this.ev = []; this.zones = []; this.byId = {}; this.later = []; this.t = 0; this.tick = 0; this.puffs = new Puffs(this.scene); this.people = []; this.n = 0; }

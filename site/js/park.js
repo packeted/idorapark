@@ -1,5 +1,6 @@
 // Idora Park assembled: shared context for the building modules, walkable floors, walls you cannot pass, flags and planting.
 import * as THREE from './three.js';
+import { vendors } from './wagon.js';
 import { G, L, lit } from './mat.js';
 import { Geo } from './geo.js';
 import { RAISE } from './world.js';
@@ -55,7 +56,7 @@ export class Park {
   stall(g, k, l, D) { this.booths[k] = { m: g.M.slice(), l, D }; interior(this, g, k, l, D); }
   /** Build everything, in a few steps so the page can breathe. */
   *raise() {
-    const P = this, jobs = [gateway, D.terrace, theatre, A.mall, socialWhirl, midwayRow, pictures, restaurant, amphitheatre, bandstand, B.arcade, ampGate, B.monkeys, D.grotto, D.bearPen, rink, C.mgr, SW.swingBase, scenicStation, C.smalls, C.marzella, fireShed, SW.stripedBooth, D.cement, D.oldStand, D.boardShed, C.fences, D.streetWall, lamps];
+    const P = this, jobs = [gateway, D.terrace, theatre, A.mall, socialWhirl, midwayRow, pictures, restaurant, amphitheatre, bandstand, B.arcade, ampGate, B.monkeys, D.grotto, D.bearPen, rink, C.mgr, SW.swingBase, scenicStation, C.smalls, C.marzella, vendors, fireShed, SW.stripedBooth, D.cement, D.oldStand, D.boardShed, C.fences, D.streetWall, lamps];
     C.gardens(P); for (const j of jobs) { j(P); yield j.name; }
   }
   finish(trees) {
