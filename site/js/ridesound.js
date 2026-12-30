@@ -24,9 +24,9 @@ const LOOPS = {
 /** Ride, loop, how many of its cars at once, loudness, how far it carries and how fast it fades, and where it comes from: [matrix elements, speed from 0 to 1]. */
 const all = (R, v, ok) => R.units.filter(u => !ok || ok(u)).map(u => [u.m.elements, clamp(Math.abs(v(u)))]), trains = (R, full) => R.tr.map(T => [T.cars[0].m.elements, clamp(T.v / full)]), hub = (R, y, k) => [[[, , , , , , , , , , , , R.x, y, R.z], k]];
 const LIST = [
-  ['fig8', 'roar', 2, .95, 8, 1.15, R => trains(R, 11)], ['scenic', 'roar', 2, 1.0, 9, 1.15, R => trains(R, 12)], ['rapids', 'stream', 2, .55, 5, 1.3, R => trains(R, 4.5)],
-  ['swing', 'motor', 1, .20, 6, 1.25, (R, H) => hub(R, H(R.x, R.z) + 1.2, .25 + .75 * R.w / R.wMax)], ['swing', 'whoosh', 2, .42, 8, 1.3, R => all(R, () => R.w / R.wMax)], ['flying', 'motor', 1, .20, 6, 1.25, (R, H) => hub(R, H(R.x, R.z) + 1.2, .25 + .75 * R.w / R.wMax)], ['flying', 'whoosh', 2, .42, 8, 1.3, R => all(R, () => R.w / R.wMax)],
-  ['tickler', 'tub', 2, .80, 5, 1.2, R => all(R, u => u.v / 4)], ['schooner', 'wagon', 1, .45, 5, 1.3, R => all(R, () => .8)], ['race', 'motor', 2, .26, 5, 1.25, R => all(R, u => u.v / 7)], ['race', 'tub', 2, .30, 5, 1.3, R => all(R, u => u.v / 7)], ['slide', 'glide', 2, .42, 4, 1.25, R => all(R, u => u.v / 7, u => u.wait <= 0)],
+  ['fig8', 'roar', 2, 2.6, 8, 1.15, R => trains(R, 11)], ['scenic', 'roar', 2, 2.0, 9, 1.15, R => trains(R, 12)], ['rapids', 'stream', 2, 1.1, 5, 1.3, R => trains(R, 4.5)],
+  ['swing', 'motor', 1, .20, 6, 1.25, (R, H) => hub(R, H(R.x, R.z) + 1.2, .25 + .75 * R.w / R.wMax)], ['swing', 'whoosh', 2, .30, 8, 1.3, R => all(R, () => R.w / R.wMax)], ['flying', 'motor', 1, .20, 6, 1.25, (R, H) => hub(R, H(R.x, R.z) + 1.2, .25 + .75 * R.w / R.wMax)], ['flying', 'whoosh', 2, .30, 8, 1.3, R => all(R, () => R.w / R.wMax)],
+  ['tickler', 'tub', 2, 1.1, 5, 1.2, R => all(R, u => u.v / 4)], ['schooner', 'wagon', 1, .45, 5, 1.3, R => all(R, () => .8)], ['race', 'motor', 2, .26, 5, 1.25, R => all(R, u => u.v / 7)], ['race', 'tub', 2, .30, 5, 1.3, R => all(R, u => u.v / 7)], ['slide', 'glide', 2, .85, 4, 1.25, R => all(R, u => u.v / 7, u => u.wait <= 0)],
   ['balloon', 'motor', 1, .26, 6, 1.2, (R, H) => { const e = R.units[0].m.elements, v = R.h === undefined ? 0 : Math.abs(R.h - (R.h0 ?? R.h)); R.h0 = R.h; return [[[, , , , , , , , , , , , e[12], H(e[12], e[14]) + 1, e[14]], v > 1e-4 ? .7 : 0]]; }],
 ];
 export class RideSound {
