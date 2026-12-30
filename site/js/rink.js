@@ -35,7 +35,7 @@ export function rink(P) {
     if (i === 0) return; const w = (x, z = -.2) => P.wxz(g, x, z); g.mat(L.VGROOVE, BASE); plain(g, l, -1.6, 1.1);
     if (i === 3) { const m = Math.round(l / 5), x0 = .2, x1 = l - 8.8; for (let k = 0; k <= m; k++) { g.mat(L.PAINT, MAR2).cbox(l * k / m, 1.1, -.2, .34, e0 - 1.1, .34, 'b'); P.bar(w(l * k / m - .17), w(l * k / m + .17), .17, F - .6, F + 4); } g.box(0, 4.6, -.3, l, e0, -.05); railing(g, [[x0, -.2, 1.1], [x1, -.2, 1.1]], null, .95, { st: 'x', col: 0xd8a860, sp: 2 }); P.bar(w(x0), w(x1), .1, F - .6, F + 4).top = F + .95; P.bar(w(0), w(l), .1, y - 4, F - .3, true); return; }
     const c = i === 1 ? SHUT : l; paneled(g, c, 1.1, e0, [LOW, HIGH], true); band(g, c, LOW[1] + .1, HIGH[0]); bulbs(P, g, [0, e0 - .28, 1.42], [i === 1 ? 47 : l, e0 - .28, 1.42], 1.2, { size: 1.5, out: .1, power: .22 }); P.solid([[0, .1], [c, .1], [c, -.3], [0, -.3]].map(q => w(...q)));
-    if (i === 1) { g.push().move(c, 0, 0); slab(g, [[0, e0], [l - c, e0]], l - c, 3.95, { t: .2, m: [L.VGROOVE, MAR] }); g.mat(L.PAINT, MAR2).box(-.02, 3.72, -.26, l - c + .02, 4.12, .06); g.pop(); g.cbox(l - .15, 1.1, -.12, .3, e0 - 1.1, .3, 'b'); P.bar(w(l - .3, -.12), w(l, -.12), .15, F - .6, F + 4); }
+    if (i === 1) { g.push().move(c, 0, 0); slab(g, [[0, e0], [l - c - .1, e0]], l - c - .1, 3.95, { t: .2, m: [L.VGROOVE, MAR] }); /* it ends inside its corner post */ g.mat(L.PAINT, MAR2).box(-.02, 3.72, -.26, l - c + .02, 4.12, .06); g.pop(); g.cbox(l - .15, 1.1, -.12, .3, e0 - 1.1, .3, 'b'); P.bar(w(l - .3, -.12), w(l, -.12), .15, F - .6, F + 4); }
   });
   g.at(0, F, 0, 0, g => g.mat(L.PLANK, 0xe2c18a, 200).prism(H, -.12, 0, { sides: false, fine: STRIP })); P.walk(offsetPoly(H, .2), F);
   hallRoof(P, g, y, H);
