@@ -98,6 +98,8 @@ export class Figures {
   add(kind, o) { const f = { kind: this.kinds[kind], a: new Float32Array(FL), on: true, x: 0, y: 0, z: 0, r: 0, s: 1, ...o }; f.a[31] = 0; this.list.push(f); return f; }
   /** Upright figure at a point, facing r (0 looks along -z). */
   static stand(f) { const c = Math.cos(f.r) * f.s, s = Math.sin(f.r) * f.s, a = f.a; a[0] = c; a[1] = 0; a[2] = s; a[3] = f.x; a[4] = 0; a[5] = f.s; a[6] = 0; a[7] = f.y; a[8] = -s; a[9] = 0; a[10] = c; a[11] = f.z; }
+  /** The same, but the whole body leans over by q, to its own left if q is positive: somebody going round a curve on one foot. */
+  static tilt(f, q) { const c = Math.cos(f.r), s = Math.sin(f.r), e = Math.cos(q), n = Math.sin(q), k = f.s, a = f.a; a[0] = c * e * k; a[1] = -c * n * k; a[2] = s * k; a[3] = f.x; a[4] = n * k; a[5] = e * k; a[6] = 0; a[7] = f.y; a[8] = -s * e * k; a[9] = s * n * k; a[10] = c * k; a[11] = f.z; }
   /** Figure carried by something: a matrix times a small local move, then lifted by some metres. The figure keeps its own size. */
   static ride(f, m, sx, sy, sz, ry, lift = 0) { const e = m.elements, q = 1 / Math.hypot(e[4], e[5], e[6]), c = Math.cos(ry) * f.s * q, s = Math.sin(ry) * f.s * q, a = f.a, k = f.s * q; sy += lift * q; for (let i = 0; i < 3; i++) { const X = e[i], Y = e[4 + i], Z = e[8 + i]; a[i * 4] = X * c - Z * s; a[i * 4 + 1] = Y * k; a[i * 4 + 2] = X * s + Z * c; a[i * 4 + 3] = X * sx + Y * sy + Z * sz + e[12 + i]; } f.x = a[3]; f.y = a[7]; f.z = a[11]; }
   /** Hand everybody in view to the graphics card. The nearest get the faces: where one kind stands crowded, its detailed rings are drawn in to what there is room for. */
@@ -145,11 +147,14 @@ export const Pose = {
   /** On a polished floor: leaning back on both hands, in trousers often with one knee drawn up. */
   floor(a, t, sd, skirt) { const up = !skirt && sd % 3 < 1.5; Pose.set(a, 1.47, up ? 1.96 : 1.46, .02, up ? .96 : .03, -.45, -.40, .15, .15, .22, .24, -.10, .5 * Math.sin(t * .4 + sd * 4)); },
   thrill(a, t, sd, k) { const w = Math.sin(t * 9 + sd * 9) * .1; Pose.set(a, 1.50, 1.50, 1.35, 1.35, lerp(1.0, 2.75 + w, k), lerp(1.0, 2.7 - w, k), lerp(.8, .22, k), lerp(.8, .25, k), .08 + .2 * k, .08 + .2 * k, -.08 * k, .2 * Math.sin(t + sd * 4)); },
+  /** Skates on somebody who isn't rolling along: where the ankles are and how far either foot is tipped back, worked out from hips and knees. Returns how high the figure has to stand
+   *  so that its lower foot is on the floor, or, on the seat of its trousers, that. */
+  soles(f, sat = 0) { const a = f.a, F = f.foot ||= new Float32Array(8), T = f.tip ||= [0, 0]; let low = 9; a[30] = 0; for (let i = 0; i < 2; i++) { const H = a[12 + i], S = H - a[14 + i], y = .92 - .43 * Math.cos(H) - .42 * Math.cos(S); F.set([i ? .09 : -.09, y, -.43 * Math.sin(H) - .42 * Math.sin(S), 0], i * 4); T[i] = H > .9 && S < .9 ? 0 : S; low = Math.min(low, y - .07 * Math.cos(T[i])); } return Math.max(SKATE - low, (sat ? .115 : -1) - .92); },
   /** On roller skates. The feet lead: the way of each is drawn first, wheels on the boards or lifted, and hip and knee follow from it. A foot rolls along under the body for half
    *  the time, pushes off backward and outward, and comes forward through the air. f.sta: arms swinging, 1 hands behind the back, 2 held out by a beginner, 3 and 4 the left or right
    *  hand in somebody's. f.foot: ankle and toe-out of either foot in the figure's own metres, for its skate. Returns how high above the floor the figure has to stand. */
   skate(f, ph, roll = 0) {
-    const a = f.a, F = f.foot ||= new Float32Array(8), ease = (k) => k * k * (3 - 2 * k), w = Math.sin(ph), low = .812 - .018 * Math.cos(2 * TAU * (ph / TAU + .13));
+    const a = f.a, F = f.foot ||= new Float32Array(8), ease = (k) => k * k * (3 - 2 * k), w = Math.sin(ph); f.tip = null; const low = .812 - .018 * Math.cos(2 * TAU * (ph / TAU + .13));
     for (let i = 0; i < 2; i++) {
       const s = i ? 1 : -1, u = (ph / TAU + (i ? .25 : .75)) % 1, k = (u - .64) / .36, z = u < .5 ? lerp(-.10, .03, u * 2) : u < .64 ? lerp(.03, .24, ease((u - .5) / .14)) : lerp(.24, -.10, ease(k)), up = u < .64 ? 0 : .065 * Math.sin(PI * k);
       const A = OUT * Math.max(0, z), D = (low - up) / Math.cos(A), d = Math.min(.8495, Math.hypot(D, z)), H = Math.atan2(-z, D) + Math.acos((.43 * .43 + d * d - .42 * .42) / (.86 * d));

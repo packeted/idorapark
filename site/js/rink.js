@@ -8,6 +8,7 @@
 import { L } from './mat.js';
 import { S, edge, walls, slab, plain, globe, bench, sittable, railing } from './kit.js';
 import { bulbs, sign } from './park1.js';
+import { bandOrgan } from './organ.js';
 import { BAY, FIRST, GABLE, GUTTER, WINGTOP, WALK, hallFrame, wingFrame, hallRoof, wingRoof, wingEnd, curvedGable, porchRoof, crossGable, walkRoof, barRoof, over } from './rinkroof.js';
 import { lerp, clamp, offsetPoly } from './util.js';
 const PI = Math.PI, MAR = 0x5c322a, MAR2 = 0x7a4a3a, BASE = 0x49281f, SASH = 0xbca684;
@@ -67,6 +68,8 @@ export function rink(P) {
     for (const [on, ea, eb, m] of [[i === 0, od, oa, m0], [i === OU.length - 2, ob, oc, m1]]) if (on) { const top = (t) => y + lerp(WALK.eave, WALK.ridge, t) - .05, n = 2; g.mat(L.VGROOVE, MAR); for (const [p, q] of [[ea, m], [eb, m]]) for (let k = 0; k < n; k++) { const t = k / n, u = (k + 1) / n, A = ex(p, q, t), B = ex(p, q, u), lo = y + WALK.eave - .25; g.quad([A[0], lo, A[1]], [B[0], lo, B[1]], [B[0], top(u), B[1]], [A[0], top(t), A[1]]); g.quad([B[0], lo, B[1]], [A[0], lo, A[1]], [A[0], top(t), A[1]], [B[0], top(u), B[1]]); } }
   }
   const fl = [[581, 941], [523, 986], [500, 1117], [543.5, 1176], [671, 1200], [812.7, 1243.5], [855.05, 990], [598, 946]].map(q => S(...q)); g.at(0, F, 0, 0, g => g.mat(L.PLANK, 0xe6cb9c, 190).prism(fl, -.1, OPEN_Y, { sides: false, fine: STRIP })); P.walk(wide(fl), F);
+  // Strings of bulbs over the open floor, from the hall to the promenade's eave, or nobody could see where they skate after dark. They are a guess.
+  for (const [a, b] of [[[843, 1062], [511, 1055]], [[832, 1128], [500, 1117]], [[820, 1198], [548, 1177]]]) { const A = S(...a), B = S(...b), n = 12, at = (t) => [lerp(A[0], B[0], t), y + lerp(6.9, 3.95, t) - 3.0 * t * (1 - t), lerp(A[1], B[1], t)]; g.mat(L.STEEL, 0x2c2a28); for (let i = 0; i < n; i++) { const p = at(i / n), q = at((i + 1) / n); g.rod(p, q, .007, .007, 4); const u = [p[0], p[1] - .07, p[2]], v = [q[0], q[1] - .07, q[2]]; bulbs(P, g, u, v, 1.35, { size: 1.5, power: 0 }); const m = at((i + .5) / n); P.fit.bulbs.lamps.push([m[0], m[1] - .1, m[2], 1, .70, .36, 7]); } }
   { // the soft-drinks counter, joined to the north wing as the survey draws it, with its rounded ends
     const q4 = (cx, cy, rx, ry, a0, a1) => Array.from({ length: 5 }, (_, i) => { const a = lerp(a0, a1, i / 4); return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; }), sd = [...q4(597, 944.5, 13, 15.5, PI, PI / 2), [592, 994], [608, 997], [606, 1013], [700, 1031], [703, 1014], [722, 1018], ...q4(727, 973, 21, 15, PI / 2, 0)].map(q => S(...q));
     walls(g, sd, F, (l, i) => { if (i === sd.length - 1) return; g.mat(L.VGROOVE, 0xd8b484).box(0, 0, -.3, l, 1.05, 0, 'tb'); { const j = i % 2 * .014; /* one counter laps the next */ g.mat(L.PLANK, 0xb88a5c).box(-.05, 1.05 - j, -.5, l + .05, 1.12 - j, .12); } bar(g, 0, -.17, l, -.17, .24, ...UP); bulbs(P, g, [0, 2.7, .5], [l, 2.7, .5], .42); if (l < 2.6) return; g.mat(L.PAINT, MAR2); const m = Math.max(1, Math.round(l / 5)); for (let k = 0; k <= m; k++) g.cbox(clamp(l * k / m, .08, l - .08), 0, -.08, .2, 3, .2); if (l > 8) sign(P, g, 'SOFT DRINKS', l / 2 - 1.8, 2.3, 3.6, .55, .1, { bg: '#f0e4c4', fg: '#7a2018', border: '#7a2018', glow: .5 }); });
@@ -76,6 +79,8 @@ export function rink(P) {
       for (const x of [-5.6, 5.4]) g.mat(L.PLANK, 0x9a7048).push().move(x, 0, -.3).lathe([[.3, 0], [.37, .42], [.3, .84], [.27, .84], [.26, .76], [0, .76]], 14).pop(); P.seller(g, -1.2, 0, 1.05, 'soda'); P.seller(g, 3.1, 0, 1.05, 'soda'); });
     globe(g, P.fit, c[0], F + 2.3, c[1], .22, { power: 7, hang: .14 }); }
   skateRooms(P, g, y, F, H, NW, low, OPEN);
+  { // the band organ against the hall's south wall, facing up the hall
+    const a = H[2], b = H[3], m = mid(a, b, .5), l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], s = (H[0][0] - m[0]) * n[0] + (H[0][1] - m[1]) * n[1] > 0 ? 1 : -1, x = m[0] + n[0] * s * .85, z = m[1] + n[1] * s * .85; P.rinkOrgan = [x, F + 1.6, z]; g.at(x, F, z, Math.atan2(n[0] * s, n[1] * s), g => bandOrgan(P, g)); }
   P.place('rink', 'Skating Rink', S(1062, 920), 2);
 }
 /** Corners of the skate rooms and of the porch round them, off the survey. */

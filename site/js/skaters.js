@@ -1,17 +1,18 @@
 // The skaters: clamp-on roller skates with wooden wheels, and two floors to go round on them, the great hall's and the open one.
 //
 // The survey of 1911 writes "Roller Skating Rink" across the open floor. Everybody goes round the same way, to the left, in lanes: whoever
-// shares a lane shares its pace, so nobody rolls through anybody. A visitor on the floor is given a berth.
+// shares a lane shares its pace, so nobody rolls through anybody. A visitor on the floor is given a berth. What goes on in the middle is in rinkshow.js.
 import * as THREE from './three.js';
 import { L } from './mat.js';
 import { Geo } from './geo.js';
 import { Figures, Pose, SKATE } from './people.js';
 import { S } from './kit.js';
 import { HALL_IN, OPEN_Y } from './rink.js';
+import { RinkShow, Rail } from './rinkshow.js';
 import { RNG, lerp, polyArea, walkLine } from './util.js';
 const STEP = .5, SWAY = .12, ROOM = .95, NEAR = 45 * 45, POSED = 70 * 70;
 /** Lanes on either floor: distance from its edge, pace in metres a second, how many go round in it alone or two by two. */
-const OPEN = [[1.9, 2.5, 8], [3.5, 3.2, 8], [5.3, 2.8, 7], [7.3, 3.6, 6], [9.6, 2.9, 5], [12.4, 2.3, 4]], HALL = [[2.8, 2.7, 6], [4.5, 3.3, 5], [6.5, 2.9, 4]], INNER = [[8.9, 2.4, 3]];
+const OPEN = [[1.9, 2.5, 9], [3.5, 3.2, 9], [5.3, 2.8, 8], [7.3, 3.6, 7], [9.6, 2.9, 5]], HALL = [[2.8, 2.7, 6], [4.5, 3.3, 5], [6.5, 2.9, 4]], INNER = [[8.9, 2.4, 3]];
 /** The way round the open floor: its outline, but past the soft-drinks counter in one sweep. */
 const ROUND = [[523, 986], [500, 1117], [543.5, 1176], [671, 1200], [811.5, 1243.5], [853, 1004], [738, 1018], [700, 1039], [606, 1022]];
 /** The hall without the first m metres of its north end, where the wing's end wall and a short wall under the gable stand in the way. */
@@ -49,8 +50,13 @@ export class Skaters {
     this.units = this.lanes.flatMap(lane => { const n = lane.sets.length, gap = lane.L.length / n; return lane.sets.map((who, i) => ({ who, lane, at: (i + (who[0].k0 - .5) * .5) * gap, sway: Math.min(1.6, gap * .12), sd: who[0].sd, q: Math.min(...who.map(f => f.q)), dg: 0, side: 0 })); });
     const used = new Set(); for (const u of this.units) u.who.forEach((f, i) => { used.add(f); f.a[30] = -1; const m = f.kind.name; if (u.who.length > 1) { f.sta = 4 - i; /* he is on her left */ f.off = i ? .34 : -.34; f.hold = [.86 * Math.max(...u.who.map(f => f.s)), .34]; } else { f.sta = m === 'man' ? (f.k1 < .4 ? 1 : 0) : f.k1 > .82 ? 2 : 0; f.off = (f.k1 - .5) * .3; } });
     for (const f of all) if (!used.has(f)) f.on = false; this.list = [...used];
-    const m = this.mesh = new THREE.InstancedMesh(skate().build(), crowd.mat, this.list.length * 2); m.name = 'skates'; m.castShadow = m.receiveShadow = true; this.dark = shade(this.list.length * 2); this.dark.name = 'under the skates'; for (const o of [m, this.dark]) { o.count = 0; o.visible = false; o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); crowd.scene.add(o); } this.update(0, 0, 0, 0, 0, 1);
+    crowd.r = RNG(1884); this.show = new RinkShow(crowd, this.middle(OPEN.length - 1), this.middle(this.lanes.length - 1)); this.rail = new Rail(crowd, this.show, this.floor, Math.round(40 * mul)); crowd.r = r; this.guest = null;
+    const room = (this.list.length + this.show.list.length + 1) * 2, m = this.mesh = new THREE.InstancedMesh(skate().build(), crowd.mat, room); m.name = 'skates'; m.castShadow = m.receiveShadow = true; this.dark = shade(room); this.dark.name = 'under the skates'; for (const o of [m, this.dark]) { o.count = 0; o.visible = false; o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); crowd.scene.add(o); } this.update(0, 0, 0, 0, 0, 1);
   }
+  /** The free middle inside a lane: where it is, which way it is long, and how high its floor lies. */
+  middle(i) { const { L, y } = this.lanes[i], n = L.length, c = L.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]); let xx = 0, xz = 0, zz = 0; for (const p of L) { const a = p[0] - c[0], b = p[1] - c[1]; xx += a * a; xz += a * b; zz += b * b; } const t = Math.atan2(2 * xz, xx - zz) / 2; return { x: c[0], z: c[1], dx: Math.cos(t), dz: Math.sin(t), y }; }
+  /** Somebody at x, z steps or rolls out of the way of whoever is there: the point beside them, and who it was. */
+  apart(x, z, y, room = .62) { this.met = null; if (Math.abs(y - this.floor) > 1) return [x, z]; for (const l of [this.list, this.show.list]) for (const f of l) { if (!f.on) continue; const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz), r = room * Math.min(1, .35 + f.s * .65); if (d < r && d > 1e-4) { x += dx / d * (r - d); z += dz / d * (r - d); this.met = f; } } return [x, z]; }
   /** Everybody a little farther round, in step with the time that has passed; lv: how full the park is. */
   update(dt, t, px, py, pz, lv) {
     const F = this.floor, here = Math.abs(py - F - 1.6) < 1.6, m = this.mesh, M = m.instanceMatrix.array; let k = 0;
@@ -64,15 +70,16 @@ export class Skaters {
         const o = off + f.off; f.x = x - dz * o; f.z = z + dx * o; f.r = h; const D = (f.x - px) ** 2 + (f.z - pz) ** 2; f.ph = ph; if (D < POSED || !f.foot) f.up = Pose.skate(f, ph, .05 * Math.cos(ph) - turn * .6); f.fl = u.lane.y; f.y = f.fl + f.up * f.s; Figures.stand(f); if (D < NEAR) k = this.shoe(f, M, k);
       }
     }
+    { const A = this.show.open, B = this.show.hall, d = Math.min(Math.hypot(px - A.x, pz - A.z), Math.hypot(px - B.x, pz - B.z)); this.show.update(dt, lv, d < 110); this.rail.update(dt, t, lv, d < 90); if (d < 80) for (const f of this.show.list) if (f.on && f.foot && (f.x - px) ** 2 + (f.z - pz) ** 2 < NEAR) k = this.shoe(f, M, k); if (this.guest?.foot) k = this.shoe(this.guest, M, k); }
     for (const o of [m, this.dark]) { o.count = k; o.visible = k > 0; if (k) { o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, k * 16); o.instanceMatrix.needsUpdate = true; } }
   }
   /** Skates under both of somebody's feet and the dark beneath them, from entry k of the lists on. */
   shoe(f, M, k) {
     const a = f.a, N = this.dark.instanceMatrix.array, small = f.kind.name === 'woman' || f.kind.name === 'girl', side = small ? -.015 : .002, len = small ? .88 : 1, wide = small ? .84 : 1;
     for (let i = 0; i < 2; i++, k++) {
-      const F = f.foot, q = i * 4, c = Math.cos(F[q + 3]), s = Math.sin(F[q + 3]), ox = (i ? 1 : -1) * side, tx = F[q] + c * ox, ty = F[q + 1] - .07, tz = F[q + 2] - s * ox, o = k * 16;
-      for (let j = 0; j < 3; j++) { const X = a[j * 4], Y = a[j * 4 + 1], Z = a[j * 4 + 2]; M[o + j] = (X * c - Z * s) * wide; M[o + 4 + j] = Y; M[o + 8 + j] = (X * s + Z * c) * len; M[o + 12 + j] = X * tx + Y * ty + Z * tz + a[j * 4 + 3]; } M[o + 3] = M[o + 7] = M[o + 11] = 0; M[o + 15] = 1;
-      const up = f.y + (ty - SKATE) * f.s - f.fl, wd = (small ? .36 : .30) * Math.max(0, 1 - up * 9), lg = (small ? .46 : .48) * Math.max(0, 1 - up * 9); for (let j = 0; j < 3; j++) { N[o + j] = M[o + j] * wd; N[o + 4 + j] = M[o + 4 + j]; N[o + 8 + j] = M[o + 8 + j] / len * lg; N[o + 12 + j] = j === 1 ? f.fl + .003 : M[o + 12 + j] - M[o + 8 + j] * .036; } N[o + 3] = N[o + 7] = N[o + 11] = 0; N[o + 15] = 1;
+      const F = f.foot, q = i * 4, c = Math.cos(F[q + 3]), s = Math.sin(F[q + 3]), e = f.tip ? f.tip[i] : 0, C = Math.cos(e), E = Math.sin(e), ox = (i ? 1 : -1) * side, tx = F[q] + c * ox, ty = F[q + 1] - .07 * C, tz = F[q + 2] - s * ox - .07 * E, o = k * 16; // e: how far the foot is tipped back
+      for (let j = 0; j < 3; j++) { const X = a[j * 4], Y = a[j * 4 + 1], Z = a[j * 4 + 2]; M[o + j] = (X * c - Z * s) * wide; M[o + 4 + j] = Y * C + Z * E; M[o + 8 + j] = (X * s - Y * E + Z * c * C) * len; M[o + 12 + j] = X * tx + Y * ty + Z * tz + a[j * 4 + 3]; } M[o + 3] = M[o + 7] = M[o + 11] = 0; M[o + 15] = 1;
+      const up = f.y + (ty - SKATE) * f.s - f.fl + Math.abs(E) * .12, wd = (small ? .36 : .30) * Math.max(0, 1 - up * 9), lg = (small ? .46 : .48) * Math.max(0, 1 - up * 9); for (let j = 0; j < 3; j++) { N[o + j] = M[o + j] * wd; N[o + 4 + j] = j === 1 ? 1 : 0; N[o + 8 + j] = j === 1 ? 0 : M[o + 8 + j] / len * lg; N[o + 12 + j] = j === 1 ? f.fl + .003 : M[o + 12 + j] - M[o + 8 + j] * .036; } N[o + 3] = N[o + 7] = N[o + 11] = 0; N[o + 15] = 1;
     } return k;
   }
   /** The noise of all the wheels as heard from p, for gamesound.js: where it comes from, how loud, and at what pace. Each group is weighed by how loud it is over there. */

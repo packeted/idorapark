@@ -63,14 +63,14 @@ const HOW = { crack: [.80, 6, 1.15], ping: [.50, 6, 1.0], steel: [.36, 6, 1.1], 
 
 export class GameSound {
   constructor(c, out) { this.c = c; this.out = c.createGain(); this.out.connect(out); this.b = {}; this.ready = false; this.rolls = []; this.n = 0; }
-  *make(balls = 4) {
+  *make(balls = 4, own = 1) {
     const r = RNG(1907), c = this.c; for (const k in MAKE) { const d = MAKE[k](r), b = this.b[k] = c.createBuffer(1, d.length, HZ); b.getChannelData(0).set(d); yield k; }
-    for (let i = 0; i <= balls; i++) { const s = c.createBufferSource(), g = c.createGain(), p = this.pan([0, 0, 0], 4, 1.2); s.buffer = i < balls ? this.b.rumble : this.b.wheels; s.loop = true; g.gain.value = 0; s.connect(g).connect(p).connect(this.out); s.start(0, i * .6); this.rolls.push({ g: g.gain, r: s.playbackRate, p }); } this.ready = true;
+    for (let i = 0; i <= balls + own; i++) { const s = c.createBufferSource(), g = c.createGain(), p = this.pan([0, 0, 0], 4, 1.2); s.buffer = i < balls ? this.b.rumble : this.b.wheels; s.loop = true; g.gain.value = 0; s.connect(g).connect(p).connect(this.out); s.start(0, i * .6); this.rolls.push({ g: g.gain, r: s.playbackRate, p }); } this.ready = true;
     for (const k in CROWD) { const it = CROWD[k](r); let q; while (!(q = it.next()).done) yield k; const b = c.createBuffer(1, q.value.length, HZ); b.getChannelData(0).set(q.value); this.b[k] = b; yield k; }
   }
   pan(p, ref, roll) { const n = this.c.createPanner(); n.panningModel = 'equalpower'; n.distanceModel = 'inverse'; n.refDistance = ref; n.rolloffFactor = roll; n.maxDistance = 2000; if (n.positionX) { n.positionX.value = p[0]; n.positionY.value = p[1]; n.positionZ.value = p[2]; } else n.setPosition(...p); return n; }
   /** One noise at p. Sound takes its time: what happens far away is heard later. */
   play({ k, p, v = 1, rate = 1, at = 0 }, P) { if (!this.b[k]) return; const h = HOW[k], d = Math.hypot(p[0] - P.x, p[1] - P.y, p[2] - P.z); if (!this.ready || !h || this.n > 26 || h[0] * v * h[1] / (h[1] + h[2] * Math.max(0, d - h[1])) < .006) return; const c = this.c, s = c.createBufferSource(), g = c.createGain(), n = this.pan(p, h[1], h[2]); s.buffer = this.b[k]; s.playbackRate.value = rate; g.gain.value = h[0] * v; s.connect(g).connect(n).connect(this.out); s.start(c.currentTime + .004 + at + d / 343); this.n++; this.last = k; (this.count ||= {})[k] = (this.count[k] || 0) + 1; s.onended = () => { this.n--; g.disconnect(); n.disconnect(); }; }
-  /** The balls that are rolling now, then the floor of the Social Whirl, and last the skaters: [x, y, z, loudness, speed]. */
+  /** The balls that are rolling now, then the floor of the Social Whirl, the skaters, and last the visitor's own skates: [x, y, z, loudness, speed]. */
   roll(list) { const t = this.c.currentTime; this.rolls.forEach((q, i) => { const b = list[i]; q.g.setTargetAtTime(b ? b[3] * .5 : 0, t, .04); if (!b) return; q.r.setTargetAtTime(clamp(b[4] / 5, .3, 1.4), t, .05); if (q.p.positionX) { q.p.positionX.setTargetAtTime(b[0], t, .03); q.p.positionY.setTargetAtTime(b[1], t, .03); q.p.positionZ.setTargetAtTime(b[2], t, .03); } else q.p.setPosition(b[0], b[1], b[2]); }); }
 }
