@@ -1,7 +1,8 @@
 // The skaters: clamp-on roller skates with wooden wheels, and two floors to go round on them, the great hall's and the open one.
 //
 // The survey of 1911 writes "Roller Skating Rink" across the open floor. Everybody goes round the same way, to the left, in lanes: whoever
-// shares a lane shares its pace, so nobody rolls through anybody. A visitor on the floor is given a berth. What goes on in the middle is in rinkshow.js.
+// shares a lane shares its pace, so nobody rolls through anybody. A visitor on the floor is given a berth, and whoever has to swing out for one is given
+// room by the next lane in turn. What goes on in the middle is in rinkshow.js.
 import * as THREE from './three.js';
 import { L } from './mat.js';
 import { Geo } from './geo.js';
@@ -63,13 +64,15 @@ export class Skaters {
     for (const u of this.units) {
       const on = u.q < lv * 1.1; for (const f of u.who) f.on = on; if (!on) continue; const { L, v } = u.lane, n = L.length; u.at = (u.at + v * dt / STEP) % n;
       const w = (u.at + u.sway * Math.sin(t * .15 + u.sd) + n) % n, i = Math.floor(w), e = w - i, a = L[i % n], b = L[(i + 1) % n], x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e); let dx = lerp(a[2], b[2], e), dz = lerp(a[3], b[3], e); const l = Math.hypot(dx, dz); dx /= l; dz /= l;
-      // round somebody who stands in the way, begun some steps before: to the side that is nearer, along the rail always to the inside, and once chosen it stays
-      let go = 0; if (here) { const X = px - x, Z = pz - z, s = X * dx + Z * dz, p = Z * dx - X * dz, r = ROOM + (u.who.length > 1 ? .4 : 0); if (s > -1.6 && s < 5.5 && Math.abs(p) < r + (u.side ? .3 : 0)) { u.side ||= p > 0 || u.lane.d < 3 ? -1 : 1; go = p + u.side * r; } else u.side = 0; } u.dg += (go - u.dg) * Math.min(1, dt * (go ? 3.2 : 1.2));
+      // round somebody who stands in the way, begun some steps before: to the side that is nearer, near the rail rather to the inside, and once chosen it stays
+      let go = 0; if (here) { const X = px - x, Z = pz - z, s = X * dx + Z * dz, p = Z * dx - X * dz, r = ROOM + (u.who.length > 1 ? .4 : 0); if (s > -1.6 && s < 5.5 && Math.abs(p) < r + (u.side ? .3 : 0)) { u.side ||= p > (u.lane.d < 5 ? -.5 : 0) || u.lane.d < 3 ? -1 : 1; go = p + u.side * r; } else u.side = 0; } else u.side = 0; go ||= u.give || 0; u.give = 0; u.dg += (go - u.dg) * Math.min(1, dt * (go ? 3.2 : 1.2)); u.x = x; u.z = z; u.dx = dx; u.dz = dz;
       const first = u.who[0], rate = v * 1.25 / Math.sqrt(first.s), R = Math.atan2(-dx, -dz), turn = Math.atan(v * v * lerp(a[4], b[4], e) / 9.81); first.ph += dt * rate; const ph = first.ph, off = SWAY * Math.sin(ph) + u.dg, h = R - Math.atan(SWAY * rate / v * Math.cos(ph));
       for (const f of u.who) {
         const o = off + f.off; f.x = x - dz * o; f.z = z + dx * o; f.r = h; const D = (f.x - px) ** 2 + (f.z - pz) ** 2; f.ph = ph; if (D < POSED || !f.foot) f.up = Pose.skate(f, ph, .05 * Math.cos(ph) - turn * .6); f.fl = u.lane.y; f.y = f.fl + f.up * f.s; Figures.stand(f); if (D < NEAR) k = this.shoe(f, M, k);
       }
     }
+    // whoever has swung out of their lane takes room in the next one: there they move over by as much as is missing
+    for (const u of this.units) if (Math.abs(u.dg) > .15 && u.who[0].on) for (const w of this.units) { if (w.side || w.lane === u.lane || w.lane.y !== u.lane.y || !w.who[0].on) continue; const X = u.x - u.dz * u.dg - w.x, Z = u.z + u.dx * u.dg - w.z, s = X * w.dx + Z * w.dz, p = Z * w.dx - X * w.dz, need = 1.05 + (u.who.length + w.who.length - 2) * .34; if (Math.abs(s) < 2.6 && Math.abs(p) < need) w.give = p > 0 ? Math.min(w.give, p - need) : Math.max(w.give, Math.min(p + need, w.lane.d - 1.3)); }
     { const A = this.show.open, B = this.show.hall, d = Math.min(Math.hypot(px - A.x, pz - A.z), Math.hypot(px - B.x, pz - B.z)); this.show.update(dt, lv, d < 110); this.rail.update(dt, t, lv, d < 90); if (d < 80) for (const f of this.show.list) if (f.on && f.foot && (f.x - px) ** 2 + (f.z - pz) ** 2 < NEAR) k = this.shoe(f, M, k); if (this.guest?.foot) k = this.shoe(this.guest, M, k); }
     for (const o of [m, this.dark]) { o.count = k; o.visible = k > 0; if (k) { o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, k * 16); o.instanceMatrix.needsUpdate = true; } }
   }

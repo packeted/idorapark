@@ -8,13 +8,16 @@ import { Portrait } from './portrait.js';
 import { Hall } from './hall.js';
 import { Glide } from './glide.js';
 import { Stalls } from './stalls.js';
+import { Peanuts } from './bears.js';
+import { Handout } from './monkeys.js';
+import { Perch } from './cockatoos.js';
 import { PI } from './turn.js';
 import { clamp, store } from './util.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 
 export class Play {
   constructor(app, p) {
-    Object.assign(this, { app, p, now: null, t: 0, x: 0, y: 0, sx: 0, sy: 0, fov: 50, yaw: 0, pitch: 0, eye: new V3(), dir: new V3(0, 0, -1), spot: [0, 0], marks: [], best: store.get('best') || {} }); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.list = app.games?.byId.gallery ? [Gallery, Striker, Alley, Cats, Portrait, Hall, Glide, Stalls, ...MACHINES].map(G => new G(this)) : [];
+    Object.assign(this, { app, p, now: null, t: 0, x: 0, y: 0, sx: 0, sy: 0, fov: 50, yaw: 0, pitch: 0, eye: new V3(), dir: new V3(0, 0, -1), spot: [0, 0], marks: [], best: store.get('best') || {} }); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.list = app.games?.byId.gallery ? [Gallery, Striker, Alley, Cats, Portrait, Hall, Glide, Stalls, Peanuts, Handout, Perch, ...MACHINES].map(G => new G(this)) : [];
   }
   get G() { return this.app.games; }
   /** The visitor's own body, in a dark suit and leather gloves. The eye is where the head would be, and so nobody has to say what that looks like. */
