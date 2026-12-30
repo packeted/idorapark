@@ -30,8 +30,8 @@ export class Talk {
   gather() {
     const C = this.app.crowd, G = [], add = (k, m) => G.push({ k, m, at: -1e3 }), by = new Map();
     for (const f of C.strollers) if (!f.lead) by.set(f, [f]); for (const f of C.strollers) if (f.lead) by.get(f.lead)?.push(f); for (const m of by.values()) if (m.length > 1) add('walk', m);
-    const pair = (l, k, d, gap) => { for (const m of this.pairs(l, d, gap)) add(k, m); }, apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-    pair(C.sitters, 'sit', .95, apart); pair(C.watch, 'stand', 1.05, apart); pair(C.street, 'street', 1.5, (a, b) => a.L === b.L && a.dir === b.dir && a.sp === b.sp ? Math.abs(a.at - b.at) : 9);
+    const pair = (l, k, d, gap) => { for (const m of this.pairs(l, d, gap)) add(k, m); }, apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), turn = (a, b) => Math.abs(wrap(Math.atan2(a.x - b.x, a.z - b.z) - a.r));
+    pair(C.sitters, 'sit', .95, (a, b) => turn(a, b) < 1.85 && turn(b, a) < 1.85 ? apart(a, b) : 9); /* not with whoever sits behind them */ pair(C.watch, 'stand', 1.05, apart); pair(C.street, 'street', 1.5, (a, b) => a.L === b.L && a.dir === b.dir && a.sp === b.sp ? Math.abs(a.at - b.at) : 9);
     const cars = new Map(); for (const f of C.carfolk) if (f.crew === undefined) cars.has(f.c) ? cars.get(f.c).push(f) : cars.set(f.c, [f]); for (const l of cars.values()) pair(l, 'car', .8, SEATS);
     for (const f of C.staff) if (CALLS[f.post]) add('post', [f]); for (const g of this.app.games?.groups || []) { g.at = -1e3; G.push(g); } return this.groups = G;
   }
