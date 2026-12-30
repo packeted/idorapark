@@ -17,6 +17,8 @@ export const vnoise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u 
 
 /** A stretch of street [x0, z0, x1, z1] kept empty while the world is held up against a photograph taken across it. */
 export const KEEP = { box: null, out(x, z) { const b = this.box; return !!b && x > b[0] && z > b[1] && x < b[2] && z < b[3]; } };
+/** What the browser remembers from one visit to the next. */
+export const store = { get(k) { try { return JSON.parse(localStorage.getItem('idora.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('idora.' + k, JSON.stringify(v)); } catch { /* private windows keep nothing */ } } };
 /** Lamps outside the park that light what is round them after dark, metres: { x, y, z, top nothing above this is lit, r reach, c colour }. Only one near the visitor is lit at a time. */
 export const LANTERNS = [];
 

@@ -1,9 +1,10 @@
-// The visitor: on foot, in the air, in a ride, in a streetcar or at its controller. Decides where the camera is.
+// The visitor: on foot, in the air, in a ride, at a game, in a streetcar or at its controller. Decides where the camera is.
 import * as THREE from './three.js';
 import { clamp, lerp, smooth, segDist, inPoly } from './util.js';
 import { STREETS } from './world.js';
 import { GUIDE, TOWN } from './guide.js';
 import { TUCK, HEAD } from './nav.js';
+import { Play } from './play.js';
 const PI = Math.PI, TAU = PI * 2, V3 = THREE.Vector3, k = (dt, r) => 1 - Math.exp(-dt * r), wrap = (a) => { a = ((a % TAU) + TAU) % TAU; return a > PI ? a - TAU : a; };
 /** Edges of the survey: beyond them there is only painted country. */
 export const EDGE = [-1378, -1092, 938, 858];
@@ -17,7 +18,7 @@ const RIDES = { fig8: 1, race: 1, rapids: 1, scenic: 1, mgr: 1, whirl: 1, slide:
 export class Player {
   constructor(app) {
     Object.assign(this, { app, mode: 'still', x: -13, y: 0, z: -150, yaw: 0, pitch: 0, vx: 0, vz: 0, fly: new V3(), keys: new Set(), stick: [0, 0], turn: [0, 0], zoom: 1, fov: 60, bob: 0, step: 0, black: 0, dir: 0, then: null, out: false, orb: 9, base: 0, roll: 0, seatI: 0, car: null, ride: null, hold: null, runT: false, up: false, feet: 0, vy: 0, perch: false, ask: 0, lag: 0, dip: 0, dv: 0, aside: [0, 0], stuck: 0, leapt: false });
-    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; this.Q = new THREE.Quaternion(); this.q0 = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.v = new V3(); this.w = new V3(); this.first = true; this.on = {};
+    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; this.Q = new THREE.Quaternion(); this.q0 = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.v = new V3(); this.w = new V3(); this.first = true; this.on = {}; this.play = new Play(app, this);
   }
   tell(e, d) { this.on[e]?.(d); }
   // ---- cuts: go dark, do it, come back ---------------------------------------------------------
@@ -29,7 +30,7 @@ export class Player {
   /** Both feet on the floor, and nothing left of the last jump. */
   settle() { this.up = this.perch = false; this.vy = this.ask = this.lag = this.dip = this.dv = this.stuck = 0; this.aside = [0, 0]; this.feet = this.y; }
   /** Give back whatever we were sitting in. */
-  release() { const { app } = this; this.settle(); if (this.ride) { this.ride.leave(); this.ride = null; this.hold = null; app.crowd.taken = null; } if (this.car) { app.transit.mine = null; app.transit.drive = false; app.crowd.me = null; this.car.notch = 0; this.car.brake = 0; this.car = null; } this.out = false; }
+  release() { const { app } = this; this.settle(); this.play.stop(); if (this.ride) { this.ride.leave(); this.ride = null; this.hold = null; app.crowd.taken = null; } if (this.car) { app.transit.mine = null; app.transit.drive = false; app.crowd.me = null; this.car.notch = 0; this.car.brake = 0; this.car = null; } this.out = false; }
   go(x, z, yaw, y) { this.cut(() => this.stand(x, z, yaw, y)); }
   soar(x, y, z, yaw, pitch) { this.cut(() => { this.release(); this.mode = 'fly'; this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.pitch = pitch; this.fly.set(0, 0, 0); this.tell('mode', 'fly'); }); }
   toggleFly() { if (this.mode === 'walk') { this.mode = 'fly'; this.y = (this.up ? this.feet : this.y) + 1.66; this.settle(); this.fly.set(0, 5, 0); this.tell('mode', 'fly'); } else if (this.mode === 'fly') { this.y = this.app.nav.floor(this.x, this.z); const x = this.x, z = this.z, w = this.yaw; this.cut(() => this.stand(x, z, w), true); } }
@@ -56,7 +57,7 @@ export class Player {
   // ---- naming where we are ---------------------------------------------------------------------
   /** The name of this spot, the card that belongs to it and, out in the streets, that card's title. */
   where() {
-    const P = this.app.park, W = this.app.W, x = this.app.cam.position.x, z = this.app.cam.position.z; if (this.app.cam.position.y - W.terr(x, z) > 45) return ['Above North Oakland', null]; if (inPoly(x, z, W.park.lot)) { let b = null, d = 34; for (const p of P.places) { const e = p.top ? Math.min(Math.hypot(p.x - x, p.z - z), Math.hypot(p.top[0] - x, p.top[1] - z)) : Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; b = p; } } return [b ? b.name : 'Idora Park', b && d < 17 ? b.id : null]; }
+    if (this.mode === 'play' && this.play.now) return [this.play.now.name, null]; const P = this.app.park, W = this.app.W, x = this.app.cam.position.x, z = this.app.cam.position.z; if (this.app.cam.position.y - W.terr(x, z) > 45) return ['Above North Oakland', null]; if (inPoly(x, z, W.park.lot)) { let b = null, d = 34; for (const p of P.places) { const e = p.top ? Math.min(Math.hypot(p.x - x, p.z - z), Math.hypot(p.top[0] - x, p.top[1] - z)) : Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; b = p; } } return [b ? b.name : 'Idora Park', b && d < 17 ? b.id : null]; }
     let t = null, td = 17; for (const id in OUTSIDE) { const q = OUTSIDE[id].at, d = segDist(x, z, [q[0], q[1]], [q[2], q[3]]); if (d < td) { td = d; t = id; } } const T = t && OUTSIDE[t].t;
     let a = null, b = null; for (const id in STREETS) { const s = STREETS[id]; let d = 1e9; for (let i = 1; i < s.p.length; i++) d = Math.min(d, segDist(x, z, s.p[i - 1], s.p[i])); d -= s.w / 2 + 3; const q = { n: s.name, d, id }; if (a?.n === q.n) { if (d < a.d) a = q; } else if (!a || d < a.d) { b = a; a = q; } else if (!b || d < b.d) b = q; } if (!a || a.d > 26) return ['North Oakland', t, T]; if (/^\d+(st|nd|rd|th) Street/.test(a.n) && b && b.d < 14 && !/^\d/.test(b.n)) [a, b] = [b, a]; return [a.n + (b && b.d < 30 ? ' at ' + b.n : ''), t, T];
   }
@@ -64,9 +65,10 @@ export class Player {
   offers() {
     const A = []; if (this.then) return A; const add = (key, label, sub, act) => A.push({ key, label, sub, act });
     if (this.mode === 'walk') {
-      const d = this.door(); if (d) add('E', 'Step aboard', 'Fare 5¢', () => this.aboard(d.c, d.end > 0 ? (d.c.sp.L ? 3 : 0) : 0)); else { let b = null, bd = 7.5; for (const p of this.app.park.places) { if (!RIDES[p.id]) continue; const e = Math.min(Math.hypot(p.x - this.x, p.z - this.z), p.top ? Math.hypot(p.top[0] - this.x, p.top[1] - this.z) : 1e9); if (e < bd) { bd = e; b = p; } } if (b) add('E', b.id === 'rapids' ? 'Shoot the Rapids' : 'Ride ' + the(b.name), b.id === 'race' ? '10¢' : '5¢', () => this.board(b.id)); }
+      const d = this.door(), q = !d && this.play.offer(this.x, this.z); if (d) add('E', 'Step aboard', 'Fare 5¢', () => this.aboard(d.c, d.end > 0 ? (d.c.sp.L ? 3 : 0) : 0)); else if (q) add('E', q.label || q.g.label, q.g.fare, () => this.play.start(q.g, q.k)); else { let b = null, bd = 7.5; for (const p of this.app.park.places) { if (!RIDES[p.id]) continue; const e = Math.min(Math.hypot(p.x - this.x, p.z - this.z), p.top ? Math.hypot(p.top[0] - this.x, p.top[1] - this.z) : 1e9); if (e < bd) { bd = e; b = p; } } if (b) add('E', b.id === 'rapids' ? 'Shoot the Rapids' : 'Ride ' + the(b.name), b.id === 'race' ? '10¢' : '5¢', () => this.board(b.id)); }
       const w = this.near; if (w?.[1]) add('R', 'About ' + (w[2] ? w[2].replace(/^The /, 'the ') : the(w[0])), null, () => this.tell('read', w[1]));
     } else if (this.mode === 'ride') { add('E', 'Get off', null, () => this.getOff()); add('V', this.out ? 'Back to your seat' : 'Watch from outside', null, () => this.view()); }
+    else if (this.mode === 'play') add('E', 'Step away', null, () => this.play.leave());
     else if (this.mode === 'car') { add('E', 'Take the controller', null, () => this.takeController()); add('V', 'Change places', null, () => this.view()); if (this.car.v < 1.3) add('X', 'Step off', null, () => this.stepOff()); }
     else if (this.mode === 'drive') { add('E', 'Hand back the controller', null, () => this.handBack()); add('V', this.out ? 'Back to the platform' : 'Watch from outside', null, () => this.view()); }
     return A;
@@ -82,6 +84,7 @@ export class Player {
     else if (this.mode === 'ride') { const R = this.ride, u = this.hold.unit; if (R.id === 'race') { R.throttle = f > 0 ? 1 : f < 0 ? 0 : this.hold.auto ?? .55; } this.attach(dt, u.m, Player.eye(u.seats[this.hold.seat]), R.id === 'balloon' ? 0 : 1); near = this.out ? .3 : R.id === 'balloon' ? .15 : .05; fov += this.out ? 0 : 6; if (R.home && !this.then) this.getOff(); }
     else if (this.mode === 'car') { const c = this.car, S = this.spot, p = S.p; this.attach(dt, c.m, S.stand ? [p[0], p[1] + 1.62, p[2]] : [p[0], p[1] + .78, p[2]], 1); near = .05; if (c.s > this.span(c)[1] && !this.then) this.cut(() => this.turnBack()); }
     else if (this.mode === 'drive') { const c = this.car, p = c.stand[0]; this.attach(dt, c.m, [p[0], p[1] + 1.63, p[2] - .36], 1); near = .05; if (c.s > this.span(c)[1] && !this.then) this.cut(() => this.turnBack()); }
+    else if (this.mode === 'play') { near = .04; this.play.update(dt); fov = this.play.fov; }
     if (this.mode === 'still') return; const F = fov * this.zoom; this.fov = this.first ? F : lerp(this.fov, F, k(dt, 9)); if (Math.abs(cam.fov - this.fov) > .01 || cam.near !== near) { cam.fov = this.fov; cam.near = near; cam.updateProjectionMatrix(); } this.first = false; if (!((this.tick = (this.tick || 0) + 1) % 12)) this.near = this.where();
   }
   walk(dt, f, s, run) {

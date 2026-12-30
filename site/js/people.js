@@ -63,6 +63,9 @@ const HUMAN = COMMON + /* glsl */`
 #define OUT ${OUT}
 #define TOE ${TOE}
 void pose(vec3 p,vec3 n){ float lb=floor(aL.z+.5),y0=p.y; bool up=lb<3.5||lb>9.5; float o=iP4.z>0.&&iP4.z<.5?iP4.z*2.5:0.; bool sk=iP4.z<-.5; // o: knees apart, astride a horse; sk: on roller skates, soles level, the leg that pushes off turned out
+ #ifndef SHADE // the visitor's own head: the eye is inside it, so only its shadow is drawn
+ if(iP4.y>8.5&&(lb==1.||lb>9.5)){gP=vec3(iA0.w,iA1.w-3.,iA2.w);gN=vec3(0.,1.,0.);return;}
+ #endif
  if(lb>9.5&&lb<19.5){ bool ok=abs(lb-13.)<.5?fract(iP4.x*.013)<.45:abs(lb-10.-iP4.y)<.5; if(!ok){gP=vec3(iA0.w,iA1.w-3.,iA2.w);gN=vec3(0.,1.,0.);return;} lb=1.; }
  if(lb>19.5){ if(iP4.z<.5){gP=vec3(iA0.w,iA1.w-3.,iA2.w);gN=vec3(0.,1.,0.);return;} }
  if(lb==1.){ float w=smoothstep(1.48,1.57,y0); RY(vec3(0.),iP2.w*w) RX(vec3(0.,1.52,0.),-iP4.w*w) }
@@ -87,7 +90,7 @@ const FL = 32;
 export class Figures {
   constructor(scene) { this.scene = scene; this.kinds = {}; this.list = []; this.seen = []; this.far = 420; }
   kind(name, geos, horseK, cap = 700) {
-    const code = horseK ? HORSE : HUMAN, mat = uberMaterial({ key: horseK ? 'horse' : 'human', vPars: code, vNormal: 'pose(position,normal); objectNormal=gN;', vBegin: SLOT }); const dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); dep.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aL;\n' + code).replace('#include <begin_vertex>', 'pose(position,normal); vec3 transformed=gP;'); }; dep.customProgramCacheKey = () => 'figdepth' + (horseK ? 1 : 0);
+    const code = horseK ? HORSE : HUMAN, mat = uberMaterial({ key: horseK ? 'horse' : 'human', vPars: code, vNormal: 'pose(position,normal); objectNormal=gN;', vBegin: SLOT }); const dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); dep.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n#define SHADE\nattribute vec4 aL;\n' + code).replace('#include <begin_vertex>', 'pose(position,normal); vec3 transformed=gP;'); }; dep.customProgramCacheKey = () => 'figdepth' + (horseK ? 1 : 0);
     const lods = geos.map((g, i) => { const src = g.build(), G = new THREE.InstancedBufferGeometry(); G.index = src.index; for (const k of ['position', 'normal', 'aC', 'aL', 'aU']) G.setAttribute(k, src.attributes[k]); const n = i === 0 ? 110 : i === 1 ? 260 : cap, arr = new Float32Array(n * FL), buf = new THREE.InstancedInterleavedBuffer(arr, FL, 1); buf.setUsage(THREE.DynamicDrawUsage); ['iA0', 'iA1', 'iA2', 'iP0', 'iP1', 'iP2', 'iP3', 'iP4'].forEach((k, j) => G.setAttribute(k, new THREE.InterleavedBufferAttribute(buf, 4, j * 4))); G.instanceCount = 0; const m = new THREE.Mesh(G, mat); m.frustumCulled = false; m.castShadow = i < 2; m.receiveShadow = true; m.customDepthMaterial = dep; m.name = name + i; this.scene.add(m); return { m, G, arr, buf, n, c: 0 }; }); this.kinds[name] = { lods, name, ring: new Uint16Array(64), r0: 0, r1: 0 };
   }
   add(kind, o) { const f = { kind: this.kinds[kind], a: new Float32Array(FL), on: true, x: 0, y: 0, z: 0, r: 0, s: 1, ...o }; f.a[31] = 0; this.list.push(f); return f; }

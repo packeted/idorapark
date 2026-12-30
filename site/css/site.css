@@ -157,6 +157,15 @@ label.tick input { width: 22px; height: 22px; accent-color: var(--red); }
 #race { position: absolute; right: calc(var(--pad) + var(--sr)); bottom: calc(var(--pad) + var(--sb)); display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; background: var(--card); border-radius: 4px; box-shadow: 0 6px 24px rgba(8, 30, 40, .4); }
 #race .pl { font: 400 40px/1 var(--big); color: var(--red); min-width: 92px; } #race .pl small { display: block; font: 16px/1.2 var(--read); color: var(--soft); }
 #race button { min-width: 96px; min-height: 64px; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* A game the visitor plays: the score card, and the ring where the shot will go */
+#play { position: absolute; right: calc(var(--pad) + var(--sr)); bottom: calc(var(--pad) + var(--sb)); width: 268px; padding: 12px 16px 13px; background: var(--card); border-radius: 4px; box-shadow: 0 6px 24px rgba(8, 30, 40, .4); pointer-events: none; }
+#play h2 { margin: 0; font: 400 25px/1.05 var(--big); color: var(--red); } #play p { margin: 6px 0 0; font-size: 16px; line-height: 1.28; } #play p:empty { display: none; } #play .act { color: var(--red); } #play .best { color: var(--soft); font-size: 15px; }
+#play .score { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; } #play .score b { font: 400 54px/.95 var(--big); font-variant-numeric: tabular-nums; } #play .score span { color: var(--soft); font-size: 16px; }
+#play .shots { display: flex; gap: 6px; margin-top: 7px; } #play .shots:empty { display: none; } #play .shots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--brass); } #play .shots .hit { background: var(--red); border-color: var(--red); } #play .shots .miss { border-color: var(--line); background: var(--line); }
+#play .gauge { position: relative; height: 26px; margin-top: 9px; border-radius: 3px; background: linear-gradient(90deg, #ecd59c, #f6ecd0 50%, #ecd59c); box-shadow: inset 0 0 0 2px #8d6a24; overflow: hidden; } #play .gauge i { position: absolute; top: 2px; bottom: 2px; } #play .gauge .good { background: var(--red); opacity: .8; } #play .gauge .hand { width: 4px; margin-left: -2px; background: var(--ink); }
+#aim { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; } #aim::before { content: ""; position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px rgba(20, 24, 26, .75), inset 0 0 0 1.5px rgba(20, 24, 26, .75); transition: opacity .12s, transform .12s; } #aim.wait::before { opacity: .35; transform: scale(1.35); }
+#ui .mark { position: absolute; left: 0; top: 0; width: 0; white-space: nowrap; font: 400 34px/1 var(--big); color: #fff; text-shadow: 0 0 3px #14181a, 0 1px 5px #14181a; pointer-events: none; }
+body.aims #world { cursor: none; }
 #tourBar { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px calc(var(--pad) + 8px) calc(26px + var(--sb)); display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; pointer-events: none; }
 #tourBar p { margin: 0; max-width: 32em; color: #fff; font-size: clamp(19px, 2.7vmin, 27px); line-height: 1.32; text-shadow: 0 1px 2px rgba(6, 24, 32, .9), 0 0 18px rgba(6, 24, 32, .75); transition: opacity .5s; }
 #tourBar button { pointer-events: auto; flex: none; }
@@ -168,7 +177,7 @@ label.tick input { width: 22px; height: 22px; accent-color: var(--red); }
 body.touch #pace { right: calc(26px + var(--sr)); bottom: calc(46px + var(--sb)); width: 76px; height: 76px; flex-direction: column; justify-content: center; gap: 2px; padding: 0; border-radius: 50%; font-size: 15px; } body.touch #pace kbd { display: none; } body.touch #pace svg { margin: 0; }
 body.touch #where { top: calc(var(--pad) + var(--st)); bottom: auto; max-width: calc(100vw - 236px); }
 body.touch .offer kbd { display: none; } body.touch .offer { padding-left: 18px; }
-body.quiet #where, body.quiet #tools, body.quiet #offers, body.quiet #stick, body.quiet #pace, body.quiet #desk, body.quiet #race, body.quiet #note { opacity: 0; pointer-events: none; visibility: hidden; }
+body.quiet #where, body.quiet #tools, body.quiet #offers, body.quiet #stick, body.quiet #pace, body.quiet #desk, body.quiet #race, body.quiet #play, body.quiet #aim, body.quiet #note { opacity: 0; pointer-events: none; visibility: hidden; }
 
 @media (max-width: 760px) {
   body { font-size: 17px; } .ticket { width: 100%; min-height: 68px; } .tickets { gap: 10px; padding: 0 14px 16px; } .ticket b { font-size: 25px; } .ticket i { font-size: 15px; }
