@@ -365,15 +365,28 @@ of Creatore's and Conway's bands; which band played in July 1912 is not known. T
 showed, how the games were scored and what the animals were fed is not recorded anywhere we looked. All of that is made up after the fashion of the time, and the cards say so.
 
 ## Voices
-`tools/voices/` records them with Kokoro-82M, an open speech model (Apache 2.0) that runs in Chrome on this computer.
-`cast.js` has the 32 voices, who speaks in which conversation, and the words the model says wrong. After a change in `lines.js` or
-`cast.js`:
+`tools/voices/` records them, in one of two ways. Either way the words come from `lines.js` through `list.mjs`, `sound.mjs` cuts the lines, brings
+them to the same loudness and saves them, and `takes.json` keeps a fingerprint of what each recording was made from, so `check.mjs voices` notices
+when one is out of date. Record again whatever you change in `lines.js`.
 
-    node tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything
-    node tools/voices/record.mjs <kit> crowd             # the murmur, mixed from all of them
+**With ElevenLabs**, a paid service. A conversation is one request, so the people in it answer each other, and the pauses they leave are kept: they are
+the third number of a line in `spoken.js`. `actors.js` has the 56 voices, all from ElevenLabs' public library, who speaks in what, and how each line
+is meant. One speaker in ten is from abroad; in Oakland it was one in four. Keep the accents light, and never the point of a joke.
+
+    node tools/voices/eleven.mjs                        # what would be recorded, and how many characters that is; sends nothing
+    node tools/voices/eleven.mjs --go --max 30000       # records it, and stops before it comes to more than that
+    node tools/voices/eleven.mjs --cut                  # from the takes into the site
+    node tools/voices/crowd.mjs                         # the murmur, mixed from all of them
+
+The key stays in the Mac's keychain, and the takes outside this repository; the first lines of `eleven.mjs` say where. Leave out library voices that
+cost extra. A voice can be withdrawn from the library, mostly with two years' notice, so keep the takes.
+
+**With Kokoro-82M**, an open speech model (Apache 2.0) that runs in Chrome on this computer. It costs nothing, and sounds more like reading aloud.
+`cast.js` has the 32 voices and who speaks in which conversation.
+
+    node tools/voices/record.mjs <kit> strike hatpins   # these two again; without names, all that ElevenLabs has not made
 
 The kit is about 380 MB and isn't in this repository; the first lines of `record.mjs` say what belongs in it and where it comes from.
-`takes.json` keeps a fingerprint of the words each recording was made from, so `check.mjs voices` notices when one is out of date.
 Don't use the voices that come with macOS here: Apple allows those only for personal use.
 
 ## Phones

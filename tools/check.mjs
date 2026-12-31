@@ -127,8 +127,8 @@ function stroll(part) {
 }
 /** Everything that is said has its recording, made from today's words: the part that needs no browser. */
 async function recorded() {
-  const { list, stamp } = await import('./voices/list.mjs'), { SPOKEN } = await import('../site/js/spoken.js'), all = list(), made = JSON.parse(fs.readFileSync(path.join(here, 'voices/takes.json'))), dir = path.join(here, '../site/voices'), bad = [];
-  for (const k in all) { if (all[k].some(l => !l.who)) bad.push(`${k} has a part without a voice`); if (!SPOKEN[k]) bad.push(`${k} is not recorded`); else if (SPOKEN[k].length !== all[k].length || made[k] !== stamp(all[k])) bad.push(`${k} has changed since it was recorded`); } for (const k in SPOKEN) if (!all[k]) bad.push(`nobody says ${k} any more`);
+  const { list, stamp } = await import('./voices/list.mjs'), { ask } = await import('./voices/actors.js'), { SPOKEN } = await import('../site/js/spoken.js'), all = list(), now = k => /^eleven /.test(made[k]) ? 'eleven ' + stamp(ask(k, all[k]).map(q => q.body)) : stamp(all[k]), made = JSON.parse(fs.readFileSync(path.join(here, 'voices/takes.json'))), dir = path.join(here, '../site/voices'), bad = [];
+  for (const k in all) { if (all[k].some(l => !l.who)) bad.push(`${k} has a part without a voice`); if (!SPOKEN[k]) bad.push(`${k} is not recorded`); else if (SPOKEN[k].length !== all[k].length || made[k] !== now(k)) bad.push(`${k} has changed since it was recorded`); } for (const k in SPOKEN) if (!all[k]) bad.push(`nobody says ${k} any more`);
   for (const f of fs.readdirSync(dir)) if (f !== 'crowd.m4a' && !SPOKEN[f.replace('.m4a', '')]) bad.push(`voices/${f} is not used`); if (!fs.existsSync(path.join(dir, 'crowd.m4a'))) bad.push('the crowd is not recorded'); return bad;
 }
 /** The recordings open, every line is where spoken.js says, every stop has a call; then a conversation is overheard with the sound on. */

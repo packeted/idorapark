@@ -1,4 +1,4 @@
-// Written by tools/voices/record.mjs: where each line begins in its recording and how long it lasts, in seconds.
+// Written by tools/voices: where each line begins in its recording and how long it lasts, in seconds, and how long the speaker who answers waited.
 export const SPOKEN = {
   'ninth': [[0.12,2.33],[2.79,2.87],[6,1.48],[7.82,4.17],[12.33,2.75],[15.42,2.51]],
   'stairs': [[0.12,2.36],[2.82,4.97],[8.13,2.17],[10.64,4.8],[15.78,1.28],[17.4,3.36]],
