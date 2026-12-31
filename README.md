@@ -1,6 +1,6 @@
 # Idora Park, 1912
 
-Walk through Oakland's Idora Park as it was on Wednesday, July 17, 1912. Ride the rides, drive the Shattuck Avenue streetcar, hear what people talk about, and compare the view with photographs of the day.
+Walk through Oakland's Idora Park as it was on Wednesday, July 17, 1912. Ride the rides, drive the Shattuck Avenue streetcar, hear what people talk about, and compare the view with photographs of the day. Take a turn at the shooting gallery, put on roller skates, throw peanuts to the bears, sit down for three short films, or wait until dark for the volcano.
 
 **Visit it at <https://bushrod.org/idora-park/>.** It runs in the browser, on computers and phones.
 
@@ -8,7 +8,7 @@ Walk through Oakland's Idora Park as it was on Wednesday, July 17, 1912. Ride th
 
 ## What is known and what is guessed
 
-The ground plan is the Sanborn fire insurance survey of 1911: 39 of its sheets, with 4,432 surveyed buildings. The looks follow photographs and postcards of 1905 to 1915, and the names over the shops come from the city directory of 1910. The conversations are invented, but the news in them is real, most of it from the San Francisco Call of that day.
+The ground plan is the Sanborn fire insurance survey of 1911: 39 of its sheets, with 4,432 surveyed buildings. The looks follow photographs and postcards of 1905 to 1915, and the names over the shops come from the city directory of 1910. The conversations are invented, but the news in them is real, most of it from the San Francisco Call of that day. The films, the acts and the scoring of the games are invented too.
 
 House colors, gardens, the insides of most rides and much else are guesses. Every place has a card that says which is which, and the [sources page](https://bushrod.org/idora-park/sources/) lists everything that was used.
 
@@ -51,4 +51,4 @@ The checks open the world in Google Chrome on a Mac. They walk, ride, jump and l
 
 ## Where the pictures and sounds come from
 
-The survey, the postcards and the old photographs of the park are in the public domain. The photograph of 5965 Shattuck Avenue (`site/photos/house.jpg`) comes from a private copy, and its photographer is not known. The voices were made with [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) (Apache License 2.0). The band plays an original march. The carousel plays "Take Me Out to the Ball Game" (1908) and "Daisy Bell" (1892).
+The survey, the postcards and the old photographs of the park are in the public domain. The photograph of 5965 Shattuck Avenue (`site/photos/house.jpg`) comes from a private copy, and its photographer is not known. The voices were made with [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) (Apache License 2.0). The music is worked out by the page itself, note by note, from tunes that are long out of copyright: "The Stars and Stripes Forever" (1896), "Over the Waves" (1888), "Red Wing" (1907), "Take Me Out to the Ball Game" (1908), "Daisy Bell" (1892) and others. The march for Idora Park is new.

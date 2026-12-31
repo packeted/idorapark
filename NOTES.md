@@ -117,7 +117,8 @@ Judgements worth knowing about:
   there. It also seems to draw a wall along the wing's south side; that stretch is left open, since there is no other way on
   to the skating floor.
 - **Skaters.** `skaters.js`. Seventy people, some two by two, go round the hall and the open floor to the left, on clamp-on skates with four wooden
-  wheels each. Everybody in a lane has the lane's pace, so nobody rolls through anybody. One foot is always on the floor. They
+  wheels each. Everybody in a lane has the lane's pace, and two who pass in neighbouring lanes each move over a little, so nobody rolls
+  through anybody. One foot is always on the floor. They
   leave room for a visitor in their way. How loud the wheels are, and from where, is worked out from the skaters around you.
 - **Scenic Railway station.** `station.js`. The cameras of two postcards, solved on the survey, agree to a few inches: parapet 28 ft up,
   as the survey says, tower tops 62 ft. The street side, the west end, the rooms and the small signs are guesses.
@@ -296,7 +297,7 @@ Judgements worth knowing about:
 - `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `skaters.js` (round the rink), `nav.js` (floors, walls, routes).
 - `overhead.js`: what hangs low over people's heads, such as awnings, eaves and strings of lamps. It is read off the finished shapes near the
   visitor, a little in every frame. Only the jump needs it.
-- `sound.js`: synthesizes everything but the voices, the band and the carousel organ included. The crowd is a murmur mixed from
+- `sound.js`: synthesizes everything but the voices, bands and organs included. The crowd is a murmur mixed from
   the recorded lines, too many at once to follow.
 - `carsound.js`: the streetcars, worked out from their machinery: gears, motors, wheels, rail joints, air pump, brakes, gong and bell. In the
   workbench `CARS()` draws a car's arrival and departure as a picture of its sound.
@@ -313,6 +314,38 @@ Judgements worth knowing about:
   Whatever has no height stays shut. Leave it out for tracks, rides, pens, water and buildings, and for a wall with nowhere to go behind it.
   Two things shut by themselves: a wall under a roof too low to stand on it, and a bench where somebody sits. At the controller Space
   is still the brake, in flight it climbs, and on the tour it goes on to the next picture.
+
+## Games, shows and whoever watches
+**The visitor's turn.** `play.js` is what the visitor is in while they play: E begins and leaves, the pointer aims, a click, a tap or Space acts.
+A game is a class with `near(x, z)` (is there a place for one more here), `start(k)`, `stop()`, `out()` (where one is put down), `fov()`, `hud()`
+(what the panel says) and `update(dt, t)`. Most extend `Turn` in `turn.js` and tell what happens step by step in a generator, `round()`, just
+as the players in `games.js` do. Whoever stood there steps aside for as long as it lasts (`lend()` and `back()` in `games.js`).
+- `stands.js`: shooting gallery, high striker, box ball, ball game. `portrait.js`: the photographer's camera. `machines.js`, `cards.js`: the Penny Arcade.
+- `hall.js`, `hallroom.js`: a seat in the picture hall. `stalls.js`: a seat at the band concert.
+- `glide.js`: roller skates. Skating is walking with other feet, not a game of its own, so the visitor stays in the walking mode.
+- `bears.js`, `monkeys.js`, `cockatoos.js`: the animals, and what the visitor does with them.
+- `playui.js` draws the panel and the ring. A small window has little room beside the panel, so `room()` in `play.js` moves the middle of the view to
+  where it is free. Use `ray()`, `show()` and `fit()` for anything that is aimed at, and they take that into account; `whole: true` switches it off.
+- `PLAY` in `guide.js` is the list on the map, with the spot where one stands to begin. `play: [...]` on a card gives it a button.
+
+**Films.** `film.js` is the camera, `sets.js` the scenery, `reels.js` the four films of the picture machines, `chase.js` and `signal.js` the comic and the
+drama of the picture hall; the travel picture there is taken from a car of the Scenic Railway in the park itself. No picture is stored: each is worked out from
+its number when it is wanted, so the crank may turn as slowly as one likes, or stand still. `cues.js` has what the pianist and the effects man play, `traps.js` how that sounds.
+
+**Shows.** `programme.js` and `troupe.js`: six numbers in the amphitheatre, with dancers and a whistler. `rinkshow.js`, `organ.js`: the acts
+on the skating floors and the band organ. `volcano.js`, `fireworks.js`: the Mountain Slide after a quarter to nine. `juggler.js`, `tricks.js`: the free act before the sideshow.
+Whatever moves to music is a function of the beat, so a row of pictures taken a beat apart shows at once where an arm goes wrong.
+
+**Whoever watches.** `gaze.js` says who looks at what: heads follow a car round the track, people clap, wave, point and laugh, each after a moment of their own
+(`react(id, share, ways, seconds)`). `doings.js` makes the riders shriek and the boats splash. `trade.js` and `wagon.js` let people buy something and walk on with it.
+
+**Music and noises.** `tunes.js` has the tunes as notes, all from before 1912 and out of copyright, and `music.js` the instruments. `throng.js` is laughter, cheers and
+shrieks, `ridesound.js` the rides, `gamesound.js` everything small. Nothing here is a recording. The levels were set by measuring them against
+the murmur of the park, not by ear, so trust an ear over them.
+
+**What is known.** The survey has the picture hall, the arcade, the monkey house and the rink; a paper of 1912 has a free musical comedy every week in the
+amphitheatre; the volcano with fireworks on Saturday nights and Mlle. Marzella's cockatoos are recorded in one line each. What was played, shown, danced,
+juggled or fed is not recorded anywhere we looked. All of that is made up after the fashion of the time, and the cards say so.
 
 ## Voices
 `tools/voices/` records them with Kokoro-82M, an open speech model (Apache 2.0) that runs in Chrome on this computer.
@@ -340,7 +373,10 @@ walls, trunks and poles, and looks straight down on the streets around the park 
 surfaces that lie in one plane, which flicker: keep a board or a band 12 mm off what is behind it, and a sign 25 mm. It
 also finds two faces of one colour whose bricks or boards do not line up; where walls meet at a corner, build them with `ends: false`. The checks also read every conversation and make sure that somebody stands where it can be said, let two dozen begin, ride a streetcar
 to hear the stops called, take a stroll through the park to see that whatever is begun is heard to its end, play every recording, and watch three minutes of play on the midway.
-`skate` follows the skaters for fifty seconds: wheels on the floor, a metre from every post and wall, room for whoever stands in the way.
+`skate` follows the skaters for fifty seconds: wheels on the floor, half a metre from every post and wall, room for whoever stands in the way. Then it lets them start
+from twenty other places in the round, some of them while the park is filling up, and sees that nobody rolls through anybody.
+`play` begins and leaves every game from every place the list on the map leads to, wins what a steady hand can win, watches every reel to its end, skates once
+round, and tries the keys, the mouse and a finger. In four small windows it makes sure that nothing lies over the way out.
 `jump` presses Space and taps in every situation, jumps at everything low, everything tall and every vehicle, and works out all that jumping
 brings within reach: each spot needs a way back, and none may be on a track. Its tools are in `workbench/dev/jump.js`.
 
