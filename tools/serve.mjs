@@ -2,7 +2,7 @@
 // Serves site/ and, for what isn't there, the workbench (dev.html).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const roots = ['../site', '../workbench'].map(p => fileURLToPath(new URL(p, import.meta.url))), port = +(process.argv[2] || 8123);
-const type = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json', '.css':'text/css', '.jpg':'image/jpeg', '.png':'image/png', '.svg':'image/svg+xml', '.m4a':'audio/mp4' };
+const type = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json', '.css':'text/css', '.jpg':'image/jpeg', '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml', '.m4a':'audio/mp4' };
 http.createServer((q, r) => {
   let p = path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (p.endsWith('/')) p += 'index.html';
   const f = roots.map(root => path.join(root, p)).find((f, i) => f.startsWith(roots[i] + path.sep) && fs.existsSync(f)); if (!f) { r.writeHead(404).end('not found'); return; }

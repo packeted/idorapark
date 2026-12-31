@@ -23,6 +23,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" id="fonts" media="print" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Josefin+Sans:ital,wght@1,600&family=League+Gothic&display=swap">
 <link rel="stylesheet" href="css/site.css">
+<link rel="preload" as="image" href="cover/wide.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="cover/tall.webp" media="(max-aspect-ratio: 999/1000)" fetchpriority="high">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
 <link rel="modulepreload" href="js/boot.js">
 <link rel="modulepreload" href="js/main.js">
@@ -162,6 +164,7 @@
 <link rel="modulepreload" href="js/world.js">
 </head>
 <body class="loading">
+<picture><source media="(max-aspect-ratio: 999/1000)" srcset="cover/tall.webp"><img id="cover" src="cover/wide.webp" alt=""></picture>
 <canvas id="world" tabindex="0" role="application" aria-label="Idora Park in 1912. Arrow keys walk and turn, Q switches to running, Space jumps, M opens the map."></canvas>
 <div id="border" aria-hidden="true"></div>
 <main id="title">
@@ -177,7 +180,7 @@
   <div class="caption"><span class="place">Idora Park, Oakland, Calif.</span><span id="load" role="status"><span id="loadText">Unrolling the 1911 survey</span><span class="bar"><span id="loadBar"></span></span></span></div>
 </main>
 <div id="ui" hidden></div>
-<noscript><p class="stop">This world is drawn live in your browser and needs JavaScript.</p></noscript>
+<noscript><p>This world is drawn live in your browser and needs JavaScript.</p></noscript>
 <script type="module" src="js/boot.js"></script>
 </body>
 </html>
