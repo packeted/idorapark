@@ -9,5 +9,11 @@
   "scripts": {
     "start": "node tools/serve.mjs",
     "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }

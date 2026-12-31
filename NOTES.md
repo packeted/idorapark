@@ -428,6 +428,9 @@ brings within reach: each spot needs a way back, and none may be on a track. Its
 and `HANG=` with the same pattern leaves them unanswered. Add `?q=light|good|best` to fix the tier.
 
 ## Putting it online
-Visitors still get the copy in bushrod.org's own repository, so a change made here goes live only once it is copied there.
+Cloudflare serves `site/` as it is, as a Worker of its own without a script (`wrangler.jsonc`). Whatever is merged into `main` goes live within a minute:
+Workers Builds runs `npx wrangler deploy`. Only that needs the package in `package.json`; the park, its tools and its checks need nothing installed.
+All other pages of bushrod.org come from that site's own repository, but every address there that begins with `/idora-park` lands here.
+`site/_headers` holds the security headers, and `site/404.html` is shown for an address that does not exist.
 `idora.bushrod.org` sends people on to `bushrod.org/idora-park/`. `site/img/share.jpg` is the picture shown when someone shares
 the link.

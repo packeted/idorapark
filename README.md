@@ -47,6 +47,7 @@ The checks open the world in Google Chrome on a Mac. They walk, ride, jump and l
 - `site/` is everything a visitor gets: the world itself in `js/`, the ground plan in `data/town.json`, the recordings in `voices/`
 - `tools/` has the scripts that drew the ground plan from the survey, recorded the voices and check the world
 - `workbench/` is a page without the interface, for placing the camera and measuring
+- `wrangler.jsonc` tells Cloudflare how to serve `site/`; whatever is merged into `main` goes live by itself
 - [NOTES.md](NOTES.md) explains how the world is put together, and says for the rides and the main buildings what is measured and what is guessed
 
 ## Where the pictures and sounds come from
