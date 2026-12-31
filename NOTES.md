@@ -92,7 +92,8 @@ Judgements worth knowing about:
   `coalyard.js`. The first lines of each file say what is measured, from what, and what is guessed.
 - **Shops.** `stores.js` has a table of 45 buildings with their shopfronts. A name goes over a door only if the 1910 directory lists
   somebody at that house number. Otherwise the board says what the map says, or stays blank. Lettering and windows are typical.
-- **Conversations.** Every one is invented; the news in them isn't. No real person is given words they didn't say. The voices are
+- **Conversations.** Every one is invented; the news in them isn't. It comes from the San Francisco Call of July 5 to 17, 1912, and a
+  comment in `lines.js` says where. No real person is given words they didn't say, and private people are not named. The voices are
   computer-made, and the About page says so. A visitor hears a conversation once and has never heard of any of it, so the first line
   says what it is about, every line answers the one before, a name comes with who it is, and the end needs no explaining. Before a
   new one goes in, let somebody read it who knows nothing about 1912.

@@ -8,7 +8,7 @@ Walk through Oakland's Idora Park as it was on Wednesday, July 17, 1912. Ride th
 
 ## What is known and what is guessed
 
-The ground plan is the Sanborn fire insurance survey of 1911: 39 of its sheets, with 4,432 surveyed buildings. The looks follow photographs and postcards of 1905 to 1915, and the names over the shops come from the city directory of 1910. The conversations are invented, but the news in them is real, most of it from the San Francisco Call of that day. The films, the acts and the scoring of the games are invented too.
+The ground plan is the Sanborn fire insurance survey of 1911: 39 of its sheets, with 4,432 surveyed buildings. The looks follow photographs and postcards of 1905 to 1915, and the names over the shops come from the city directory of 1910. The conversations are invented, but the news in them is real, most of it from the San Francisco Call of July 1912. The films, the acts and the scoring of the games are invented too.
 
 House colors, gardens, the insides of most rides and much else are guesses. Every place has a card that says which is which, and the [sources page](https://bushrod.org/idora-park/sources/) lists everything that was used.
 
