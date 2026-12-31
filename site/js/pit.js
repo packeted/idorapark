@@ -17,7 +17,7 @@ const BASS = { o: [-.13, 0, -.50], d: V(-.05, 1, .20).normalize().toArray(), tur
 /** Who sits where: across from the middle as the audience sees it, toward the audience, and what they play. The leader is at LEAD. */
 const LEAD = [0, 3.14], DESKS = [[-.98, 2.98, 'violin'], [-1.62, 3.06, 'violin'], [-1.12, 2.16, 'violin'], [-1.80, 2.26, 'viola'], [-.44, 1.62, 'cello'], [-4.02, 1.72, 'bass'], [-2.86, 1.98, 'piano'], [.52, 1.66, 'flute'], [1.16, 2.02, 'clar'], [1.72, 2.36, 'clar'], [1.08, 3.0, 'corn'], [1.72, 3.10, 'corn'], [2.42, 2.02, 'trom'], [3.52, 2.30, 'drum']];
 /** Chin and scroll of a fiddle, where the bow crosses it and which way the bow points: to the right, up from the heels of somebody who stands, and back. Then the same while there is nothing to play. */
-const CHIN = V(-.07, 1.46, -.10), AXIS = V(-.45, -.10, -.89).normalize(), CROSS = V(-.187, 1.484, -.331), BOW = V(.87, -.20, -.45).normalize(), KNEE = V(-.13, .97, -.36), UP = V(-.06, 1, -.10).normalize(), LAP = V(.17, .985, -.30), LAY = V(-.32, .04, -.95).normalize();
+const CHIN = V(-.07, 1.46, -.10), AXIS = V(-.45, -.10, -.89).normalize(), CROSS = V(-.187, 1.484, -.331), BOW = V(.87, -.20, -.45).normalize(), KNEE = V(-.13, .97, -.36), UP = V(.10, 1, .02).normalize(), LAP = V(.17, .985, -.30), LAY = V(-.32, .04, -.95).normalize();
 
 export class Pit {
   constructor(show, lights) {
@@ -67,7 +67,7 @@ export class Pit {
   fiddle(p, t, b, playing, R) {
     const { f, ins } = p, i = this.strings.indexOf(p), k = ease(R), own = (m, o, z, y) => { C.copy(z).negate(); A.crossVectors(y, C).normalize(); B.crossVectors(C, A); m.makeBasis(A, B, C).setPosition(o); N.makeRotationY(f.r).setPosition(f.x, f.y, f.z); return m.premultiply(N); };
     if (ins === 'cello') { const s = playing ? .30 + .20 * tri(b / 2 + .2) : .3, h = [lerp(.10 + s, .16, k), lerp(.985, 1.02, k), lerp(-.52, -.40, k)]; reach(f, -1, [lerp(-.10, -.12, k), lerp(1.34 + .03 * Math.sin(b * 2.2), 1.30, k), lerp(-.20, -.24, k)]); reach(f, 1, h); D.set(-1, lerp(.12, -.1, k), lerp(.06, -.4, k)).normalize(); this.bows.setMatrixAt(4, own(M, A.set(...h).clone(), D.clone(), V(0, .3, -1))); return; }
-    const o = CHIN.clone().lerp(KNEE, k), d = AXIS.clone().lerp(UP, k).normalize(), y = V(.30, .95, .05).lerp(V(0, .1, -1), k).normalize(); this.fiddles.setMatrixAt(i, own(M, o, d, y)); const l = o.clone().addScaledVector(d, .47 + .03 * Math.sin(Math.floor(b * 1.5) * 1.9)); reach(f, -1, [l.x - .01, l.y - .03, l.z]);
+    const o = CHIN.clone().lerp(KNEE, k), d = AXIS.clone().lerp(UP, k).normalize(), y = V(.30, .95, .05).lerp(V(0, .1, -1), k).normalize(); this.fiddles.setMatrixAt(i, own(M, o, d, y)); const l = o.clone().addScaledVector(d, lerp(.47 + .03 * Math.sin(Math.floor(b * 1.5) * 1.9), .38, k)); reach(f, -1, [l.x - .01, l.y - .03, l.z]);
     const s = playing ? .37 + .24 * tri(b / 2 + (i % 2) * .03) : .30, e = BOW.clone().lerp(LAY.clone().negate(), k).normalize(), h = CROSS.clone().addScaledVector(BOW, s).lerp(LAP, k); reach(f, 1, [h.x, h.y, h.z]); this.bows.setMatrixAt(i, own(M, h, e.negate(), V(0, 1, 0)));
   }
   /** Drums: the right hand on the snare, the left on the cymbal or both at rest. */

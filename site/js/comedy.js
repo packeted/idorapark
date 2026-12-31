@@ -81,7 +81,7 @@ const ring = (g, X, Z, A0, B0, u, dir = 1) => { const a = TAU * u; g.X = X + A0 
 /** Arms of a swimmer, w strokes: the breast stroke, and the crawl. */
 const breast = (g, w) => { const u = w - Math.floor(w), p = g.p, a = u < .35 ? ease(u / .35) : 1, o = smooth(.40, .72, u), r = smooth(.74, 1, u); p[4] = p[5] = lerp(lerp(.55, 1.42, a) - .25 * o, .55, r); p[6] = p[7] = lerp(lerp(2.0, .06, a), 2.0, r); p[8] = p[9] = lerp(lerp(-.10, -.12, a) + 1.35 * o, -.10, r); p[10] = .12 + .20 * a * (1 - r); p[12] = -.18; }, crawl = (g, w) => { const s = Math.sin(TAU * w), p = g.p; p[4] = 1.35 + 1.25 * s; p[5] = 1.35 - 1.25 * s; p[6] = .30 + .5 * Math.max(0, s); p[7] = .30 + .5 * Math.max(0, -s); p[8] = p[9] = .16; p[10] = .16; p[11] = -.35 * s; };
 /** A bow of the men, a curtsy of the ladies, k deep. */
-const bow = (g, man, k) => { const q = man ? BOW : CURTSY; for (let i = 0; i < 13; i++) g.p[i] = lerp(STAND[i], q[i], k); if (!man) g.spread = .08 * k; };
+const bow = (g, man, k) => { const q = man ? BOW : CURTSY; for (let i = 0; i < 13; i++) g.p[i] = lerp(STAND[i], q[i], k); if (!man) g.spread = .15 * k; };
 /** Hand to the brow: s 1 the right. */
 const brow = (g, s = 1, k = 1) => { g[s > 0 ? 'rh' : 'lh'] = [s * .095, 1.69, -.125, k]; };
 const lady = (i) => i === MARY || (i > 3 && i < 7) || (i >= GIRLS && i < BOYS);
@@ -180,14 +180,14 @@ const DO = {
     }
     if (i === LAMB) { const s = Math.sin(b * PI / 2); at(g, 0, .05); g.v = 2.6; if (r < 92) { set(g, STAND); g.p[8] = g.p[9] = 1.1; g.p[6] = g.p[7] = .3; kick(g, b, .75); g.X += .4 * s * .5; } else { at(g, .15, .08, r > 94 ? -.8 : 0); if (r > 94.2) { g.p[4] = g.p[5] = .02; g.p[6] = g.p[7] = .1; g.p[8] = g.p[9] = -.05; g.tilt = .10; g.p[10] = -.08; } else set(g, ARMSUP); } return; }
     const girl = c >= 0 && m < 0, s = girl ? (c < 4 ? -1 : 1) : m < 3 ? -1 : 1, q = girl ? c & 3 : m % 3; if (girl && r < 16) { at(g, s * (3.3 - q * .2), -1.25 - q * .2); return; }
-    if (girl && r < 32) { /* they come riding */ ring(g, s * 1.95, -.85, 1.25, .72, (s < 0 ? .5 : 0) + s * (-(r - 16) / 12 + q * .17), s < 0 ? -1 : -1 * -1 * -1); g.h = Math.atan2(-Math.sin(TAU * ((s < 0 ? .5 : 0) + s * (-(r - 16) / 12 + q * .17))) * 1.25 * -s, Math.cos(TAU * ((s < 0 ? .5 : 0) + s * (-(r - 16) / 12 + q * .17))) * .72 * -s); reins(g, b); g.fast = 1; g.v = 3.2; skip(g, b, .9); return; }
+    if (girl && r < 32) { /* they come riding */ const u = (s < 0 ? .5 : 0) + s * (q * .17 - (r - 16) / 12), a = TAU * u; ring(g, s * 1.95, -.85, 1.25, .72, u, -1); g.h = Math.atan2(Math.sin(a) * 1.25 * s, -Math.cos(a) * .72 * s); reins(g, b); g.fast = 1; g.v = 3.2; skip(g, b, .9); return; }
     if (girl && r < 48) { at(g, (c - 3.5) * .84, -.35); const k = r - 32; if (k < 8) { reins(g, b); g.X += .42 * Math.sin(k * PI / 4); g.h = .5 * Math.cos(k * PI / 4); skip(g, b, .8); } else { set(g, LINK); g.p[8] = g.p[9] = 1.2; kick(g, b, 1.12); } g.v = 3.2; return; }
     if (!girl && r < 48) { at(g, (m - 2.5) * .95 + Math.sign(m - 2.5) * .55, -1.55 - .2 * (m & 1)); set(g, CLAPS); g.p[6] = g.p[7] = 1.42 - .25 * Math.cos(PI * b * 2); sway(g, b, 2); return; }
     if (r < 80) { // everybody swings a partner; two of the girls bring Mr. Lamb
       if (girl && c > 2 && c < 5) { const o = c === 3 ? -1 : 1; at(g, o * .72, .02 - (r < 64 ? .25 : 0)); set(g, LINK); g.p[8] = g.p[9] = 1.1; g.p[o < 0 ? 8 : 9] = .35; if (r < 64) { set(g, CLAPS); g.p[6] = g.p[7] = 1.42 - .25 * Math.cos(PI * b * 2); skip(g, b, .4); } else { g.X += .2 * Math.sin(b * PI / 2); kick(g, b, 1.0); } return; }
       const k = girl ? (c < 3 ? c : c - 2) : m, X = [-3.05, -1.95, -1.35, 1.35, 1.95, 3.05][k], Z = [-.55, -1.45, -.30, -.30, -1.45, -.55][k], x = X * 1.0, u = (r - 48) / 6 * (k & 1 ? 1 : -1), a = TAU * u, o = girl ? 1 : -1, R = .33; at(g, x + o * R * Math.sin(a), Z + o * R * Math.cos(a) - (k === 2 || k === 3 ? .35 : 0), a + (girl ? PI : 0) + (k & 1 ? .5 : -.5)); set(g, STAND); g.p[4] = g.p[5] = 1.05; g.p[6] = g.p[7] = .35; g.p[8] = g.p[9] = .14; g.p[10] = -.10; g.fast = 1; g.v = 3.4; skip(g, b, .6); if (girl) g.spread = .10; return;
     }
-    if (girl) { at(g, (c - 3.5) * .84 + (c < 4 ? -.35 : .35), -.35 - .10 * (c & 1)); if (r < 94) { set(g, LINK); g.p[8] = g.p[9] = 1.15; kick(g, b, 1.15); } else { set(g, c & 1 ? ARMSUP : CURTSY); if (!(c & 1)) { g.p[4] = 2.4; g.p[6] = .2; g.p[10] = .05; g.p[12] = -.1; } } } else { at(g, (m - 2.5) * 1.05, -1.30); if (r < 94) { set(g, AKIMBO); kick(g, b, 1.2); } else { set(g, ARMSUP); g.air = .10 * Math.abs(Math.sin(PI * b)) * (r < 96 ? 1 : 0); } } g.v = 3.2;
+    if (girl) { at(g, (c - 3.5) * .84 + (c < 4 ? -.35 : .35), -.35 - .10 * (c & 1)); if (r < 94) { set(g, LINK); g.p[8] = g.p[9] = 1.15; kick(g, b, 1.15); } else { set(g, c & 1 ? ARMSUP : CURTSY); g.spread = .15; if (!(c & 1)) { g.p[4] = 2.4; g.p[6] = .2; g.p[10] = .05; g.p[12] = -.1; } } } else { at(g, (m - 2.5) * 1.05, -1.30); if (r < 94) { set(g, AKIMBO); kick(g, b, 1.2); } else { set(g, ARMSUP); g.air = .10 * Math.abs(Math.sin(PI * b)) * (r < 96 ? 1 : 0); } } g.v = 3.2;
   },
   /** His wife finds him; the burglar knows his umbrella; who has the last word. */
   umbrella(g, i, b, T, S) {

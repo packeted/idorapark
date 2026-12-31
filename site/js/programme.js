@@ -46,6 +46,8 @@ export class Programme {
   get next() { return this.list[(this.k + 1) % this.list.length]; }
   /** The next one for which there is music to be made ready. */
   get soon() { const l = this.list; for (let i = 1; i < l.length; i++) { const q = l[(this.k + i) % l.length]; if (q.p) return q; } return this.now; }
+  /** In the evening, while the curtain is up, the audience is quiet. */
+  get still() { const { now: q, t } = this; return this.evening && t > 0 && t < q.len && !!q.up?.(t, t - q.len); }
   /** A bandsman takes his place, and is handed his instrument. */
   add(f, ins, x, z, ry) { const p = { f, ins, x, z, ry, y: f.y, up: 0, dn: 0, i: this.men.length }; this.men.push(p); if (HOLD[ins]) (this.kinds[ins] ||= []).push(p); if (ins === 'baton') { this.lead = new Body(f, f.x, f.y, f.z, f.r); this.lead.r0 = f.r; } if (ins === 'timp' || ins === 'drum') p.body = new Body(f, f.x, f.y, f.z, f.r); return p; }
   build(draw) {

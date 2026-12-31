@@ -63,6 +63,8 @@ export const CALLERS = {
 export const CONDUCTOR = 'gus';
 /** The company on the Social Whirl, by its letters: see lines.js. */
 export const COMPANY = { J: 'roy', W: 'ned', P: 'carl', G: 'heart', M: 'jess', F: 'alma', E: 'tim', S: 'bud', R: 'dot', L: 'may', D: 'ivy', N: 'emma', B: 'gus' };
+/** On the big stage: Mr. Lamb, Mrs. Lamb, Alan the painter, Mr. Blackwell from Idaho and Sylvia. */
+export const PLAYERS = { L: 'lewis', M: 'emma', A: 'puck', B: 'carl', S: 'bella' };
 
 /** The speller's alphabet turned into the one the voices learned from. */
 const LETTERS = [['ʔn', 'tᵊn'], ['ʔ', 't'], ['aɪ', 'I'], ['aʊ', 'W'], ['dʒ', 'ʤ'], ['eɪ', 'A'], ['tʃ', 'ʧ'], ['ɔɪ', 'Y'], ['əl', 'ᵊl'], ['ɚ', 'əɹ'], ['r', 'ɹ'], ['ɐ', 'ə'], ['ɬ', 'l'], ['zn̩t', 'zᵊnt'], ['dnt', 'dᵊnt'], ['oʊ', 'O'], ['ɜːɹ', 'ɜɹ'], ['ɜː', 'ɜɹ'], ['ɪə', 'iə'], ['ː', ''], ['ɾ', 'T'], ['ɹɹ', 'ɹ']];

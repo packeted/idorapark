@@ -1,4 +1,4 @@
-// A chair before the band in the amphitheatre. The visitor sits among the audience, looks about, looks closer and claps; what is played and danced is in programme.js and troupe.js.
+// A chair before the stage in the amphitheatre. The visitor sits among the audience, looks about, looks closer and claps; what is played and danced is in programme.js, troupe.js and, in the evening, comedy.js.
 import { seat, HIP } from './people.js';
 import { PI } from './turn.js';
 import { clamp, lerp } from './util.js';
@@ -6,8 +6,10 @@ import { clamp, lerp } from './util.js';
 const name = (t) => /^A |“/.test(t) ? t : `“${t}”`;
 
 export class Stalls {
-  constructor(P) { Object.assign(this, { P, id: 'stalls', name: 'Band concert', label: 'Take a seat before the band', bye: 'Leave your seat', turn: [1.2, .45], held: false, tap: false, over: 0, zoom: 0, z: 0, whole: true }); }
+  constructor(P) { Object.assign(this, { P, id: 'stalls', bye: 'Leave your seat', turn: [1.2, .45], held: false, tap: false, over: 0, zoom: 0, z: 0, whole: true }); }
   get show() { return this.P.app.crowd?.show; }
+  get name() { return this.show?.evening ? '“Mary’s Lamb” on the big stage' : 'Band concert'; }
+  get label() { return this.show?.evening ? 'Take a seat for “Mary’s Lamb”' : 'Take a seat before the band'; }
   get open() { return !!this.show && this.P.app.crowd.level > .06 && this.P.app.music !== false; }
   near(x, z) { const [X, Z] = this.show.into(x, z), d = Math.hypot(Math.max(0, Math.abs(X) - 9.9), Math.max(0, 4.7 - Z, Z - 14.3)); return d < 2.8 && { k: 0, d: d + .3 }; }
   start() {
