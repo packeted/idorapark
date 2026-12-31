@@ -157,6 +157,10 @@ Judgements worth knowing about:
   1910, which is free-hand, so they may be ten metres out. The steps behind the gate are on a postcard. The old wooden band stand
   is on another that doesn't say where it stood; no. 26 on the survey has its size and is open on all sides. The cave at no. 25
   is a reading of the drawing.
+- **The bear pit.** `bearPen` in `grounds.js`, `bears.js`. A postcard shows four bears, a ledge of piled stone with a den in it and a tall picket fence
+  behind them. The front is from “Mabel's Wilful Way”, the comedy of 1915, at about 3:30 and 4:00: round iron bars roughly 14 cm apart and higher than a man,
+  a rail across them at the breast and two at the top, a white fence in front with a broad flat rail, and a bear that stands up at the bars and is fed by hand.
+  The film doesn't show how far the bars went round, so here they are on the two sides where people stand and the pickets on the others.
 - **Mountain Slide.** `slide.js`, `crag.js`. The outline, the double chute, the open stair, the lookout under its roof of crags, the cave, the
   ticket box, the railings, the gate bar and the canvas at the foot are traced from the 1912 photograph. The relief of the rock is
   worked out from the same picture's light and shade (`tools/crag`): what leans back to the sun is bright, an overhang is dark. So the
@@ -295,7 +299,7 @@ Judgements worth knowing about:
   anybody else, and on foot they find their way round those who sit on a small net of rings and spokes. A visitor who rides gets the
   place next to the sailor. What they say is `WHIRL` and `CRIES` in `lines.js`, with a letter for each of them.
 - `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
-- `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `skaters.js` (round the rink), `nav.js` (floors, walls, routes).
+- `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes; every place deals out its own people, `deal()`, so a change in one doesn't reshuffle the others), `skaters.js` (round the rink), `nav.js` (floors, walls, routes).
 - `overhead.js`: what hangs low over people's heads, such as awnings, eaves and strings of lamps. It is read off the finished shapes near the
   visitor, a little in every frame. Only the jump needs it.
 - `sound.js`: synthesizes everything but the voices, bands and organs included. The crowd is a murmur mixed from
