@@ -54,7 +54,7 @@ class Body {
   /** Where the palm really is, with something held at o from it. */
   palm(s, o = [0, 0, 0]) { const a = this.f.a, i = s < 0 ? 0 : 1, c = Math.cos(a[22]), n = Math.sin(a[22]); palm(s, a[16 + i], a[18 + i], a[20 + i], O); const y = O[1] - .94, z = O[2]; return this.out([O[0] + o[0], .94 + c * y + n * z + o[1] - (this.drop || 0) / this.f.s, c * z - n * y + o[2]]); }
   pose(t, dt) {
-    const f = this.f, a = f.a, y = f.y; if (this.walk > .02) Pose.walk(a, f.ph = (f.ph || 0) + this.walk * dt * 3.7 / f.s, clamp(this.walk / 1.1, .3, 1.2)); else Pose.idle(a, t, f.sd);
+    const f = this.f, a = f.a, y = f.y; if (this.walk > .02) { Pose.walk(a, f.ph = (f.ph || 0) + this.walk * dt * 3.7 / f.s, clamp(this.walk / 1.1, .3, 1.2) * (this.fast || 1)); if (this.fast > 1) { const k = this.fast - 1; a[18] += 2.0 * k; a[19] += 2.0 * k; a[22] += .26 * k; } } else Pose.idle(a, t, f.sd);
     if (this.sit > 0) { const b = a.slice(12, 24), k = this.sit; Pose.sit(a, t, f.sd); Pose.knees(f); a[22] -= .08; if (k < 1) for (let i = 0; i < 12; i++) a[12 + i] = lerp(b[i], a[12 + i], k); }
     a[22] += this.lean; a[23] = lerp(a[23], this.yaw, this.look); a[31] = this.pitch; if (this.stride) { a[12] += .55 * this.stride; a[14] += .30 * this.stride; a[13] -= .42 * this.stride; a[15] += .25 * this.stride; }
     if (this.squat > 0) { const h = Math.acos(clamp((.92 - this.squat * .5) / .92, .3, 1)) * 1.4, k = h + Math.asin(clamp(.43 * Math.sin(h) / .49)); a[12] += h; a[13] += h; a[14] += k; a[15] += k; } if (this.squat > 0 || this.stride) f.y = y - (.92 - Math.max(.43 * Math.cos(a[12]) + .49 * Math.cos(a[14] - a[12]), .43 * Math.cos(a[13]) + .49 * Math.cos(a[15] - a[13]))) * f.s;
@@ -66,7 +66,7 @@ class Body {
 
 // ---- smoke and fire ---------------------------------------------------------------------------------
 /** Soft puffs that face the eye: powder smoke, dust from a broken pipe, the light at a muzzle. */
-class Puffs {
+export class Puffs {
   constructor(scene, n = 72) {
     this.n = n; this.l = []; const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.b = new THREE.InstancedInterleavedBuffer(new Float32Array(n * 12), 12, 1); this.b.setUsage(THREE.DynamicDrawUsage); ['iA', 'iB', 'iC'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(this.b, 4, i * 4))); g.instanceCount = 0;
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'attribute vec4 iA,iB,iC; varying vec4 vB; varying vec4 vQ; void main(){ vB=iB; vQ=vec4(position.xy,iC.yz); float c=cos(iC.x),s=sin(iC.x); vec4 p=viewMatrix*vec4(iA.xyz,1.); p.xy+=vec2(c*position.x-s*position.y,s*position.x+c*position.y)*iA.w; gl_Position=projectionMatrix*p; }',
@@ -75,11 +75,11 @@ class Puffs {
           float n=ns(vQ.xy*2.2+vQ.z*7.)*.65+ns(vQ.xy*5.+vQ.z*3.)*.35,a=vB.a*smoothstep(1.,.15,r+.75*(n-.45)); gl_FragColor=vec4(vB.rgb*(.8+.4*n)*a,a); }` });
     const me = this.mesh = new THREE.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 6; me.name = 'puffs'; me.visible = false; scene.add(me);
   }
-  /** Smoke at p with speed v, growing from s0 to s1 over a life of so many seconds. fire: a flash instead, brighter than any wall. */
-  add(p, v, s0, s1, life, a = .5, o = {}) { if (this.l.length < this.n) this.l.push({ p: p.slice(), v: v.slice(), s0, s1, life, a, t: 0, r: Math.random() * TAU, sd: Math.random() * 10, c: o.c || [.92, .94, 1], fire: o.fire || 0, star: o.soft ? 0 : 1 }); }
+  /** Smoke at p with speed v, growing from s0 to s1 over a life of so many seconds. fire: a flash instead, brighter than any wall. k: how fast the air stops it, g: how heavy it is, to: the colour it cools to. */
+  add(p, v, s0, s1, life, a = .5, o = {}) { if (this.l.length < this.n) this.l.push({ p: p.slice(), v: v.slice(), s0, s1, life, a, t: 0, r: Math.random() * TAU, sd: Math.random() * 10, c: o.c || [.92, .94, 1], to: o.to, k: o.k ?? 2.6, g: o.g || 0, fire: o.fire || 0, star: o.soft ? 0 : 1 }); }
   update(dt, expo) {
     const A = this.b.array, m = Wires.amb.value.x * .30; let k = 0; this.l = this.l.filter(q => (q.t += dt) < q.life);
-    for (const q of this.l) { const u = q.t / q.life, d = Math.exp(-dt * 2.6); for (let i = 0; i < 3; i++) { q.p[i] += q.v[i] * dt; q.v[i] *= d; } q.v[1] += dt * .12; q.r += dt * .3; const s = lerp(q.s0, q.s1, Math.sqrt(u)), f = q.fire ? q.fire / expo * (1 - u * .6) : m, o = k * 12; A[o] = q.p[0]; A[o + 1] = q.p[1]; A[o + 2] = q.p[2]; A[o + 3] = s; A[o + 4] = q.c[0] * f; A[o + 5] = q.c[1] * f; A[o + 6] = q.c[2] * f; A[o + 7] = q.fire ? -1 : q.a * (1 - u) ** 1.4 * Math.min(1, q.t * 24); A[o + 8] = q.r; A[o + 9] = q.sd; A[o + 10] = q.star; k++; }
+    for (const q of this.l) { const u = q.t / q.life, d = Math.exp(-dt * q.k), w = q.to ? Math.min(1, u * 2.6) : 0, C = (i) => q.to ? lerp(q.c[i], q.to[i], w) : q.c[i]; for (let i = 0; i < 3; i++) { q.p[i] += q.v[i] * dt; q.v[i] *= d; } q.v[1] += dt * (.12 - q.g); q.r += dt * .3; const s = lerp(q.s0, q.s1, Math.sqrt(u)), f = q.fire ? q.fire / expo * (1 - u * .6) : m, o = k * 12; A[o] = q.p[0]; A[o + 1] = q.p[1]; A[o + 2] = q.p[2]; A[o + 3] = s; A[o + 4] = C(0) * f; A[o + 5] = C(1) * f; A[o + 6] = C(2) * f; A[o + 7] = q.fire ? -1 : q.a * (1 - u) ** 1.4 * Math.min(1, q.t * 24); A[o + 8] = q.r; A[o + 9] = q.sd; A[o + 10] = q.star; k++; }
     this.mesh.geometry.instanceCount = k; this.mesh.visible = k > 0; if (k) this.b.needsUpdate = true;
   }
 }
@@ -88,9 +88,9 @@ class Puffs {
 const make = (fn, cap = 2048) => { const g = new Geo(cap); fn(g); return g; };
 /** A slide-action .22 of the kind most galleries used: 41 inches long, the grip at the origin, the barrel along -z. */
 const rifle = () => make(g => {
-  g.mat(L.TIMBER, 0x74401f, 215); loft(g, [[0, .006, -.02], [0, -.012, .05], [0, -.018, .12], [0, -.040, .22], [0, -.066, .345]], [[.016, .022], [.015, .020], [.017, .026], [.019, .042], [.018, .060]], 8, { up: [0, 1, 0] }); g.mat(L.STEEL, 0x2c2e33, 215).box(-.017, -.128, .343, .017, -.006, .350); g.box(-.017, -.014, -.175, .017, .050, .012); g.beam([0, .052, .01], [0, .068, .03], .008, .016);
+  g.mat(L.TIMBER, 0x74401f, 215); loft(g, [[0, .006, -.02], [0, -.012, .05], [0, -.018, .12], [0, -.040, .22], [0, -.066, .345]], [[.016, .022], [.015, .020], [.017, .026], [.019, .042], [.018, .060]], 8, { up: [0, 1, 0] }); g.mat(L.PAINT, 0x24262b, 120).box(-.017, -.128, .343, .017, -.006, .350); loft(g, [[0, .004, .046], [0, .012, .026], [0, .017, .006], [0, .018, -.02], [0, .018, -.160], [0, .022, -.180]], [[.006, .008], [.0105, .020], [.0135, .030], [.0145, .032], [.0145, .032], [.0125, .024]], 14, { up: [0, 1, 0] }); g.beam([0, .043, .006], [0, .050, .036], .008, .010);
   g.rod([0, -.014, -.035], [0, -.046, -.03], .003, .003, 5); for (let i = 0; i < 5; i++) { const a = PI * i / 5, b = PI * (i + 1) / 5; g.rod([0, -.014 - .034 * Math.sin(a), -.03 - .036 * Math.cos(a)], [0, -.014 - .034 * Math.sin(b), -.03 - .036 * Math.cos(b)], .0035, .0035, 5); }
-  g.rod([0, .036, -.17], [0, .036, -.70], .0125, .0105, 8); g.rod([0, .012, -.17], [0, .012, -.60], .0085, .0085, 7); g.box(-.012, .006, -.585, .012, .046, -.570); g.box(-.0015, .046, -.692, .0015, .062, -.676); g.box(-.007, .048, -.262, .007, .062, -.254);
+  g.rod([0, .036, -.17], [0, .036, -.70], .0125, .0105, 8); g.rod([0, .012, -.17], [0, .012, -.60], .0085, .0085, 7); g.box(-.012, .006, -.585, .012, .046, -.570); g.box(-.0015, .046, -.692, .0015, .062, -.676); g.box(-.0075, .048, -.262, .0075, .055, -.254).box(-.0075, .055, -.262, -.0026, .062, -.254).box(.0026, .055, -.262, .0075, .062, -.254);
 });
 const slide = () => make(g => { g.mat(L.TIMBER, 0x74401f, 200).push().move(0, .012, -.385).rotX(PI / 2); const p = [[0, 0], [.018, .002]]; for (let i = 0; i < 8; i++) p.push([.0205, .008 + i * .015], [.0185, .014 + i * .015]); p.push([.018, .130], [0, .132]); g.lathe(p, 9).pop(); }, 1024);
 /** A duck of cast iron, going the way of +x; it stands on y = 0 and falls about that line. */
@@ -119,7 +119,7 @@ class Frame {
 }
 const FLOOR = .11, NIL = new M4().makeScale(0, 0, 0), ONE = new V3(1, 1, 1), X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
 
-export { Body, Frame, make, over, wait };
+export { Body, Frame, make, over, wait, palm };
 export class Games {
   /** o: scene, P (the park), crowd, figs, nav, W */
   constructor(o) { Object.assign(this, o); this.r = RNG(1890); this.ev = []; this.zones = []; this.byId = {}; this.later = []; this.t = 0; this.tick = 0; this.puffs = new Puffs(this.scene); this.people = []; this.n = 0; }
@@ -130,6 +130,12 @@ export class Games {
   fleet(g, n, name, shade = false) { const m = fleet(this.P, g, n, name); m.castShadow = shade; for (let i = 0; i < n; i++) m.setMatrixAt(i, NIL); return m; }
   /** A game in its place: who plays, what moves, and what happens in a frame. */
   zone(id, at, far, q) { const z = { id, x: at[0], z: at[2], far, open: false, posts: [], ...q }; z.bodies ||= []; for (const b of z.bodies) { b.f.on = false; this.people.push(b.f); } z.posts = z.bodies.filter(b => b.home && !b.free0).map(b => [b.home.x, b.home.z, 0]); this.nav.posts(z.posts); this.zones.push(z); return this.byId[id] = z; }
+  /** The two at a stand let go of everything and stand up straight. */
+  rest(s) { for (const b of [s.a, s.b]) { b.free(); b.lean = b.look = b.yaw = b.pitch = b.walk = b.joy = b.squat = b.stride = b.sit = b.arm[3] = 0; } }
+  /** They make room for the visitor, whose body is me, and look on from these places: x, z and which way. */
+  lend(s, me, at) { this.rest(s); s.guest = me; [s.a, s.b].forEach((b, i) => { const [x, z, r] = at[i]; b.stand(x, z, r); b.f.y = this.nav.floor(x, z); }); }
+  /** And come back to where they were. */
+  back(z, s) { if (!s.guest) return; s.guest = null; for (const b of [s.a, s.b]) { b.stand(b.home.x, b.home.z, b.home.r); b.f.y = b.home.y; } z.fresh(s); }
   soon(s, fn) { this.later.push([this.t + s, fn]); }
   say(k, p, v = 1, rate = 1, at = 0) { this.ev.push({ k, p, v, rate, at }); }
   *build(mul = 1) { this.mul = mul; const F = this.F = this.P.booths.map(b => new Frame(b)); this.gallery(F[4]); yield 'gallery'; this.alleys(F[1]); yield 'alleys'; this.striker(); yield 'striker'; this.photographer(F[2]); yield 'photos'; this.lunch(F[3]); yield 'lunch'; this.playground(); yield 'swings'; }
@@ -144,8 +150,8 @@ export class Games {
       q.a = this.body(ka, ...a, F.r, oa); q.b = this.body(kb, ...b, F.r + .22, ob); for (const m of [q.a, q.b]) m.skill = SK[m.f.kind.name]; return q;
     });
     const T = { rows, pipes, eyes, F, zt }; const Zn = this.zone('gallery', F.at(l / 2, 0, -4), 130, { bodies: S.flatMap(s => [s.a, s.b]), meshes: [...rows.map(q => q.m), pipes.m, eyes.m, guns, slides], S, T,
-      reset: () => { for (const s of S) { s.k = s.grip = s.pull = s.kick = 0; s.goal = null; for (const b of [s.a, s.b]) { b.free(); b.lean = b.look = b.pitch = b.walk = b.joy = 0; } s.run = this.shoot(s, T); } },
-      step: (dt, t) => { this.targets(T, dt); for (const s of S) { s.run.next(dt); this.gun(s, dt, t, guns, slides); s.b.pose(t, dt); } guns.instanceMatrix.needsUpdate = slides.instanceMatrix.needsUpdate = true; } }); return Zn;
+      guns, slides, fresh: (s) => { s.k = s.grip = s.pull = s.kick = 0; s.goal = null; this.rest(s); s.run = this.shoot(s, T); }, reset() { for (const s of S) this.fresh(s); },
+      step: (dt, t) => { this.targets(T, dt); for (const s of S) { if (s.guest) s.a.pose(t, dt); else { s.run.next(dt); this.gun(s, dt, t, guns, slides); } s.b.pose(t, dt); } guns.instanceMatrix.needsUpdate = slides.instanceMatrix.needsUpdate = true; } }); return Zn;
   }
   /** The chains run, what was hit lies down until it has been round the corner, broken pipes are replaced when a new hand begins. */
   targets(T, dt) {
@@ -178,11 +184,20 @@ export class Games {
     for (const b of [p, q]) b.walk = 0; p.stand(C[0], C[1], C[2]); q.stand(A[0], A[1], A[2]); const h = p.home; p.home = q.home; q.home = h; s.a = q; s.b = p; }
   /** The shot itself. Returns whether it told. */
   fire(s, T, p) {
-    const r = this.r, g = s.goal, m = new V3(0, .036, -.72).applyMatrix4(s.M), d = new V3(0, 0, -1).transformDirection(s.M), v = [d.x, d.y, d.z], M = [m.x, m.y, m.z], w = (k) => [M[0] + v[0] * k, M[1] + v[1] * k, M[2] + v[2] * k]; s.kick = 1; this.shots = (this.shots || 0) + 1; this.say('crack', M, 1, r.range(.94, 1.07));
-    this.puffs.add(w(.05), [0, 0, 0], .10, .17, .055, 1, { fire: 26, c: [1, .66, .28] }); this.puffs.add(w(.16), [0, 0, 0], .06, .10, .045, 1, { fire: 18, c: [1, .74, .4] }); for (let i = 0; i < 4; i++) this.puffs.add(w(.05 + i * .10), [v[0] * (1.5 + i * .5) + r.gauss() * .06, v[1] + .10 + r.gauss() * .06, v[2] * (1.5 + i * .5) + r.gauss() * .06], .035, .20 + .06 * i, 1.1 + r() * .8, .34);
-    const hit = r() < p.skill, P = g.at(), dt = Math.hypot(P[0] - M[0], P[1] - M[1], P[2] - M[2]) / 330; if (hit) this.soon(dt, () => { this.hits = (this.hits || 0) + 1; if (g.k === 'duck') { g.R.down[g.i] ||= .01; this.say('ping', P, .8, r.range(.86, 1.18)); } else if (g.k === 'pipe') { T.pipes.gone[g.i] = 1; this.say('clay', P, .7, r.range(.9, 1.15)); for (let i = 0; i < 4; i++) this.puffs.add(P, [r.gauss() * .4, .3 + r() * .4, r.gauss() * .4], .02, .13, .5, .7, { c: [1, .98, .92] }); } else { T.eyes.t[g.i] = 0; this.say('bell', P, .9); if (s.b.f.kind.name !== 'x') s.b.joy = 1.2; } });
-    else { const a = r() * TAU, e = r.range(.14, .32), Q = [P[0] + Math.cos(a) * e, P[1] + Math.abs(Math.sin(a)) * e, P[2] + (s.F.m[8] < 0 ? .4 : -.4)]; this.soon(dt, () => { this.say('steel', Q, .55, r.range(.85, 1.2)); this.puffs.add(Q, [0, .1, 0], .03, .12, .35, .5, { c: [.7, .7, .7] }); }); } return hit;
+    const r = this.r, g = s.goal, M = this.blast(s.M), hit = r() < p.skill, P = g.at(), dt = Math.hypot(P[0] - M[0], P[1] - M[1], P[2] - M[2]) / 330; s.kick = 1; this.shots = (this.shots || 0) + 1; if (hit) this.soon(dt, () => { this.hits = (this.hits || 0) + 1; this.told(T, g, P); if (g.k === 'eye') s.b.joy = 1.2; });
+    else { const a = r() * TAU, e = r.range(.14, .32); this.soon(dt, () => this.astray([P[0] + Math.cos(a) * e, P[1] + Math.abs(Math.sin(a)) * e, P[2] + (s.F.m[8] < 0 ? .4 : -.4)])); } return hit;
   }
+  /** Crack, flame and smoke at the muzzle of the rifle that lies as m says. Returns where that is. thin: less smoke, for whoever looks along the barrel. */
+  blast(m, thin) {
+    const r = this.r, p = new V3(0, .036, -.72).applyMatrix4(m), d = new V3(0, 0, -1).transformDirection(m), v = [d.x, d.y, d.z], M = [p.x, p.y, p.z], w = (k) => [M[0] + v[0] * k, M[1] + v[1] * k, M[2] + v[2] * k]; this.say('crack', M, 1, r.range(.94, 1.07));
+    this.puffs.add(w(.05), [0, 0, 0], .10, .17, .055, 1, { fire: 26, c: [1, .66, .28] }); this.puffs.add(w(.16), [0, 0, 0], .06, .10, .045, 1, { fire: 18, c: [1, .74, .4] }); for (let i = 0; i < 4; i++) this.puffs.add(w(.05 + i * .10), [v[0] * (1.5 + i * .5) + r.gauss() * .06, v[1] + .10 + r.gauss() * .06, v[2] * (1.5 + i * .5) + r.gauss() * .06], .035, (thin ? .10 : .20) + .06 * i, (thin ? .5 : 1.1) + r() * .8, thin ? .20 : .34); return M;
+  }
+  /** Whatever g stands for falls, breaks or rings, hit at P. */
+  told(T, g, P) {
+    const r = this.r; if (g.k === 'duck') { g.R.down[g.i] ||= .01; this.say('ping', P, .8, r.range(.86, 1.18)); } else if (g.k === 'pipe') { T.pipes.gone[g.i] = 1; this.say('clay', P, .7, r.range(.9, 1.15)); for (let i = 0; i < 4; i++) this.puffs.add(P, [r.gauss() * .4, .3 + r() * .4, r.gauss() * .4], .02, .13, .5, .7, { c: [1, .98, .92] }); } else { T.eyes.t[g.i] = 0; this.say('bell', P, .9); }
+  }
+  /** Lead on the steel wall. */
+  astray(P) { this.say('steel', P, .55, this.r.range(.85, 1.2)); this.puffs.add(P, [0, .1, 0], .03, .12, .35, .5, { c: [.7, .7, .7] }); }
   /** Where the rifle is, and the hands on it. s.k: 0 on the counter, 1 held ready, 2 at the shoulder. */
   gun(s, dt, t, guns, slides) {
     const p = s.a, f = p.f, u = clamp(s.k - 1), h = p.home.r, A = s.aim, C = [.055, 1.58, -.11], v = this.v ||= { p: new V3(), q: new Q4(), a: new V3(), b: new V3(), c: new V3(), m: new M4(), e: new Q4() };
@@ -202,8 +217,8 @@ export class Games {
     const { l } = F, A = ALLEY, r = this.r, balls = this.fleet(ballG(), 9, 'balls'), pins = this.fleet(pin(), 15, 'pins'), levers = this.fleet(lever(), 3, 'levers'), cast = [['man', 'man', { s: 1.01 }, { s: .98 }], ['woman', 'man', { s: .94 }, { s: 1.02 }], ['boy', 'boy', { s: .82 }, { s: .76 }]];
     const S = A.x.map((u, i) => { const x = l * u, [ka, kb, oa, ob] = cast[i], q = { i, x, F, balls: [0, 1, 2].map(j => ({ st: 'rack', slot: j, u: 0, p: [0, 0, 0], a: 0 })), pins: A.pins.map(() => ({ a: 0, to: 0 })), pull: 0, thrown: 0 }; q.a = this.body(ka, ...F.at(x - .12, FLOOR, -.92), F.r, oa); q.b = this.body(kb, ...F.at(x - .70, FLOOR, -.80), F.r - .35, ob); return q; });
     this.zone('alleys', F.at(l / 2, 0, -3), 120, { bodies: S.flatMap(s => [s.a, s.b]), meshes: [balls, pins, levers], S,
-      reset: () => { for (const s of S) { s.balls.forEach((b, j) => Object.assign(b, { st: 'rack', slot: j, u: 0 })); s.pins.forEach(q => { q.a = q.to = 0; }); s.pull = s.thrown = 0; for (const b of [s.a, s.b]) { b.free(); b.lean = b.look = b.pitch = b.walk = b.joy = b.squat = b.stride = b.arm[3] = 0; } s.run = this.bowl(s); } },
-      step: (dt, t) => { const m = this.m1, n = this.m2; for (const s of S) { s.run.next(dt); s.a.pose(t, dt); s.b.pose(t, dt); this.roll(s, dt); for (const b of s.balls) if (b.st === 'hand') b.p = s.a.palm(1, [-.03, .045, -.045]); s.balls.forEach((b, j) => balls.setMatrixAt(s.i * 3 + j, s.a.f.on ? m.makeTranslation(...b.p).multiply(n.makeRotationX(-b.a)).premultiply(b.st === 'hand' ? n.identity() : F.M) : NIL)); s.pins.forEach((q, j) => { q.a += clamp(q.to - q.a, -dt * 13, dt * 9); pins.setMatrixAt(s.i * 5 + j, m.makeTranslation(s.x + A.pins[j], A.hinge, A.front - A.length + .09).multiply(n.makeRotationX(q.a)).premultiply(F.M)); }); levers.setMatrixAt(s.i, m.makeTranslation(s.x + A.w + .37, .02, A.front + .26).multiply(n.makeRotationX(.42 * s.pull)).premultiply(F.M)); } for (const q of [balls, pins, levers]) q.instanceMatrix.needsUpdate = true; } });
+      fresh: (s) => { s.balls.forEach((b, j) => Object.assign(b, { st: 'rack', slot: j, u: 0 })); s.pins.forEach(q => { q.a = q.to = 0; }); s.pull = s.thrown = 0; this.rest(s); s.run = this.bowl(s); }, reset() { for (const s of S) this.fresh(s); },
+      step: (dt, t) => { const m = this.m1, n = this.m2; for (const s of S) { if (!s.guest) s.run.next(dt); s.a.pose(t, dt); s.b.pose(t, dt); this.roll(s, dt); for (const b of s.balls) if (b.st === 'hand') b.p = (s.guest || s.a).palm(1, [-.03, .045, -.045]); s.balls.forEach((b, j) => balls.setMatrixAt(s.i * 3 + j, s.a.f.on ? m.makeTranslation(...b.p).multiply(n.makeRotationX(-b.a)).premultiply(b.st === 'hand' ? n.identity() : F.M) : NIL)); s.pins.forEach((q, j) => { q.a += clamp(q.to - q.a, -dt * 13, dt * 9); pins.setMatrixAt(s.i * 5 + j, m.makeTranslation(s.x + A.pins[j], A.hinge, A.front - A.length + .09).multiply(n.makeRotationX(q.a)).premultiply(F.M)); }); levers.setMatrixAt(s.i, m.makeTranslation(s.x + A.w + .37, .02, A.front + .26).multiply(n.makeRotationX(.42 * s.pull)).premultiply(F.M)); } for (const q of [balls, pins, levers]) q.instanceMatrix.needsUpdate = true; } });
   }
   /** Balls on their way: down the alley, into the pit, and back along the side to the rack. */
   roll(s, dt) {
@@ -241,19 +256,23 @@ export class Games {
     const s = { F, i: 0, H: [0, 1.01, -.26], b0: -1.42, slip: .07, h: 0, v: 0, up: false }; s.a = this.body('man', at(0, 0, 1.84)[0], H(0, 1.84), at(0, 0, 1.84)[2], ry, { s: 1.04 }); s.b = this.body('man', at(1.15, 0, 2.45)[0], H(1.15, 2.45), at(1.15, 0, 2.45)[2], ry + .45, { s: 1.0 }); for (const b of [s.a, s.b]) { b.f.a[24] = 0xeee6d6; b.f.a[29] = this.r.pick([1, 2]); }
     // friends who look on; they belong to the crowd and talk like the rest of it
     for (const [u, v, k] of [[-1.35, 1.75, 'woman'], [-1.75, 2.5, 'man'], [-.95, 3.15, 'boy'], [.2, 3.7, 'woman'], [.95, 3.5, 'man'], [2.0, 2.6, 'woman'], [2.05, 1.55, 'girl']]) { const [X1, , Z1] = at(u, 0, v), K = this.nav.cell(X1, Z1); if (K < 0 || !this.nav.cost[K]) continue; const f = this.who(k); f.x = f.hx = X1; f.z = f.hz = Z1; f.y = this.P.H(X1, Z1); f.r = Math.atan2(-(x + n * .8 - X1), -(z + c * .8 - Z1)); f.ox = f.oz = 0; f.game = 0; f.q = .1 + this.r() * .4; Pose.idle(f.a, 0, f.sd); Figures.stand(f); this.crowd.watch.push(f); this.still(f); (s.fans ||= []).push(f); }
-    this.zone('striker', [x, y, z], 110, { bodies: [s.a, s.b], meshes: [mal, ch], S: [s], reset: () => { s.h = s.v = 0; s.up = false; s.H = [0, 1.01, -.26]; s.b0 = -1.42; s.slip = .07; for (const b of [s.a, s.b]) { b.free(); b.lean = b.walk = b.joy = b.stride = 0; } s.run = this.strike(s); },
+    this.zone('striker', [x, y, z], 110, { bodies: [s.a, s.b], meshes: [mal, ch], S: [s], fresh: () => { s.h = s.v = 0; s.up = false; s.H = [0, 1.01, -.26]; s.b0 = -1.42; s.slip = .07; this.rest(s); s.run = this.strike(s); }, reset() { this.fresh(); },
       step: (dt, t) => { const g = 9.81; if (s.up) { s.v -= g * dt; s.h += s.v * dt; if (s.h >= top && s.v > 0) { s.h = top; s.v = -.3; this.rang = (this.rang || 0) + 1; this.say('gong', at(0, top + .8, .1), 1); for (const f of s.fans || []) f.cheer = 1.6 + this.r() * .8; s.b.joy = 1.5; } if (s.h <= 0) { s.h = 0; if (s.v < -1.2) { this.say('clack', at(0, .7, .15), .4 * clamp(-s.v / 9), .9); s.v *= -.18; } else { s.v = 0; s.up = false; } } }
-        s.run.next(dt); const p = s.a, m = this.m1, q = this.m2, w = p.out(s.H), dir = p.f.r; m.makeRotationY(dir).multiply(q.makeRotationX(s.b0)).setPosition(...w); mal.setMatrixAt(0, p.f.on ? m : NIL); const e = [s.H[0], s.H[1], s.H[2]], u = [0, Math.sin(s.b0), -Math.cos(s.b0)], G = (k, o) => [e[0] + o, e[1] + u[1] * k, e[2] + u[2] * k]; if (s.grip ?? 1) { p.hold(1, G(s.slip, .012), 1, 1); p.hold(-1, G(0, -.012), 1, 1); } p.pose(t, dt); s.b.pose(t, dt); ch.setMatrixAt(0, m.makeTranslation(0, .66 + s.h, .125).premultiply(F.M)); mal.instanceMatrix.needsUpdate = ch.instanceMatrix.needsUpdate = true;
+        if (!s.guest) s.run.next(dt); else s.a.pose(t, dt); const p = s.guest || s.a, m = this.m1, q = this.m2, w = p.out(s.H), dir = p.f.r; m.makeRotationY(dir).multiply(q.makeRotationX(s.b0)).setPosition(...w); mal.setMatrixAt(0, p.f.on ? m : NIL); const e = [s.H[0], s.H[1], s.H[2]], u = [0, Math.sin(s.b0), -Math.cos(s.b0)], G = (k, o) => [e[0] + o, e[1] + u[1] * k, e[2] + u[2] * k]; if (s.grip ?? 1) { p.hold(1, G(s.slip, .012), 1, 1); p.hold(-1, G(0, -.012), 1, 1); } p.pose(t, dt); s.b.pose(t, dt); ch.setMatrixAt(0, m.makeTranslation(0, .66 + s.h, .125).premultiply(F.M)); mal.instanceMatrix.needsUpdate = ch.instanceMatrix.needsUpdate = true;
         for (const f of s.fans || []) if (f.cheer > 0 && f.on) { f.cheer -= dt; const k = Math.min(1, f.cheer * 2), q2 = .055 * Math.abs(Math.sin(t * 11 + f.sd)); for (const o of [-1, 1]) reach(f, o, [o * (.012 + q2), 1.24, -.32], k); } } });
   }
+  /** The mallet on its way: 0 at rest, 1 lifted in front of the chest, 2 over the head, 3 on the anvil, 4 at rest again. These ways were searched for so that both hands can stay on the handle throughout. */
+  heave(s, p, at) {
+    const REST = [0, 1.01, -.26], LIFT = [0, 1.05, -.30], TOP = [0, 1.78, -.06], BLOW = [0, 1.08, -.42], W = [[REST, REST, LIFT, -1.42, 1.2, .07, .08, 0, 0, 0, .4], [LIFT, [0, 1.2, -.40], TOP, 1.2, 2.2, .08, .12, 0, -.10, .4, .4], [TOP, [0, 1.3, -.75], BLOW, 2.2, -.72, .12, .06, -.10, .52, .4, .8], [BLOW, [0, 1.2, -.65], REST, -.72, -1.42, .06, .07, .52, 0, .8, 0]], i = Math.min(3, Math.floor(at)), q = at - i, k = i === 2 ? q ** 1.3 : ease(q), [a, m, b, b0, b1, s0, s1, l0, l1, d0, d1] = W[i];
+    s.H = a.map((v, j) => (1 - k) * (1 - k) * v + 2 * k * (1 - k) * m[j] + k * k * b[j]); s.b0 = lerp(b0, b1, k); s.slip = lerp(s0, s1, i === 2 ? q : k); p.lean = lerp(l0, l1, k); p.stride = lerp(d0, d1, i === 2 ? q : k);
+  }
+  /** The blow: w is how far up the scale it goes; from 1 on, the gong rings. */
+  whack(s, w) { const r = this.r; s.h = .001; s.v = Math.sqrt(2 * 9.81 * this.P.striker.top * (w >= 1 ? 1.09 : w * .97)); s.up = true; this.blows = (this.blows || 0) + 1; this.say('whack', s.F.at(0, .4, .8), 1, r.range(.94, 1.06)); this.say('zip', s.F.at(0, 2.5, .2), .5 * w, .8 + .25 * w); }
   *strike(s) {
-    // these ways were searched for so that both hands can stay on the handle throughout
-    const r = this.r, REST = [0, 1.01, -.26], LIFT = [0, 1.05, -.30], TOP = [0, 1.78, -.06], BLOW = [0, 1.08, -.42], way = (a, m, b, k) => a.map((v, i) => (1 - k) * (1 - k) * v + 2 * k * (1 - k) * m[i] + k * k * b[i]); yield* wait(r.range(.5, 2)); for (;;) {
+    const r = this.r; yield* wait(r.range(.5, 2)); for (;;) {
       const p = s.a; for (let i = r.int(2, 3); i; i--) {
-        yield* over(.65, k => { const e = ease(k); s.H = way(REST, REST, LIFT, e); s.b0 = lerp(-1.42, 1.2, e); s.slip = lerp(.07, .08, e); p.stride = .4 * e; }); yield* wait(r.range(.25, .7)); yield* over(.6, k => { const e = ease(k); s.H = way(LIFT, [0, 1.2, -.40], TOP, e); s.b0 = lerp(1.2, 2.2, e); s.slip = lerp(.08, .12, e); p.lean = -.10 * e; }); yield* wait(.10);
-        yield* over(.23, k => { const e = k ** 1.3; s.H = way(TOP, [0, 1.3, -.75], BLOW, e); s.b0 = lerp(2.2, -.72, e); s.slip = lerp(.12, .06, k); p.lean = lerp(-.10, .52, e); p.stride = lerp(.4, .8, k); });
-        const w = clamp(r.range(.52, 1.12)); s.h = .001; s.v = Math.sqrt(2 * 9.81 * this.P.striker.top * (w >= 1 ? 1.09 : w * .97)); s.up = true; this.blows = (this.blows || 0) + 1; this.say('whack', s.F.at(0, .4, .8), 1, r.range(.94, 1.06)); this.say('zip', s.F.at(0, 2.5, .2), .5 * w, .8 + .25 * w); p.pitch = 0;
-        yield* over(.14, k => { s.b0 = -.72 + .12 * Math.sin(PI * k); }); yield* over(1.1, k => { p.pitch = -.45 * ease(k * 2); }); yield* over(.8, k => { const e = ease(k); s.H = way(BLOW, [0, 1.2, -.65], REST, e); s.b0 = lerp(-.72, -1.42, e); s.slip = lerp(.06, .07, e); p.lean = .52 * (1 - e); p.stride = .8 * (1 - e); p.pitch = -.45 * (1 - e); }); yield* wait(r.range(1.2, 2.8));
+        yield* over(.65, k => this.heave(s, p, k * .9999)); yield* wait(r.range(.25, .7)); yield* over(.6, k => this.heave(s, p, 1 + k * .9999)); yield* wait(.10); yield* over(.23, k => this.heave(s, p, 2 + k * .9999)); this.whack(s, clamp(r.range(.52, 1.12))); p.pitch = 0;
+        yield* over(.14, k => { s.b0 = -.72 + .12 * Math.sin(PI * k); }); yield* over(1.1, k => { p.pitch = -.45 * ease(k * 2); }); yield* over(.8, k => { this.heave(s, p, 3 + k); p.pitch = -.45 * (1 - ease(k)); }); yield* wait(r.range(1.2, 2.8));
       }
       // the mallet goes to the other man: both hands meet on it
       yield* wait(.5); yield* this.swap(s, .5); yield* wait(r.range(1.5, 4));
@@ -268,13 +287,15 @@ export class Games {
     /** From standing before the moon (0) to sitting in it (1). */
     s.climb = (b, k) => { const e = ease(k), a = F.at(b.seat[0], FLOOR, M.z + .55), c = F.at(b.seat[0], b.seat[1], b.seat[2]), y = c[1] + HIP - .92 * b.f.s; b.sit = e; b.stand(lerp(a[0], c[0], e), lerp(a[2], c[2], e), F.r + PI + (b.seat[0] < cx + M.dx ? -.12 : .12) * e); b.f.y = lerp(a[1], y, e) + .12 * Math.sin(PI * e); };
     this.zone('photos', F.at(l / 2, 0, -3), 80, { bodies: [p, ...s.on, ...s.off], meshes: [lamps], S: [s], reset: () => { p.free(); p.lean = p.pitch = p.walk = 0; p.stand(...((q) => [q[0], q[2]])(F.at(out[0], 0, out[1])), F.r); s.lift = 0; for (const b of s.on) s.climb(b, 1); for (const b of s.off) { b.sit = b.walk = 0; const q = F.at(b.wait[0], FLOOR, b.wait[1]); b.stand(q[0], q[2], F.r + PI * .62); b.f.y = q[1]; } s.run = this.portrait(s, p, cam, out); },
-      step: (dt, t) => { s.run.next(dt); for (const b of [...s.on, ...s.off]) { if (b.sit > .5) { b.look = s.still ? 1 : .5; b.yaw = 0; b.pitch = s.still ? 0 : .08; } else b.look = b.pitch = 0; b.pose(s.still ? 0 : t, dt); } const k = s.lift, h = [[.30, .20, .24], [.95, 1.30, 1.86], [-.16, -.95, -.22]].map(([a, m, b]) => (1 - k) * (1 - k) * a + 2 * k * (1 - k) * m + k * k * b); if (s.lift > 0) p.hold(1, h, Math.min(1, s.lift * 4), 1); p.pose(t, dt); const q = p.out(h); lamps.setMatrixAt(0, p.f.on && s.lift > .02 ? this.m1.makeRotationY(p.f.r).setPosition(q[0], q[1], q[2]) : NIL); lamps.instanceMatrix.needsUpdate = true; } });
+      step: (dt, t) => { s.run.next(dt); for (const b of [...s.on, ...s.off]) { if (s.guest && s.on.includes(b)) { /* they sit for the visitor: portrait.js says how */ } else if (b.sit > .5) { b.look = s.still ? 1 : .5; b.yaw = 0; b.pitch = s.still ? 0 : .08; } else b.look = b.pitch = 0; b.pose(s.still ? 0 : t, dt); } const k = s.lift, h = [[.30, .20, .24], [.95, 1.30, 1.86], [-.16, -.95, -.22]].map(([a, m, b]) => (1 - k) * (1 - k) * a + 2 * k * (1 - k) * m + k * k * b); if (s.lift > 0) p.hold(1, h, Math.min(1, s.lift * 4), 1); p.pose(t, dt); const q = p.out(h); lamps.setMatrixAt(0, p.f.on && s.lift > .02 ? this.m1.makeRotationY(p.f.r).setPosition(q[0], q[1], q[2]) : NIL); lamps.instanceMatrix.needsUpdate = true; } });
   }
+  /** Magnesium powder: a white flash in the photographer's raised hand, and smoke. */
+  flash(p) { const { r } = this, q = p.out([.24, 2.08, -.22]); this.flashes = (this.flashes || 0) + 1; this.say('poof', q, 1); this.puffs.add(q, [0, 0, 0], .9, 1.5, .13, 1, { fire: 40, soft: 1, c: [1, .97, .92] }); this.puffs.add(q, [0, 0, 0], .35, .6, .16, 1, { fire: 90, soft: 1, c: [1, 1, 1] }); for (let j = 0; j < 9; j++) this.puffs.add([q[0] + r.gauss() * .08, q[1] + .05 + r() * .1, q[2] + r.gauss() * .08], [r.gauss() * .35, .7 + r() * .7, r.gauss() * .35], .10, .42 + r() * .25, 2.2 + r() * 1.6, .55); }
   *portrait(s, p, cam, out) {
     const r = this.r, F = s.F, step = (x, z, d, turn = 0) => { const q = F.at(x, 0, z), a = [p.f.x, p.f.z, p.f.r], n = Math.hypot(q[0] - a[0], q[2] - a[1]); return over(d, k => { const e = ease(k); p.stand(lerp(a[0], q[0], e), lerp(a[1], q[2], e), a[2] + wrap(F.r + turn - a[2]) * e); p.walk = k < 1 ? n / d * 6 * k * (1 - k) : 0; }); }; yield* wait(r.range(1, 5)); for (;;) {
       for (let i = r.int(2, 3); i; i--) {
         yield* step(...cam, .8); const c = F.at(cam[0], 1.36, cam[1] - .42); yield* over(.5, k => { const e = ease(k); p.lean = .50 * e; p.pitch = -.1 * e; p.hold(-1, [c[0], c[1] - .1, c[2]], e); }); yield* wait(r.range(1.8, 3.4)); yield* over(.5, k => { const e = 1 - ease(k); p.lean = .50 * e; p.pitch = -.1 * e; p.w[0] = e; }); p.free(); yield* step(...out, .7); yield* over(.8, k => { s.lift = ease(k); }); s.still = 1; yield* wait(r.range(.7, 1.3));
-        { const q = p.out([.24, 2.08, -.22]); this.flashes = (this.flashes || 0) + 1; this.say('poof', q, 1); this.puffs.add(q, [0, 0, 0], .9, 1.5, .13, 1, { fire: 40, soft: 1, c: [1, .97, .92] }); this.puffs.add(q, [0, 0, 0], .35, .6, .16, 1, { fire: 90, soft: 1, c: [1, 1, 1] }); for (let j = 0; j < 9; j++) this.puffs.add([q[0] + r.gauss() * .08, q[1] + .05 + r() * .1, q[2] + r.gauss() * .08], [r.gauss() * .35, .7 + r() * .7, r.gauss() * .35], .10, .42 + r() * .25, 2.2 + r() * 1.6, .55); }
+        this.flash(p);
         yield* wait(.5); s.still = 0; yield* over(.7, k => { s.lift = 1 - ease(k); }); p.free(); yield* wait(r.range(1.5, 4));
       }
       // the next couple, please

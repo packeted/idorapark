@@ -15,6 +15,10 @@ export const east = (z) => (z > ROOM.zw ? ROOM.x2 : ROOM.x1) + z * .028;
 export const MUTO = { eye: [0, 1.413, .229], crank: [.225, .98, .27], arm: .06, slot: [-.07, 1.04, .24], rest: [-.05, 1.155, .15], in: .27 };
 export const BAG = { top: 1.76, len: .34, z: .10, dial: [0, 2.03, -.02], in: .30 };
 export const SEER = { neck: [0, 1.295, -.12], arm: [.17, 1.17, -.10], tray: [.24, .86, .34], in: .34 };
+/** The two dials whose hands are in pennies.js, too: middle, tilt, how far in front of the middle the hand turns. */
+export const SCALE = { dial: [0, 1.52, -.16], tilt: 0, face: .092, plate: .138, in: .27 }, GRIP = { dial: [0, 1.28, -.06], tilt: -.3, face: .076, bar: [.05, 1.055, .16], in: .24 };
+/** The twelve cards in the window of a cabinet: the middle of the first, and the way to the next. */
+export const PANE = { x: -.168, y: 1.395, dx: .112, dy: -.195, z: .19, in: .22 };
 export const KEYS = { n: 52, w: .0236, y: .745, z: .30, len: .13 };
 /** Who stands where along the walls: kind, place, what the card says, colour. */
 export const WEST = [['muto', -1.2, 'NIAGARA\nFALLS', 0x2f4a3a], ['muto', -2.15, 'A PILLOW\nFIGHT', 0x6c2418], ['muto', -3.1, 'EMPIRE STATE\nEXPRESS', 0x24424c], ['muto', -4.05, 'THE BIG FIGHT\nROUND SIX', 0x2f4a3a], ['scale', -5.1], ['cards', -5.95, 'PICTURE\nCARDS', 0x7a4a26]];
@@ -39,7 +43,7 @@ function muto(P, g, title, col) {
 /** The scale with its dial. */
 function scale(P, g) {
   g.mat(L.PAINT, 0xe8e4d8, 220).cbox(0, 0, .03, .46, .13, .54, 'b'); g.mat(L.STEEL, 0x6a6a64).box(-.19, .13, -.12, .19, .138, .28, 'b'); g.mat(L.PAINT, 0xe8e4d8, 220).cbox(0, .13, -.16, .17, 1.18, .13); g.push().move(0, 1.52, -.16).rotX(PI / 2).lathe([[0, -.08], [.23, -.08], [.24, 0], [.23, .08], [.205, .10], [.20, .085]], 26).pop();
-  g.mat(L.PAINT, 0xf8f4e6, 230); disc(g, 0, 1.52, -.16, .20, .085); g.mat(L.PAINT, 0x2a2622); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, r = i % 4 ? .175 : .165; g.beam([Math.sin(a) * r, 1.52 + Math.cos(a) * r, -.073], [Math.sin(a) * .19, 1.52 + Math.cos(a) * .19, -.073], .005, .003, [0, 0, 1], false); } g.mat(L.PAINT, 0x8c2a20).beam([.02, 1.50, -.070], [-.10, 1.63, -.070], .008, .003, [0, 0, 1], false);
+  g.mat(L.PAINT, 0xf8f4e6, 230); disc(g, 0, 1.52, -.16, .20, .085); g.mat(L.PAINT, 0x2a2622); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, r = i % 4 ? .175 : .165; g.beam([Math.sin(a) * r, 1.52 + Math.cos(a) * r, -.073], [Math.sin(a) * .19, 1.52 + Math.cos(a) * .19, -.073], .005, .003, [0, 0, 1], false); }
   sign(P, g, 'YOUR WEIGHT\n1 CENT', -.20, 1.80, .40, .19, -.12, { bg: '#2f4a3a', fg: '#f0e2b4', border: '#d8b868', lines: 2, px: 54 }); g.mat(L.PAINT, 0x2f4a3a).box(-.21, 1.79, -.16, .21, 2.0, -.125); g.mat(L.PAINT, 0xe8e4d8).rod([0, 1.7, -.15], [0, 1.8, -.15], .02, .02, 6);
 }
 /** A cabinet that gives a card for a penny: pictures, horoscopes, letters from nobody. */
@@ -65,7 +69,7 @@ function bag(P, g) {
 }
 function grip(P, g) {
   g.mat(L.PAINT, 0x24424c, 200).box(-.22, 0, -.22, .22, .05, .22, 'b'); g.push().move(0, .05, -.02).lathe([[.19, 0], [.17, .04], [.09, .12], [.075, .5], [.09, .78], [.17, .90], [.17, .96]], 16).pop(); g.push().move(0, 1.28, -.06).rotX(PI / 2 - .3).lathe([[0, -.06], [.19, -.06], [.205, 0], [.195, .07], [.17, .085], [.165, .07]], 26).pop();
-  g.push().move(0, 1.28, -.06).rotX(-.3); g.mat(L.PAINT, 0xf6f0dc, 230); disc(g, 0, 0, 0, .166, .07); g.mat(L.PAINT, 0x2a2622); for (let i = 0; i <= 10; i++) { const a = -2.2 + i * .44; g.beam([Math.sin(a) * .13, Math.cos(a) * .13, .072], [Math.sin(a) * .152, Math.cos(a) * .152, .072], .005, .003, [0, 0, 1], false); } g.mat(L.PAINT, 0x8c2a20).beam([.02, -.03, .074], [-.06, .11, .074], .007, .003, [0, 0, 1], false); g.pop(); g.mat(L.STEEL, 0xb8b6ac, 220); for (const s of [-1, 1]) g.rod([s * .05, .98, .15], [s * .05, 1.13, .17], .013, .013, 8); g.rod([-.05, .99, .12], [-.05, .99, .16], .012, .012, 6).rod([.05, .99, .12], [.05, .99, .16], .012, .012, 6);
+  g.push().move(0, 1.28, -.06).rotX(-.3); g.mat(L.PAINT, 0xf6f0dc, 230); disc(g, 0, 0, 0, .166, .07); g.mat(L.PAINT, 0x2a2622); for (let i = 0; i <= 10; i++) { const a = -2.2 + i * .44; g.beam([Math.sin(a) * .13, Math.cos(a) * .13, .072], [Math.sin(a) * .152, Math.cos(a) * .152, .072], .005, .003, [0, 0, 1], false); } g.pop(); g.mat(L.STEEL, 0xb8b6ac, 220); for (const s of [-1, 1]) g.rod([s * .05, .98, .15], [s * .05, 1.13, .17], .013, .013, 8); g.rod([-.05, .99, .12], [-.05, .99, .16], .012, .012, 6).rod([.05, .99, .12], [.05, .99, .16], .012, .012, 6);
   sign(P, g, 'TEST YOUR\nGRIP', -.21, 1.56, .42, .25, -.055, { bg: '#f4ecd2', fg: '#5c1f16', border: '#5c1f16', lines: 2, px: 60 }); g.mat(L.PAINT, 0x24424c, 200).box(-.22, 1.55, -.09, .22, 1.82, -.06).rod([0, 1.45, -.08], [0, 1.56, -.08], .018, .018, 6);
 }
 /** A piano that plays by itself for a nickel. The white keys are in pennies.js, for they move. */

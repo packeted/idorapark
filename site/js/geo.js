@@ -74,7 +74,7 @@ export class Geo {
   }
   /** Upright prism over a 2D outline [[x,z],...]. */
   prism(poly, y0, y1, o = {}) {
-    const n = poly.length; let area = 0; for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; } const p = area < 0 ? poly : poly.slice().reverse(); let run = 0; const k = 1 / SIZE[this.lay];
+    const n = poly.length; let area = 0; for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; } const p = area < 0 ? poly : poly.slice().reverse(); let run = 0; const k = (o.fine || 1) / SIZE[this.lay]; /* fine: that many times as fine a grain */
     if (o.sides !== false) for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); this.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [run * k, y0 * k, (run + l) * k, y1 * k]); run += l; }
     const cap = (y, up) => { const c = p.map(q => new THREE.Vector2(q[0], -q[1])), f = THREE.ShapeUtils.triangulateShape(c, []), i = this.n; for (const q of p) this.vert(q[0], y, q[1], 0, up, 0, q[0] * k, -q[1] * k); for (const t of f) up > 0 ? this.face(i + t[0], i + t[1], i + t[2]) : this.face(i + t[0], i + t[2], i + t[1]); };
     if (o.top !== false) cap(y1, 1); if (o.bottom) cap(y0, -1); return this;

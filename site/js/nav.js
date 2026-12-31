@@ -30,7 +30,7 @@ export class Nav {
   clears(s, x, z, hi, a = x, b = z) { const c = this.crest(s, x, z); return c <= hi && !(s.sit && this.taken?.(x, z)) && this.ceil(a, b, c) >= c + HEAD; }
   /** The top of the highest low thing under these feet, no higher than hi. */
   top(x, z, hi, r = .16) {
-    let h = -1e9; for (const s of this.at(this.sb, x, z)) { const b = s.b; if (s.top > h && s.top <= hi && x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r && (inPoly(x, z, s.p) || polyDist(x, z, s.p) < r) && this.clears(s, x, z, hi)) h = s.top; }
+    let h = -1e9; for (const s of this.at(this.sb, x, z)) { const b = s.b; if (s.top > h && !s.rope && s.top <= hi && x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r && (inPoly(x, z, s.p) || polyDist(x, z, s.p) < r) && this.clears(s, x, z, hi)) h = s.top; }
     for (const c of this.cb.get(Math.floor(x / 24) * 4096 + Math.floor(z / 24)) || none) { if (!c.h || !inside(c, x, z, r) || !this.clears(c, x, z, hi)) continue; h = Math.max(h, this.crest(c, x, z)); } return h;
   }
   /** What a head meets first above feet at level y: the underside of a floor, or whatever else hangs there. */

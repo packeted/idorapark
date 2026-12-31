@@ -1,0 +1,29 @@
+// A band organ for the skating rink: a cream and gold front with brass trumpets in the middle, wooden pipes on either side, a bass drum and a snare drum
+// on the wings. Rinks of the time had one, or a brass band; that Idora's had one is a guess, and so is its shape.
+import { L } from './mat.js';
+import { plate, curve } from './forms.js';
+import { bulbs } from './park1.js';
+import { lerp } from './util.js';
+const PI = Math.PI, CREAM = 0xf3ead2, RED = 0x9c2e24, TEAL = 0x2e6a70, GILT = 0xffffff;
+/** Drawn with its front toward +z, standing on y = 0, 3.3 m wide and 1 m deep. */
+export function bandOrgan(P, g) {
+  const gold = () => g.mat(L.GOLD, GILT), W = 1.65; g.mat(L.PLANK, 0x8a6040).box(-W - .35, 0, -.55, W + .35, .16, .95); g.push().move(0, .16, 0);
+  // the case behind, and the plinth with three painted panels
+  g.mat(L.VGROOVE, 0x7a5236).box(-1.25, 0, -.45, 1.25, 1.95, .12); g.mat(L.PAINT, CREAM, 225).box(-W, 0, .06, W, .78, .34); gold().box(-W - .03, 0, .03, W + .03, .08, .38).box(-W - .04, .74, .02, W + .04, .82, .40);
+  for (const [x, w, c] of [[-1.12, .44, TEAL], [0, .56, RED], [1.12, .44, TEAL]]) { g.mat(L.PAINT, c, 235).box(x - w, .17, .34, x + w, .65, .352, 'k'); gold(); for (const y of [.15, .65]) g.box(x - w - .02, y, .34, x + w + .02, y + .025, .37, 'k'); for (const s of [-1, 1]) g.box(x + s * w - .012, .15, .34, x + s * w + .012, .67, .37, 'k'); for (let i = 0; i < 9; i++) { const a = PI * (i + .5) / 9; g.beam([x + Math.cos(a) * .05, .27, .362], [x + Math.cos(a) * w * .78, .27 + Math.sin(a) * .30, .362], .02, .012); } g.push().move(x, .27, .36).rotX(PI / 2).lathe([[.07, 0], [.05, .03], [0, .035]], 12).pop(); }
+  // the middle: an arch, dark behind, with nine trumpets
+  const arch = (r, w, y0, n = 16) => Array.from({ length: n + 1 }, (_, i) => { const a = PI * i / n; return [-Math.cos(a) * w, y0 + Math.sin(a) * r]; }); g.mat(L.PAINT, 0x2a1210, 120); plate(g.push().move(0, 0, .15), [[-.66, .82], [.66, .82], ...arch(.55, .66, 1.42).reverse()], .02); g.pop();
+  for (const [R, y, n] of [[.50, 1.18, 5], [.50, 1.50, 4]]) for (let i = 0; i < n; i++) { const x = lerp(-R, R, n === 5 ? i / 4 : (i + .5) / 4) * (n === 5 ? .98 : .96), d = .20 + .10 * Math.cos(x * 2.2); gold().push().move(x, y + .10 * Math.cos(x * 2.6), .10).rotX(PI / 2).lathe([[.018, 0], [.022, d], [.045, d + .10], [.095, d + .17], [.080, d + .165], [.03, d + .06]], 14).pop(); }
+  { const ring = [...arch(.63, .74, 1.42)]; gold(); for (let i = 0; i < ring.length - 1; i++) g.beam([ring[i][0], ring[i][1], .18], [ring[i + 1][0], ring[i + 1][1], .18], .09, .10); for (const s of [-1, 1]) { g.mat(L.PAINT, CREAM, 225).box(s * .74 - .07, .82, .10, s * .74 + .07, 1.44, .30, 'b'); gold().box(s * .74 - .10, 1.40, .08, s * .74 + .10, 1.48, .33); } }
+  // towers of wooden pipes, longest outside
+  for (const s of [-1, 1]) { g.mat(L.PAINT, CREAM, 225).box(Math.min(s * .81, s * 1.23), .82, .02, Math.max(s * .81, s * 1.23), 1.94, .135); for (let i = 0; i < 6; i++) { const x = s * (.86 + i * .07), h = .62 + i * .085; g.mat(L.PAINT, i % 2 ? 0xc89a50 : 0xd8b06a, 200).rod([x, .82, .19], [x, .82 + h, .19], .029, .029, 9); g.mat(L.PAINT, 0x3a1c14).box(x - .016, .93, .212, x + .016, .97, .222); gold().push().move(x, .82 + h, .19).lathe([[.031, -.02], [.034, 0], [.0, .004]], 9).pop(); } gold().box(Math.min(s * .80, s * 1.27), 1.93, .0, Math.max(s * .80, s * 1.27), 2.0, .26); }
+  // the crown
+  g.push().move(0, 0, .14); g.mat(L.PAINT, CREAM, 225); plate(g, curve([[-1.28, 1.98], [-1.20, 2.16], [-.92, 2.14], [-.72, 2.30], [-.46, 2.30], [-.30, 2.52], [0, 2.62], [.30, 2.52], [.46, 2.30], [.72, 2.30], [.92, 2.14], [1.20, 2.16], [1.28, 1.98]], 5), .07); g.pop(); gold(); for (const s of [-1, 1]) for (const [x, y, r] of [[1.12, 2.08, .07], [.60, 2.24, .08]]) g.push().move(s * x, y, .17).rotX(PI / 2).lathe([[r, 0], [r * .8, .03], [r * .35, .012], [0, .035]], 14).pop();
+  g.mat(L.PAINT, RED, 235).push().move(0, 2.30, .175).rotX(PI / 2).lathe([[.21, 0], [.19, .02], [0, .03]], 20).pop(); gold(); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; g.beam([Math.cos(a) * .06, 2.30 + Math.sin(a) * .06, .205], [Math.cos(a) * .19, 2.30 + Math.sin(a) * .19, .198], .02, .012); } g.push().move(0, 2.30, .19).rotX(PI / 2).lathe([[.245, 0], [.235, .03], [.205, .02]], 22).pop();
+  // the drums: a snare on the left with its sticks, the big one on the right with a cymbal over it
+  g.mat(L.PAINT, RED, 235).push().move(-1.44, 1.16, .06).rotX(PI / 2).lathe([[.20, 0], [.20, .20]], 18).pop(); g.mat(L.CANVAS, 0xf6f0e0).push().move(-1.44, 1.16, .262).rotX(PI / 2).lathe([[.19, 0], [0, .001]], 18).pop(); gold(); for (const z of [.07, .25]) g.push().move(-1.44, 1.16, z).rotX(PI / 2).lathe([[.205, -.012], [.215, 0], [.205, .012]], 18).pop(); g.mat(L.PAINT, 0xd8b484); for (const s of [-1, 1]) g.rod([-1.44 + s * .16, 1.44, .34], [-1.44 + s * .03, 1.18, .285], .008, .011, 5);
+  g.mat(L.PAINT, TEAL, 235).push().move(1.50, 1.22, .02).rotX(PI / 2).lathe([[.32, 0], [.32, .26]], 24).pop(); g.mat(L.CANVAS, 0xf6f0e0).push().move(1.50, 1.22, .282).rotX(PI / 2).lathe([[.31, 0], [0, .001]], 24).pop(); gold(); for (const z of [.03, .27]) g.push().move(1.50, 1.22, z).rotX(PI / 2).lathe([[.325, -.014], [.338, 0], [.325, .014]], 24).pop(); g.push().move(1.50, 1.62, .16).rotZ(.10).lathe([[0, .03], [.05, .028], [.17, 0], [.165, -.004]], 18).pop(); g.mat(L.STEEL, 0x8a8a84).rod([1.50, 1.54, .16], [1.50, 1.68, .16], .008, .008, 5);
+  for (const s of [-1, 1]) g.mat(L.PAINT, CREAM, 225).box(Math.min(s * 1.30, s * 1.64), .82, .0, Math.max(s * 1.30, s * 1.64), .90, .32);
+  const lamp = (a, b) => bulbs(P, g, a, b, .17, { size: .7, power: .05, chase: true }); lamp([-1.6, .78, .42], [1.6, .78, .42]); for (const s of [-1, 1]) lamp([s * .79, .92, .34], [s * .79, 1.92, .30]); lamp([-1.2, 1.97, .28], [1.2, 1.97, .28]); g.pop();
+  P.bar(P.wxz(g, -W - .3, .2), P.wxz(g, W + .3, .2), .78);
+}

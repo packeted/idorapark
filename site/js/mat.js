@@ -4,7 +4,7 @@ import * as THREE from './three.js';
 import { L, SIZE, LAYERS, NOISE } from './tex.js';
 import { LOTGL } from './world.js';
 const V3 = THREE.Vector3, V4 = THREE.Vector4;
-export const CASC = 4, MOVING = 6;
+export const CASC = 4, MOVING = 8; /* six for the cars, two for the volcano */
 /** Uniforms every material shares by reference. */
 export const G = {
   uTime: { value: 0 }, uWind: { value: new V4(.8, .35, 1, 0) }, uNight: { value: 0 }, uLamp: { value: 0 }, uWet: { value: 0 },

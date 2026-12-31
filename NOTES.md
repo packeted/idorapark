@@ -92,7 +92,8 @@ Judgements worth knowing about:
   `coalyard.js`. The first lines of each file say what is measured, from what, and what is guessed.
 - **Shops.** `stores.js` has a table of 45 buildings with their shopfronts. A name goes over a door only if the 1910 directory lists
   somebody at that house number. Otherwise the board says what the map says, or stays blank. Lettering and windows are typical.
-- **Conversations.** Every one is invented; the news in them isn't. No real person is given words they didn't say. The voices are
+- **Conversations.** Every one is invented; the news in them isn't. It comes from the San Francisco Call of July 5 to 17, 1912, and a
+  comment in `lines.js` says where. No real person is given words they didn't say, and private people are not named. The voices are
   computer-made, and the About page says so. A visitor hears a conversation once and has never heard of any of it, so the first line
   says what it is about, every line answers the one before, a name comes with who it is, and the end needs no explaining. Before a
   new one goes in, let somebody read it who knows nothing about 1912.
@@ -103,11 +104,23 @@ Judgements worth knowing about:
   theatre and the reflector lamps beside the sideshow are placed from photographs. The other star lamps copy the 1912
   form, but stand where no photograph looks, so their places are guesses.
 - **Shooting the Rapids.** The front is measured from the c.1912 crowd photograph. The channel inside is imagined.
-- **Skating rink.** `rink.js`. Outlines from the survey; ridge, walls, windows, ribs, porch and its first gable measured on two
-  postcards. The promenade stands on posts and is open underneath, and the north wing ends in a soft-drinks counter with rounded
+- **Skating rink.** `rink.js`, its roofs in `rinkroof.js`. The survey calls it a roller skating rink and gives the outlines, 14 ft for the wing's
+  walls and 16 ft for the rooms and the promenade. The roofs come from page 42 of The Architect and Engineer of California, 1907: a
+  photograph of the north-east side, whose camera was solved on the survey's plan, and the architect's bird's-eye drawing. The photograph
+  gives heights to a few centimetres and agrees with the survey's feet: ribs every twenty inches, main ribs every 24 feet over the steel
+  trusses, knobs on the ridges, a strip of roof laid crosswise along the gables. The survey draws the hips at the hall's far end as
+  curves, and so they are built. Walls, windows and the first entrance gable are measured on two postcards. The drawing is only good to
+  a few metres; it is used for what the photograph hides, above all the tall roof over the soft drinks, which may never have been built
+  that way. Guesses: how the low roofs meet behind the porch, what fills the gables, the second entrance gable, everything indoors, and
+  the floor. No source says what the floor was made of; rinks of those years had boards, some of maple.
+  The promenade stands on posts and is open underneath, and the north wing ends in a soft-drinks counter with rounded
   corners. The survey says the posts are 5 ft high. Here the west side stands about 2.4 m up, because the ground falls away
   there. It also seems to draw a wall along the wing's south side; that stretch is left open, since there is no other way on
-  to the skating floor. The second gable, the way in under it and everything indoors are guesses.
+  to the skating floor.
+- **Skaters.** `skaters.js`. Seventy people, some two by two, go round the hall and the open floor to the left, on clamp-on skates with four wooden
+  wheels each. Everybody in a lane has the lane's pace, and two who pass in neighbouring lanes each move over a little, so nobody rolls
+  through anybody. One foot is always on the floor. They
+  leave room for a visitor in their way. How loud the wheels are, and from where, is worked out from the skaters around you.
 - **Scenic Railway station.** `station.js`. The cameras of two postcards, solved on the survey, agree to a few inches: parapet 28 ft up,
   as the survey says, tower tops 62 ft. The street side, the west end, the rooms and the small signs are guesses.
 - **Scenic Railway.** `railway.js`. The survey draws all four tracks as dashed lines, the turn, the power house (14 ft), a 20 ft shed on 56th
@@ -144,6 +157,10 @@ Judgements worth knowing about:
   1910, which is free-hand, so they may be ten metres out. The steps behind the gate are on a postcard. The old wooden band stand
   is on another that doesn't say where it stood; no. 26 on the survey has its size and is open on all sides. The cave at no. 25
   is a reading of the drawing.
+- **The bear pit.** `bearPen` in `grounds.js`, `bears.js`. A postcard shows four bears, a ledge of piled stone with a den in it and a tall picket fence
+  behind them. The front is from “Mabel's Wilful Way”, the comedy of 1915, at about 3:30 and 4:00: round iron bars roughly 14 cm apart and higher than a man,
+  a rail across them at the breast and two at the top, a white fence in front with a broad flat rail, and a bear that stands up at the bars and is fed by hand.
+  The film doesn't show how far the bars went round, so here they are on the two sides where people stand and the pickets on the others.
 - **Mountain Slide.** `slide.js`, `crag.js`. The outline, the double chute, the open stair, the lookout under its roof of crags, the cave, the
   ticket box, the railings, the gate bar and the canvas at the foot are traced from the 1912 photograph. The relief of the rock is
   worked out from the same picture's light and shade (`tools/crag`): what leans back to the sun is bright, an overhang is dark. So the
@@ -260,7 +277,7 @@ Judgements worth knowing about:
   town from putting a second windmill where a landmark has built one. Shop signs share one painted sheet (`fit.js`).
 - `views.js`: the camera behind each photograph. A view can also set the light: `day` (the sun's declination), `haze` (soft
   shadows) and `ex` (exposure). `clear` keeps a stretch of street empty (through `KEEP` in `util.js`), `room` the space in front of the lens.
-- `gate.js`, `park*.js`, `grounds.js`, `lamps.js`, `midway.js`, `sideshow.js`, `theatre.js`, `restaurant.js`, `rink.js`, `bandstand.js`, `amph.js`, `portal.js`: the grounds and their buildings.
+- `gate.js`, `park*.js`, `grounds.js`, `lamps.js`, `midway.js`, `sideshow.js`, `theatre.js`, `restaurant.js`, `rink.js`, `rinkroof.js`, `bandstand.js`, `amph.js`, `portal.js`: the grounds and their buildings.
   `rides*.js`, `station.js`, `railway.js`, `course.js`, `slide.js`, `crag.js`, `swing.js`, `whirlhouse.js`: the rides. All twelve can be ridden. `crag.js` is written by `tools/crag/`, which reads the
   slide's painted rock off the photograph.
 - `transit.js`, `cars.js`, `tracks.js`: streetcars and Key Route trains, stops, crossings, rails and paving. `player.js` lets a visitor ride or drive.
@@ -282,10 +299,10 @@ Judgements worth knowing about:
   anybody else, and on foot they find their way round those who sit on a small net of rings and spokes. A visitor who rides gets the
   place next to the sailor. What they say is `WHIRL` and `CRIES` in `lines.js`, with a letter for each of them.
 - `traffic.js`: wagons, buggies and automobiles on closed loops measured from the kerbs, so nothing vanishes at a dead end.
-- `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes), `nav.js` (floors, walls, routes).
+- `people.js` (figures, poses), `horses.js` (horses in harness, bears), `crowd.js` (where everyone goes; every place deals out its own people, `deal()`, so a change in one doesn't reshuffle the others), `skaters.js` (round the rink), `nav.js` (floors, walls, routes).
 - `overhead.js`: what hangs low over people's heads, such as awnings, eaves and strings of lamps. It is read off the finished shapes near the
   visitor, a little in every frame. Only the jump needs it.
-- `sound.js`: synthesizes everything but the voices, the band and the carousel organ included. The crowd is a murmur mixed from
+- `sound.js`: synthesizes everything but the voices, bands and organs included. The crowd is a murmur mixed from
   the recorded lines, too many at once to follow.
 - `carsound.js`: the streetcars, worked out from their machinery: gears, motors, wheels, rail joints, air pump, brakes, gong and bell. In the
   workbench `CARS()` draws a car's arrival and departure as a picture of its sound.
@@ -303,12 +320,56 @@ Judgements worth knowing about:
   Two things shut by themselves: a wall under a roof too low to stand on it, and a bench where somebody sits. At the controller Space
   is still the brake, in flight it climbs, and on the tour it goes on to the next picture.
 
+## Games, shows and whoever watches
+**The visitor's turn.** `play.js` is what the visitor is in while they play: E begins and leaves, the pointer aims, a click, a tap or Space acts.
+A game is a class with `near(x, z)` (is there a place for one more here), `start(k)`, `stop()`, `out()` (where one is put down), `fov()`, `hud()`
+(what the panel says) and `update(dt, t)`. Most extend `Turn` in `turn.js` and tell what happens step by step in a generator, `round()`, just
+as the players in `games.js` do. Whoever stood there steps aside for as long as it lasts (`lend()` and `back()` in `games.js`).
+- `stands.js`: shooting gallery, high striker, box ball, ball game. `portrait.js`: the photographer's camera. `machines.js`, `cards.js`: the Penny Arcade.
+- `hall.js`, `hallroom.js`: a seat in the picture hall. `stalls.js`: a seat in the amphitheatre, by day and in the evening.
+- `rope.js`: a rope of the smoke balloon, the field glasses, and the place beside the man on the trapeze.
+- `glide.js`: roller skates. Skating is walking with other feet, not a game of its own, so the visitor stays in the walking mode.
+- `bears.js`, `monkeys.js`, `cockatoos.js`: the animals, and what the visitor does with them.
+- `playui.js` draws the panel and the ring. A small window has little room beside the panel, so `room()` in `play.js` moves the middle of the view to
+  where it is free. Use `ray()`, `show()` and `fit()` for anything that is aimed at, and they take that into account; `whole: true` switches it off.
+- `PLAY` in `guide.js` is the list on the map, with the spot where one stands to begin. `play: [...]` on a card gives it a button.
+  `SHOWS` is the program above it. Its hours have to agree with those in `ascent.js`, `volcano.js` and `programme.js`.
+
+**Films.** `film.js` is the camera, `sets.js` the scenery, `reels.js` the four films of the picture machines, `chase.js` and `signal.js` the comic and the
+drama of the picture hall; the travel picture there is taken from a car of the Scenic Railway in the park itself. No picture is stored: each is worked out from
+its number when it is wanted, so the crank may turn as slowly as one likes, or stand still. `cues.js` has what the pianist and the effects man play, `traps.js` how that sounds.
+
+**Shows.** `programme.js` knows what is on in the amphitheatre: by day six numbers of the band, with dancers and a whistler on a low stage (`troupe.js`), and from
+eight in the evening nine numbers of “Mary's Lamb” (`EVENING` in `comedy.js`). `scenery.js` has the curtain, the painted rooms and the footlights, `pit.js` the theatre
+orchestra. The spoken scenes are `STAGE` in `lines.js`, and their recordings set the pace. Who is on the stage from when to when, and by which side they come and go, is the
+table `ON`. `rinkshow.js`, `organ.js`: the acts on the skating floors and the band organ. `volcano.js`, `fireworks.js`: the Mountain Slide after a quarter to nine.
+`juggler.js`, `tricks.js`: the free act before the sideshow. Whatever moves to music is a function of the beat, so a row of pictures taken a beat apart shows at once where an arm goes wrong.
+
+**The smoke balloon.** `ascent.js` is one ascension of 196 seconds with a clock of its own, `T`: the fire is lit at `LIT`, the bag is full at `FULL`, everybody lets go at `GO`,
+Hamilton cuts himself loose at `CUT`, and a minute after he has landed the men spread out the bag for the next one. `turnTo(T)` goes to any moment of it. `launch.js` has the field with
+the masts, the fire and the ropes, `cloth.js` the bag and the parachute. Each of the fourteen men has one job for the whole round, so that nobody gets in anybody's way.
+
+**Whoever watches.** `gaze.js` says who looks at what: heads follow a car round the track, people clap, wave, point and laugh, each after a moment of their own
+(`react(id, share, ways, seconds)`). `doings.js` makes the riders shriek and the boats splash. `trade.js` and `wagon.js` let people buy something and walk on with it.
+
+**Music and noises.** `tunes.js` has the tunes as notes, all from before 1912 and out of copyright, and `music.js` the instruments. `throng.js` is laughter, cheers and
+shrieks, `ridesound.js` the rides, `gamesound.js` everything small. Nothing here is a recording. The levels were set by measuring them against
+the murmur of the park, not by ear, so trust an ear over them.
+
+**What is known.** The survey has the picture hall, the arcade, the monkey house and the rink. A paper of July 18, 1912, has “Mary's Lamb” in the amphitheatre the evening before.
+Its parts and songs are in the program of the first production (Boston, 1908), three of the songs exist in print, and a review of 1910 tells how Ferris Hartman's company played it.
+The words of the scenes, the steps, the costumes and the order of the songs are ours. Men who went up under a bag of smoke, hung from a trapeze and came down by parachute are in the
+San Francisco Call from 1908 to 1911, with their names and two of their accidents, but not in July 1912, and nowhere does it say in which part of the park. The same paper printed programs
+of Creatore's and Conway's bands; which band played in July 1912 is not known. The volcano with fireworks on Saturday nights and Mlle. Marzella's cockatoos are recorded in one line each.
+“Mabel's Wilful Way”, a comedy shot in the park in April 1915, shows the slide, the bears, the restaurant and the front of the theatre. What the other acts did, what the picture hall
+showed, how the games were scored and what the animals were fed is not recorded anywhere we looked. All of that is made up after the fashion of the time, and the cards say so.
+
 ## Voices
 `tools/voices/` records them with Kokoro-82M, an open speech model (Apache 2.0) that runs in Chrome on this computer.
 `cast.js` has the 32 voices, who speaks in which conversation, and the words the model says wrong. After a change in `lines.js` or
 `cast.js`:
 
-    node tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything (7 minutes)
+    node tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything
     node tools/voices/record.mjs <kit> crowd             # the murmur, mixed from all of them
 
 The kit is about 380 MB and isn't in this repository; the first lines of `record.mjs` say what belongs in it and where it comes from.
@@ -329,6 +390,12 @@ walls, trunks and poles, and looks straight down on the streets around the park 
 surfaces that lie in one plane, which flicker: keep a board or a band 12 mm off what is behind it, and a sign 25 mm. It
 also finds two faces of one colour whose bricks or boards do not line up; where walls meet at a corner, build them with `ends: false`. The checks also read every conversation and make sure that somebody stands where it can be said, let two dozen begin, ride a streetcar
 to hear the stops called, take a stroll through the park to see that whatever is begun is heard to its end, play every recording, and watch three minutes of play on the midway.
+`skate` follows the skaters for fifty seconds: wheels on the floor, half a metre from every post and wall, room for whoever stands in the way. Then it lets them start
+from twenty other places in the round, some of them while the park is filling up, and sees that nobody rolls through anybody.
+`play` begins and leaves every game from every place the list on the map leads to, wins what a steady hand can win, watches every reel to its end, skates once
+round, and tries the keys, the mouse and a finger. In four small windows it makes sure that nothing lies over the way out.
+`lamb` watches a whole evening of “Mary's Lamb”: everybody comes on, nobody leaves the boards or walks through anybody, every line is spoken, and by day the band is back.
+`ascent` follows one balloon from the empty bag to the empty bag, and then has the visitor let go of the rope too soon, in time and too late.
 `jump` presses Space and taps in every situation, jumps at everything low, everything tall and every vehicle, and works out all that jumping
 brings within reach: each spot needs a way back, and none may be on a track. Its tools are in `workbench/dev/jump.js`.
 

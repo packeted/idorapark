@@ -34,6 +34,16 @@ export const CAST = {
   pavilion: ['puck', 'emma'], oneswing: ['gus', 'alma'], houses: ['ned', 'rose'], church: ['iris', 'june'], chapel: ['ruth', 'art'], school: ['hal', 'bud'], farm: ['joe', 'roy'], window: ['ivy', 'bella'],
   horses: ['tim', 'lou'], coal: ['george', 'frank'], books: ['dot', 'sarah'], soupbone: ['jess', 'kore'], shoes: ['aoede', 'carl'], soda: ['lewis', 'heart'], bellcord: ['hal', 'nora'],
   newcar: ['emma', 'michael'], late: ['alma', 'rose'], fender: ['may', 'fenrir'], boxing: ['tim', 'bud'], punch: ['puck', 'iris'], fortune: ['june', 'ruth'],
+  // from the papers of July 1912, the men who work here, families and neighbors
+  casey: ['michael', 'heart'], angora: ['aoede', 'rose'], hatpurse: ['jess', 'kore'], dinosaur: ['tim', 'art'], contest: ['alma', 'lewis'], kick: ['ruth', 'sarah'], autopolo: ['bud', 'lou'],
+  gasoline: ['gus', 'george'], vesuvius: ['fenrir', 'joe'], pisa: ['frank', 'emma'], mindreader: ['june', 'bella'], emptyballoon: ['ned', 'nora'], knockout: ['carl', 'puck'],
+  onfoot: ['iris', 'heart'], ostrich: ['roy', 'aoede'], cabbage: ['michael', 'art'], sitsup: ['lewis', 'rose'], bankbook: ['jess', 'kore'], lodge: ['alma', 'ruth'], towels: ['sarah', 'emma'],
+  lunchmoney: ['gus', 'hal'], runaways: ['tim', 'bud'], treefall: ['lou', 'dot'], columbus: ['may', 'ivy'], orator: ['june', 'george'], teddybear: ['hal', 'fenrir'], umpire: ['joe', 'frank'],
+  thirteenth: ['ned', 'carl'], channel: ['bella', 'puck'], honest: ['roy', 'michael'], octopus: ['nora', 'tim'], locomotive: ['bud', 'lou'], duke: ['hal', 'dot'],
+  stars: ['tim', 'art'], london: ['aoede', 'rose'], wilbur: ['bud', 'lewis'], bernhardt: ['jess', 'gus'], quake: ['kore', 'alma'], newcomers: ['george', 'ruth'], norton: ['fenrir', 'lou'],
+  fortyniner: ['joe', 'frank'], roof: ['ned', 'sarah'], trapeze: ['may', 'emma'], creatore: ['carl', 'june'], hartman: ['bella', 'nora'], deckhand: ['iris', 'puck'], dizzy: ['ivy', 'heart'],
+  stuck: ['aoede', 'roy'], breakfast: ['hal', 'michael'], scream: ['rose'], seven: ['jess'], pockets: ['art'], behind: ['lewis', 'kore', 'tim'], outvoted: ['gus', 'dot', 'alma'],
+  father: ['george', 'ruth'], washing: ['sarah', 'emma'], iceman: ['bud', 'hal'], capehorn: ['fenrir', 'joe'], niagara: ['frank', 'ned'], baker: ['carl', 'puck'], shell: ['alma', 'roy'],
   // a few words in passing
   'by-first': ['gus', 'jess'], 'by-hungry': ['ned', 'bella'], 'by-slower': ['sarah', 'art'], 'by-fine': ['joe', 'kore'], 'by-stay': ['aoede', 'roy'], 'by-money': ['george', 'heart'],
   'by-again': ['nora', 'carl'], 'by-fall': ['lewis', 'emma'], 'by-sunday': ['alma', 'frank'], 'by-smell': ['michael', 'rose'], 'by-hand': ['fenrir', 'iris'], 'by-lastride': ['june', 'puck'],
@@ -41,6 +51,9 @@ export const CAST = {
   'by-baby': ['alma', 'rose'], 'by-dress': ['iris', 'june'], 'by-george': ['joe', 'roy'], 'by-bench': ['george', 'frank'], 'by-match': ['carl', 'fenrir'], 'by-shade': ['lewis', 'puck'],
   'by-coaster': ['lou', 'hal'], 'by-nickel': ['tim', 'bud'], 'by-scared': ['ivy', 'may'], 'by-small': ['lou', 'dot'], 'by-thirsty': ['ivy', 'ruth'], 'by-home': ['dot', 'bella'], 'by-popcorn': ['hal', 'kore'],
   'by-sight': ['jess', 'tim'], 'by-swings': ['may', 'michael'], 'by-front': ['bud', 'gus'],
+  'by-whistle': ['michael', 'art'], 'by-betsy': ['june', 'lewis'], 'by-costumes': ['bella', 'nora'], 'by-trout': ['gus', 'iris'], 'by-eightplay': ['george', 'heart'],
+  'by-nap': ['aoede', 'fenrir'], 'by-umbrella': ['rose', 'jess'], 'by-found': ['hal', 'ivy'], 'by-waved': ['kore', 'alma'], 'by-untied': ['joe', 'tim'], 'by-sister': ['frank', 'ned'],
+  'by-lamps': ['dot', 'ruth'], 'by-taller': ['bud', 'carl'], 'by-mustard': ['sarah', 'puck'],
 };
 /** Who calls out: the attendants are men; whoever stands at a counter may be either, so those are there twice. */
 export const CALLERS = {
@@ -50,6 +63,10 @@ export const CALLERS = {
 export const CONDUCTOR = 'gus';
 /** The company on the Social Whirl, by its letters: see lines.js. */
 export const COMPANY = { J: 'roy', W: 'ned', P: 'carl', G: 'heart', M: 'jess', F: 'alma', E: 'tim', S: 'bud', R: 'dot', L: 'may', D: 'ivy', N: 'emma', B: 'gus' };
+/** On the big stage: Mr. Lamb, Mrs. Lamb, Alan the painter, Mr. Blackwell from Idaho and Sylvia. */
+export const PLAYERS = { L: 'lewis', M: 'emma', A: 'puck', B: 'carl', S: 'bella' };
+/** At the balloon ascension: the man with the megaphone, the foreman, and Frank Hamilton. */
+export const FLYERS = { B: 'fenrir', F: 'gus', S: 'joe' };
 
 /** The speller's alphabet turned into the one the voices learned from. */
 const LETTERS = [['ʔn', 'tᵊn'], ['ʔ', 't'], ['aɪ', 'I'], ['aʊ', 'W'], ['dʒ', 'ʤ'], ['eɪ', 'A'], ['tʃ', 'ʧ'], ['ɔɪ', 'Y'], ['əl', 'ᵊl'], ['ɚ', 'əɹ'], ['r', 'ɹ'], ['ɐ', 'ə'], ['ɬ', 'l'], ['zn̩t', 'zᵊnt'], ['dnt', 'dᵊnt'], ['oʊ', 'O'], ['ɜːɹ', 'ɜɹ'], ['ɜː', 'ɜɹ'], ['ɪə', 'iə'], ['ː', ''], ['ɾ', 'T'], ['ɹɹ', 'ɹ']];
