@@ -1,6 +1,5 @@
 // A chair before the band in the amphitheatre. The visitor sits among the audience, looks about, looks closer and claps; what is played and danced is in programme.js and troupe.js.
 import { seat, HIP } from './people.js';
-import { BILL } from './programme.js';
 import { PI } from './turn.js';
 import { clamp, lerp } from './util.js';
 /** A title in quotation marks, unless it is a description or has them already. */
@@ -20,11 +19,11 @@ export class Stalls {
   fov() { return lerp(clamp(this.P.fit(7.7, 2.6, 4.1), 46, 62), 17, this.zoom); }
   wheel(d) { this.z = clamp(this.z - d * .0016); }
   /** What is on, or what comes next. */
-  hud() { const s = this.show, q = s.now, e = s.t - q.len; return { big: s.k + 1, unit: 'of ' + BILL.length, word: s.t < 0 ? 'Next: ' + name(q.t) : e > .6 ? 'Applause!' : `${name(q.t)}. ${q.by}.`, act: 'to clap', hush: true }; }
+  hud() { const s = this.show, q = s.now, e = s.t - q.len; return { big: s.k + 1, unit: 'of ' + s.list.length, word: s.t < -.3 && !q.lines ? 'Next: ' + name(q.t) : e > .6 && q.p && !q.quiet ? 'Applause!' : `${q.lines || q.quiet ? q.t : name(q.t)}. ${q.by}.`, act: 'to clap', hush: true }; }
   press() { this.P.me.joy = Math.min(1.4, this.P.me.joy + .7); }
   update(dt, t) {
     const { P } = this, { me } = P, s = this.show; me.pose(t, dt); this.zoom += (this.z - this.zoom) * (1 - Math.exp(-dt * 6)); this.turn[0] = lerp(1.2, .45, this.zoom); this.turn[1] = lerp(.45, .22, this.zoom);
     if (me.joy > .15) { const n = Math.floor((t * 11 + me.f.sd) / PI); if (n !== this.n) { this.n = n; P.G.say('clap', me.out([0, 1.2, -.3]), .5, .94 + Math.random() * .12); } }
-    if (!this.eye) this.eye = P.head(me, .06); const [x, z] = s.at(.1, 2.3); P.view(this.eye, [x, s.troupe.top + .92, z]);
+    if (!this.eye) this.eye = P.head(me, .06); const k = this.ev = (this.ev ?? +s.evening) + clamp(+s.evening - (this.ev ?? +s.evening), -dt, dt), [x, z] = s.at(lerp(.1, -.1, k), lerp(2.3, -1.2, k)); P.view(this.eye, [x, lerp(s.troupe.top + .92, s.y + 1.55, k), z]);
   }
 }

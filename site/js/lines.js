@@ -1088,7 +1088,7 @@ export const TALKS = {
     'B What about the locomotive?',
     'b I guess it’s still down there.',
     'B I’d like to see the face of the fish that finds it.'] },
-  // The poet Hartzler aside, the greatest crowd of the week was for a swimmer: Duke Kahanamoku won the 100 meters at Stockholm on July 10, 1912: https://en.wikipedia.org/wiki/Duke_Kahanamoku
+  // Duke Kahanamoku won the 100 meters at Stockholm on July 10, 1912: https://en.wikipedia.org/wiki/Duke_Kahanamoku
   duke: { l: [
     'b The fastest swimmer in the world comes from Honolulu. His name is Duke Kahanamoku!',
     'g Is he a real duke?',
@@ -1447,6 +1447,38 @@ export const CALLS = {
   change: ['Change! Get your pennies here!'],
   keepsakes: ['Picture post cards! Send one to the folks back home!'],
   cats: ['Three balls, five cents! And every cat that falls wins you a prize!'],
+};
+
+/** The scenes between the songs of “Mary’s Lamb” on a summer evening. L: Mr. Lamb, M: Mrs. Lamb, A: Alan Townsend, B: Mr. Blackwell, S: Sylvia Montrose. All of it is made up from what a
+ *  review of October 17, 1910 tells of the plot, but for one answer: “Nope. I’m sort of an assistant deckhand around this place” is what the reviewer heard: https://cdnc.ucr.edu/?a=d&d=LAH19101017.2.84 */
+export const STAGE = {
+  story: [
+    'M Leander! It is two o’clock. Time for the story.',
+    'L Yes, Mary. I’ve only heard it every day for ten years.',
+    'M A burglar came into this house. And I drove him out, all alone, with that umbrella!',
+    'L It’s a good umbrella, Mary.',
+    'M I am going to my club. You will stay at home, and you will dust it.',
+    'A Lamb, old man, why do you stand for that? Aren’t you the master of this house?',
+    'L Nope. I’m sort of an assistant deckhand around this place.',
+    'A Then come to the seashore with me. There’s somebody there you ought to see. Her name is Betsy.',
+  ],
+  studio: [
+    'S So this is the artist’s studio! And does your wife know that you’re here, Mr. Lamb?',
+    'L My wife thinks I’m at home, dusting an umbrella.',
+    'S Then dance with us! Are you afraid of two girls?',
+    'L Two? No. It’s only the one at home I’m afraid of.',
+  ],
+  umbrella: [
+    'M Leander Lamb! Dancing, with four girls! And after all that I did for you with that umbrella!',
+    'B Why, that’s my umbrella! I left it here ten years ago, when I came to pay you a visit, Lamb.',
+    'L You came to pay me a visit?',
+    'B I did. And some lady hit me over the head and threw me down the front steps.',
+    'L Mary! So that was your burglar?',
+    'M Well, he looked like a burglar.',
+    'L Ten years of dusting! Mary, who is the master of this house?',
+    'M You are, Leander.',
+    'L Then strike up the band!',
+  ],
 };
 
 /** What the conductor calls a little before each stop. */

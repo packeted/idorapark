@@ -1,5 +1,5 @@
-// The afternoon's programme in the amphitheatre: six numbers with applause between them, and round again. The band plays all of it; in four of the numbers people of the
-// comedy company whistle and dance on a low stage before it (troupe.js). No programme of the park is known to us: the tunes are of the time, the order and the acts are made up.
+// What is on in the amphitheatre. In the afternoon six numbers with applause between them, and round again: the band plays all of it, and in four of them people of the comedy company
+// whistle and dance on a low stage before it (troupe.js). The tunes are of the time, their order and the acts are made up. From eight o'clock the company plays “Mary's Lamb” on the big stage (comedy.js).
 import * as THREE from './three.js';
 import { L } from './mat.js';
 import { Geo } from './geo.js';
@@ -8,11 +8,13 @@ import { Body, reach } from './games.js';
 import { fleet } from './rides1.js';
 import { Troupe } from './troupe.js';
 import { STARS, SUMMER, GALOP, MARCH, WAVES, WING, chain } from './tunes.js';
-import { band, lasts, perform } from './music.js';
+import { band, orchestra, perform, medley, bill, beatAt } from './music.js';
+import { EVENING, Company } from './comedy.js';
+import { Scenery } from './scenery.js';
+import { Pit } from './pit.js';
 import { clamp, lerp, smooth } from './util.js';
 const PI = Math.PI, ease = (k) => k * k * (3 - 2 * k), pulse = (t, a, b, r = .5) => smooth(a, a + r, t) * (1 - smooth(b, b + r, t)), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V = (...a) => new THREE.Vector3(...a), X1 = V(1, 1, 1), FWD = V(0, 0, -1), D3 = V(), P3 = V();
-/** beats: to a bar; per: units of the tune to a beat. who: who has the tune (music.js). up: which of the players stand for their part. along: when the audience claps in time. cast: the company is on the stage. */
-const bill = (id, t, by, p, beats, per, o = {}) => ({ id, t, by, p, beats, sec: p.e * per, len: lasts(p), ...o });
+/** who: who has the tune (music.js). up: which of the players stand for their part. along: when the audience claps in time. cast: the company is on the stage. */
 export const BILL = [
   bill('stars', 'The Stars and Stripes Forever', 'March by John Philip Sousa, 1896', STARS, 2, 4, { who: (u) => u < 256 ? 0 : u < 384 ? 1 : 2, up: (k, t) => k === 'flute' ? t > 30.6 : (k === 'corn' || k === 'trom') && t > 46.2 }),
   bill('summer', 'In the Good Old Summer Time', 'George Evans, 1902. A lady of the company whistles it', chain(SUMMER[0], SUMMER[1], SUMMER[1]), 3, 2, { who: (u) => u < 48 ? 0 : u < 192 ? 3 : 2, low: (u) => u >= 48 && u < 192 ? .45 : 1, cast: 'summer' }),
@@ -21,42 +23,59 @@ export const BILL = [
   bill('waves', 'Over the Waves', 'Waltz by Juventino Rosas, 1888', chain(WAVES[0], WAVES[1]), 3, 1, { who: (u) => u < 48 ? 0 : u < 96 ? 1 : u < 144 ? 0 : 2, cast: 'waves' }),
   bill('wing', 'Red Wing', 'Two-step by Kerry Mills, 1907', chain(WING[0], WING[1]), 2, 4, { who: (u) => u < 64 ? 1 : u < 128 ? 0 : 2, cast: 'wing' }),
 ];
-/** Seconds before the first note, and after the last. */
-const PRE = 5.4, POST = 6.4;
+/** Seconds before the first note, and after the last, where a number doesn't say otherwise. */
+const PRE = 5.4, POST = 6.4, pre = (q) => q.pre ?? PRE, post = (q) => q.post ?? POST;
+/** The theatre begins at eight and goes on until the last visitors leave. */
+export const EIGHT = 20;
+const late = (h) => h >= EIGHT || h < 5;
 /** Where the hands are on an instrument, left and right, in the frame it is made in: x to the player's left, z ahead, height above the floor for somebody who sits. */
 const HOLD = { clar: [[.018, 1.05, .285], [-.018, .905, .41]], flute: [[-.11, 1.195, .165], [-.33, 1.17, .175]], corn: [[.035, 1.13, .33], [-.012, 1.225, .31]], horn: [[.035, 1.13, .33], [-.012, 1.225, .31]], trom: [[.055, 1.16, .30], [.05, 1.15, .44]], tuba: [[.25, .98, .27], [-.02, 1.03, .33]] };
 const LEGS = seat({ s: 1 }).knee, NUMBERS = [[[-.3, .74], [0, 1], [0, 0]], [[-.4, .75], [-.25, .97], [.1, 1], [.38, .8], [.33, .55], [-.4, 0], [.42, 0]], [[-.4, .85], [-.1, 1], [.3, .92], [.35, .7], [.05, .54], [.38, .36], [.34, .1], [-.05, 0], [-.42, .14]], [[.2, 0], [.2, 1], [-.42, .3], [.45, .3]], [[.36, 1], [-.3, 1], [-.36, .56], [.05, .62], [.38, .4], [.34, .12], [0, 0], [-.4, .12]], [[.3, .96], [-.1, .8], [-.36, .4], [-.3, .1], [0, 0], [.33, .12], [.34, .38], [.05, .55], [-.3, .42]]];
 
 export class Programme {
   constructor(crowd) {
-    const { P } = crowd, B = P.band, U = B.l / 2; Object.assign(this, { crowd, P, y: B.y, k: 0, turn: 0, t: 8, clock: null, playing: true, joy: 0, beat: 0, men: [], kinds: {}, rest: 0 });
+    const { P } = crowd, B = P.band, U = B.l / 2; Object.assign(this, { crowd, P, y: B.y, k: 0, turn: 0, t: 8, clock: null, playing: true, joy: 0, beat: 0, fun: 0, men: [], kinds: {}, rest: 0, evening: false, dressed: null });
     /** X to the right as the audience sees it, Z toward the audience. */
     this.at = (X, Z) => B.f(U + X, Z + 1); this.r = B.ry; this.mid = this.at(0, 1); const o = this.at(0, 0), c = Math.cos(B.ry), s = Math.sin(B.ry);
     /** And back again. */
     this.into = (x, z) => [(x - o[0]) * c - (z - o[1]) * s, (x - o[0]) * s + (z - o[1]) * c];
   }
-  get now() { return BILL[this.k]; }
-  get after() { return (this.k + 1) % BILL.length; }
-  get next() { return BILL[this.after]; }
+  /** The numbers of this part of the day, the one that is on, and the one after it. */
+  get list() { return this.evening ? EVENING : BILL; }
+  get now() { return this.list[this.k]; }
+  get next() { return this.list[(this.k + 1) % this.list.length]; }
+  /** The next one for which there is music to be made ready. */
+  get soon() { const l = this.list; for (let i = 1; i < l.length; i++) { const q = l[(this.k + i) % l.length]; if (q.p) return q; } return this.now; }
   /** A bandsman takes his place, and is handed his instrument. */
   add(f, ins, x, z, ry) { const p = { f, ins, x, z, ry, y: f.y, up: 0, dn: 0, i: this.men.length }; this.men.push(p); if (HOLD[ins]) (this.kinds[ins] ||= []).push(p); if (ins === 'baton') { this.lead = new Body(f, f.x, f.y, f.z, f.r); this.lead.r0 = f.r; } if (ins === 'timp' || ins === 'drum') p.body = new Body(f, f.x, f.y, f.z, f.r); return p; }
   build(draw) {
     const { P } = this, mk = (fn, cap = 1024) => { const g = new Geo(cap); fn(g); return g; }; this.fl = {}; for (const k in this.kinds) this.fl[k] = fleet(P, mk(g => draw(g, k)), this.kinds[k].length, 'band ' + k); this.fl.slide = fleet(P, mk(g => draw(g, 'slide')), this.kinds.trom.length, 'band slides');
     this.stick = fleet(P, mk(g => { g.mat(L.TIMBER, 0xe8d8b8, 200).rod([0, 0, .08], [0, 0, -.30], .0085, .0065, 6); g.mat(L.CLOTH, 0xf2ead8).sphere(0, 0, -.31, .030, 9, 7); }, 256), 3, 'drumsticks'); this.wand = fleet(P, mk(g => { g.mat(L.PAINT, 0xfaf6ea, 220).rod([0, 0, .06], [0, 0, -.38], .0075, .004, 6); g.mat(L.TIMBER, 0x3a2418).sphere(0, 0, .06, .015, 7, 5); }, 256), 1, 'baton');
     this.cards = NUMBERS.map((q, i) => { const [x, z] = this.at(-2.31, -3.4), g = new Geo(256); g.push().move(x, this.y + 1.365, z).rotY(this.r); g.mat(L.PAINT, 0x17130f); for (let j = 0; j + 1 < q.length; j++) g.beam([q[j][0] * .26, .06 + q[j][1] * .27, .029], [q[j + 1][0] * .26, .06 + q[j + 1][1] * .27, .029], .052, .004, [0, 0, 1]); const m = new THREE.Mesh(g.build(), P.mat); m.visible = false; m.matrixAutoUpdate = false; m.name = 'number ' + (i + 1); P.scene.add(m); return m; });
-    this.troupe = new Troupe(this); for (const p of this.men) this.hands(p, 0); this.place(true); for (const m of [...Object.values(this.fl), this.stick, this.wand]) m.computeBoundingSphere?.();
+    this.troupe = new Troupe(this); this.scenery = new Scenery(this); this.pit = new Pit(this, this.scenery.lights); this.company = new Company(this, this.scenery); this.lights = [P.low, this.scenery.lights]; for (const p of this.men) this.hands(p, 0); this.place(true); for (const m of [...Object.values(this.fl), this.stick, this.wand]) m.computeBoundingSphere?.();
   }
-  /** The music of number k, as a recording. */
-  make(k) { const q = BILL[k]; return perform(24000, q.p, band, { end: true, who: q.who, low: q.low }); }
+  /** The music of a number, as a recording. */
+  make(q) { return Array.isArray(q.p) ? medley(24000, q.p, orchestra, { end: true }) : perform(24000, q.p, EVENING.includes(q) ? orchestra : band, { end: true, who: q.who, low: q.low }); }
+  /** The stage as it is in the afternoon, or in the evening. */
+  dress() {
+    const ev = this.dressed = this.evening, { P } = this; this.day ||= [this.crowd.bandMesh, P.low.mesh, ...P.meshes.filter(m => m.name === 'low stage' || m.name === 'band cards')]; for (const m of this.day) m.visible = !ev; this.scenery.group.visible = this.scenery.lights.mesh.visible = ev; if (!ev) { this.pit.set(false); this.company.clear(); this.scenery.open = 0; } else for (const m of this.cards) m.visible = false;
+  }
   say(k, X, Z, v, rate, at) { const [x, z] = this.at(X, Z); this.crowd.say?.(k, [x, this.y + .4, z], v, rate, at); }
-  update(dt, t, F, px, pz, lv, music) {
-    const D = this.D = Math.hypot(this.mid[0] - px, this.mid[1] - pz), near = D < 170; let q = this.now; if (music === false) { this.t = -PRE; this.clock = null; } else this.t = this.clock ? Math.max(this.t, this.clock()) : this.t + dt; if (this.t > q.len + POST) { this.k = (this.k + 1) % BILL.length; this.turn++; this.t = -PRE; this.clock = null; this.said = 0; q = this.now; }
-    const T = this.t, e = T - q.len; this.beat = T / q.sec; this.playing = T > -.02 && e < .55; this.joy = e > .55 ? 1 - smooth(4.4, POST, e) : 0; this.rest += clamp((T > -1.5 && e < 1.1 ? 0 : 1) - this.rest, -dt * 1.5, dt * 1.2);
-    if (e > .6 && !this.said) { this.said = 1; if (D < 110) { for (const [X, Z, d] of [[-6, 8, 0], [1, 6, .12], [6, 9, .25], [-2, 13, .4], [3, 15, .5]]) this.say('applause', X, Z, .75, .92 + Math.random() * .16, d); if (q.cast) this.say('cheer', 0, 9, .55, 1, .2); } }
+  /** Number k is next. Out of turn, curtain and scenery are at once where they belong. */
+  turnTo(k) { this.leap = k !== (this.k + 1) % this.list.length; this.k = k; this.turn++; this.t = -pre(this.now); this.clock = null; this.said = this.laughed = 0; this.fun = 0; return this.now; }
+  update(dt, t, F, px, pz, lv, music, hour) {
+    const D = this.D = Math.hypot(this.mid[0] - px, this.mid[1] - pz), near = D < 170, ev = late(hour ?? 12); let q = this.now; if (ev !== this.evening) { this.evening = ev; q = this.turnTo(0); } if (this.dressed !== ev) this.dress(); if (music === false) { this.t = -pre(q); this.clock = null; } else this.t = this.clock ? Math.max(this.t, this.clock()) : this.t + dt; if (this.t > q.len + post(q)) q = this.turnTo((this.k + 1) % this.list.length);
+    const T = this.t, e = T - q.len, z = post(q), hands = q.p && e > .55; this.beat = Array.isArray(q.p) ? beatAt(q, clamp(T, 0, q.len))[0] : T / q.sec; this.playing = T > -.02 && e < .55; this.joy = hands ? 1 - smooth(Math.max(.6, z - 2), z, e) : 0; this.rest += clamp((T > -1.5 && e < 1.1 ? 0 : 1) - this.rest, -dt * 1.5, dt * 1.2);
+    if (hands && e > .6 + (this.said || 0) * 5 && e < z - 2.4) { this.said = (this.said || 0) + 1; if (D < 110) { for (const [X, Z, d] of [[-6, 8, 0], [1, 6, .12], [6, 9, .25], [-2, 13, .4], [3, 15, .5]]) this.say('applause', X, Z, .75, .92 + Math.random() * .16, d); if (q.cast) this.say('cheer', 0, 9, .55, 1, .2); } }
+    if (q.lines) this.laugh(q, T, D); if (ev) { this.theatre(dt, t, F, q, T, e, lv > .05 && music !== false, D, near); for (const p of this.men) p.f.on = false; for (const k of [...Object.values(this.fl), this.stick, this.wand]) k.visible = false; this.troupe.update(dt, t, q, T, false, D); return; }
     this.cards.forEach((m, i) => { m.visible = i === this.k; }); const on = lv > .05; for (const p of this.men) p.f.on = on; for (const k of [...Object.values(this.fl), this.stick, this.wand]) k.visible = on; if (on && near) { this.players(dt, t, F, q, e); this.conduct(dt, t, q, e); } this.troupe.update(dt, t, q, T, on && music !== false, D);
   }
+  /** The evening: curtain and scenery, those who play in the pit, those who play on the stage. */
+  theatre(dt, t, F, q, T, e, on, D, near) { const { scenery: S, pit, company } = this; if (near && !S.tex) S.paint(this.lean); S.update(dt, on && !!q.up?.(T, e), !!q.sea?.(T, e), q.room(T, e), q.gap?.(T, e) || 0, near && !this.leap); this.leap = false; if (pit.on !== on) pit.set(on); if (on) pit.update(dt, t, F, q, T, D < 70); company.update(dt, t, q, T, on, D); }
+  /** After certain lines of a scene the audience laughs. */
+  laugh(q, T, D) { const i = q.lines.findLastIndex(l => l.fun && T > l.at + l.n - .25), l = q.lines[i], u = l ? T - l.at - l.n : 9; this.fun = l ? 1 - smooth(.9, 2.3, u) : 0; if (l && u < 1 && this.laughed !== i + 1) { this.laughed = i + 1; if (D < 90) [[-6, 7, 0], [-1, 9, .1], [4, 6.5, .22], [7, 11, .3]].forEach(([X, Z, d]) => this.say('laugh', X, Z, .55, .9 + Math.random() * .25, d)); } }
   /** Those of the audience who clap: the arms of f, after a number, or in time with the band. Returns whether they do. */
-  clap(f, t) { const q = this.now, a = f.a; f.k0 ??= (f.sd * 7.31) % 1; let w = null; if (this.joy > .1 + f.k0 * .8) w = Math.sin(t * (18 + f.k0 * 7) + f.sd * 9); else if (this.playing && q.along?.(this.t) && f.k0 < .86) w = Math.cos(this.beat * PI * 2); if (w === null) return false; a[16] = a[17] = .66; a[18] = a[19] = 1.44 - .23 * w; a[20] = a[21] = -.03; return true; }
+  clap(f, t) { const q = this.now, a = f.a; f.k0 ??= (f.sd * 7.31) % 1; let w = null; if (this.fun > .1 + f.k0 * .7) { a[22] += .07 + .035 * Math.sin(t * 12 + f.sd * 9); a[31] = -.12 + .05 * Math.sin(t * 12 + f.sd * 9); return true; } if (this.joy > .1 + f.k0 * .8) w = Math.sin(t * (18 + f.k0 * 7) + f.sd * 9); else if (this.playing && q.along?.(this.t) && f.k0 < .86) w = Math.cos(this.beat * PI * 2 / (q.clapto || 1)); if (w === null) return false; a[16] = a[17] = .66; a[18] = a[19] = 1.44 - .23 * w; a[20] = a[21] = -.03; return true; }
   /** Both hands to the instrument. slide: how far out a trombone's is. */
   hands(p, slide) { const h = HOLD[p.ins]; if (!h) return; const d = ease(p.dn), f = p.f, dy = .35 - .25 * d, dz = -.06 * d; for (const s of [-1, 1]) { const q = h[s < 0 ? 0 : 1], o = p.ins === 'trom' && s > 0 ? slide * .15 : 0; reach(f, s, [-q[0], q[1] + dy - o * .17, -(q[2] + dz + o)]); } }
   /** The instruments go where their players are. */

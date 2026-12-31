@@ -50,5 +50,32 @@ export const GALOP = [
 ];
 /** The gallop from the overture to “William Tell”, Gioachino Rossini, 1829. Counted in sixteenths. */
 export const TELL = piece(8, .088, 'G5 G5 G5:2 G5 G5 G5:2 | G5 G5 C6:2 D6:2 E6:2 | G5 G5 G5:2 G5 G5 G5:2 | C6 E6 D6:2 B5:2 G5:2 | G5 G5 G5:2 G5 G5 G5:2 | G5 G5 C6:2 D6:2 E6:2 | C6 E6 G6:3 F6 E6 D6 | C6:2 E6:2 C6:4', 'C C C G7 C C C/G7 C');
+
+// ---- “Mary’s Lamb”, a musical farce by Richard Carle, 1908: what the theatre orchestra plays on summer evenings ----------------------------------
+/** Bars a to b of a tune, by themselves. */
+export const cut = (p, a, b) => ({ ...p, ch: p.ch.slice(a, b), m: p.m.filter(([t]) => t >= a * p.bar && t < b * p.bar).map(([t, d, m]) => [t - a * p.bar, d, m]) });
+/** “Betsy’s the Belle of the Bathers”, 1907, moderato: introduction, verse and chorus. */
+export const BETSY = [
+  piece(3, .32, 'B4 C5 C#5 | D5 E5 F#5 | G5 A5 A#5 | B5:3 | A4 B4 E4 | A4 B4 D4 | G4:4 R:2', 'G G C B7 A7 D7 G G'),
+  piece(3, .32, 'B4 A4 G4 | F#4 G4 F#4 | E4 E4:5 | E4 G4 E4 | F#4 E4 D4 | B4:5 B4 | C5 B4 A4 | D5 B4 A4 | G4 F#4 G4 | B4 A4 G4 | F#4 E#4 F#4 | G4 E4 B4 | A4:6 | C5 B4 A4 | C5 B4 G#4 | E4 A4:5 | E4 F#4 G4 | A4 B4 C5 | D5:5 D5 | C#5 B4 A4 | C#5 B4 A4 | B4 A4 F#4 | B4 A4 F#4 | G4 A4 B4 | C#5 B4 A4 | D5:5 R:1', 'G G G G D7 D7 G G D7 D7 Em Em A7 A7 D D7 Am E7 A7 A7 D7 D7 G G A7 A7 D B7 Em A7 D D7'),
+  piece(3, .32, 'B3 C4 C#4 | D4 E4 F#4 | G4 B4:5 | E4 F#4 G4 | A4 B4 A4 | G4:6 | B3 C4 C#4 | D4 E4 F#4 | G4 A4 A#4 | B4:3 | A4 B4 E4 | A4 B4 E4 | A4:6 | C5 B4 A4 | C5 B4 G#4 | E4 A4:5 | B4 A4 G4 | F#4 G4 E4 | D4:6 | B3 C4 C#4 | D4 E4 F#4 | G4 B4:5 | E4 F#4 G4 | A4 B4 A4 | G4:4 R:2', 'G G G E7 A7 D7 G G G G G Em A7 A7 D7 D7 Am E7 Am Am A7 A7 D D7 G G G E7 A7 D7 G G'),
+];
+/** “If No. 1 Met No. 2”, 1908, a schottische in sixteenths: introduction, the first half of the verse, and the refrain. */
+export const NUMBER = [
+  piece(16, .125, 'Eb5:3 D5 Eb5:3 E5 F5:3 Ab5 G5:3 F5 | Eb5:4 C6:4 C6:8 | F4:3 C5 F4:3 C5 F4:4 Bb4:4 | Ab4:8 Ab5:2 R:6', 'Ab/Db Ab/F7 Bb7/Eb7 Ab'),
+  piece(16, .125, 'Eb4:3 D4 Eb4:3 E4 F4:3 Ab4 G4:3 F4 | Eb4:4 C5:4 C5:8 | D4:4 C5:4 C5:4 Bb4:3 G4 | F4:3 G4 F4:3 G4 F4:4 Fb4:4 | Eb4:3 D4 Eb4:3 E4 F4:3 Ab4 G4:3 F4 | Eb4:4 C5:4 C5:2 R:2 C5:3 D5 | Eb5:3 D5 C5:3 Bb4 G4:3 C5 Bb4:3 G4 | F4:4 Eb4:4 R:8', 'Ab/Db Ab/F7 Bb7/Eb7 Db/Dbm Ab/Db Ab/F7 Eb/Bb7 Bb7/Eb7'),
+  piece(16, .125, 'C5:4 C5:2 C5:2 C5:4 Bb4:2 Ab4:2 | C5:4 B4:2 C5:2 Ab4:8 | Bb4:4 Bb4:2 Bb4:2 Bb4:2 Ab4:2 F4:4 | Bb4:10 R:6 | R:4 G4:2 Ab4:2 Bb4:4 C5:4 | Ab4:4 C5:4 C5:6 C5:2 | Bb4:4 C5:4 F4:4 C5:4 | Bb4:10 R:6 | C5:4 C5:2 C5:2 C5:4 Bb4:2 Ab4:2 | C5:2 B4:2 C5:4 Ab4:8 | Bb4:4 Bb4:2 Bb4:2 Bb4:2 Ab4:2 F4:4 | Bb4:10 R:2 F4:4 | Ab4:4 Ab4:2 Ab4:2 Bb4:4 Ab4:2 Bb4:2 | C5:4 C5:4 Eb5:8 | R:4 Ab4:4 Bb4:2 A4:2 Bb4:4 | Ab4:10 R:6', 'Ab Ab Bb7 Bb7 Eb7 Ab/F7 Eb/Bb7 Eb7 Ab Ab Bb7 Bb7 Fm/Dbm Ab/F7 Bb7/Eb7 Ab'),
+];
+/** “I Idolize Ida”, 1907, in eighths: introduction, and the refrain with its first ending and with its last. */
+export const IDA = [
+  piece(8, .135, 'R:6 D5 D#5 | E5:2 C5:2 C5:2 B4:2 | A4:2 E4:4 A4 B4 | D5:2 B4 D5 B4 G4 A4:2 | G4:2 R:2 G5:2 R:2', 'G E7 A7 G/D7 G'),
+  ...['G4:2 D4 E4 D4 D5 C#5 C5', 'G4:6 R:2'].map(end => piece(8, .135, 'B4:4 B4 A#4 B4:2 | B4:2 E4:2 R:2 E4:2 | B4:2 B4:2 B4:2 A4:2 | E4:6 R:2 | G4:3 F#4 G4 F#4 G4:2 | G4:2 E4:2 R:2 E4:2 | G4:2 E4:2 A4 G#4 A4:2 | B4:6 R:2 | B4:4 B4 A#4 B4:2 | B4:2 E4:2 R:2 E4:2 | B4:2 B4:2 B4:2 A4:2 | D5:4 R:2 D5 D#5 | E5:2 C5:2 C5:2 B4:2 | A4:2 E4:4 A4 B4 | D5:2 B4 D5 B4 G4 A4:2 | ' + end, 'G/E7 A7 D7 G G/B7 Em A7/D7 G G/E7 A7 D7 G/G7 E7 A7 G/D7 G')),
+];
+/** A new march in the old style for the cadets and the guests, whose own we couldn't find. Counted in sixteenths. */
+export const CADETS = [
+  piece(8, .125, 'D5:3 D5 D5:2 D5:2 | G5:3 D5 B4:4 | D5:3 D5 D5:2 F#5:2 | A5:4 D5:2 R:2', 'G G D7 D7'),
+  piece(8, .125, 'D5:2 G5:3 F#5 G5:2 | A5:3 G5 E5:4 | D5:2 E5:3 D5 B4:2 | D5:6 R:2 | C5:2 F#5:3 E5 F#5:2 | G5:3 F#5 D5:4 | E5:2 A5:3 G5 E5:2 | F#5:4 D5:4 | D5:2 G5:3 F#5 G5:2 | A5:3 G5 E5:4 | D5:2 E5:3 D5 B4:2 | D5:6 R:2 | C5:2 E5:3 G5 C6:2 | B5:3 G5 D5:4 | E5:2 C6:2 F#5:2 A5:2 | G5:6 R:2', 'G C G G D7 G A7 D7 G C G G C G Am/D7 G'),
+  piece(8, .125, 'E5:4 G5:4 | E5:6 D5:2 | C5:4 E5:4 | D5:8 | D5:4 F5:4 | D5:6 B4:2 | G4:4 B4:4 | C5:8 | E5:4 G5:4 | C6:6 B5:2 | A5:4 C6:4 | A5:8 | G5:4 C6:4 | B5:4 G5:4 | F5:4 D5:4 | C5:6 R:2', 'C C Am G7 G7 G7 G7 C C C F F C G7 G7 C'),
+];
 /** “Auld Lang Syne”. */
 export const SYNE = piece(4, .62, 'F4:1.5 F4:.5 F4 A4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 F4:.5 A4 C5 | D5:3 D5 | C5:1.5 A4:.5 A4 F4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 D4:.5 D4 C4 | F4:4', 'F C7 F Bb F C7 Bb/C7 F');

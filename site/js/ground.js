@@ -41,6 +41,13 @@ function without(t, poly) {
   const out = [], s = polyArea(poly) > 0 ? 1 : -1; let rest = t; for (let i = 0; i < poly.length && rest.length > 2; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], side = (p) => s * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])), o = [], r = []; rest.forEach((p, k) => { const q = rest[(k + 1) % rest.length], f = side(p), g = side(q); (f < 0 ? o : r).push(p); if ((f < 0) !== (g < 0)) { const u = f / (f - g), m = [lerp(p[0], q[0], u), lerp(p[1], q[1], u)]; o.push(m); r.push(m); } }); if (o.length > 2) out.push(o); rest = r; }
   return out;
 }
+/** Take a convex piece out of the ground, where something is sunk into it. */
+function dig(m, poly) {
+  const { p, a } = m, x0 = Math.min(...poly.map(q => q[0])), x1 = Math.max(...poly.map(q => q[0])), z0 = Math.min(...poly.map(q => q[1])), z1 = Math.max(...poly.map(q => q[1])), out = []; for (let i = 0; i < m.i.length; i += 3) {
+    const T = [m.i[i], m.i[i + 1], m.i[i + 2]], P = T.map(k => [p[k * 3], p[k * 3 + 2]]), Y = T.map(k => p[k * 3 + 1]); if (Math.max(...P.map(q => q[0])) < x0 || Math.min(...P.map(q => q[0])) > x1 || Math.max(...P.map(q => q[1])) < z0 || Math.min(...P.map(q => q[1])) > z1) { out.push(...T); continue; }
+    const [A, B, C] = P, D = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]), y = (q) => { const u = ((q[0] - A[0]) * (C[1] - A[1]) - (q[1] - A[1]) * (C[0] - A[0])) / D, v = ((B[0] - A[0]) * (q[1] - A[1]) - (B[1] - A[1]) * (q[0] - A[0])) / D; return Y[0] + u * (Y[1] - Y[0]) + v * (Y[2] - Y[0]); }, k = T[0] * 4; if (Math.abs(D) < 1e-9) { out.push(...T); continue; } for (const s of without(P, poly)) { const n = s.map(q => m.v(q[0], y(q), q[1], a[k], a[k + 1], a[k + 2], a[k + 3])); for (let e = 2; e < n.length; e++) out.push(n[0], n[e - 1], n[e]); }
+  } m.i = out;
+}
 /** Fill a polygon, split finely enough to follow the slope. */
 function fill(m, poly, H, kind, e, maxLen = 24) {
   const pts = poly.map(q => q.slice()), hs = [], at = (i) => hs[i] ??= H(pts[i][0], pts[i][1]), T = THREE.ShapeUtils.triangulateShape(pts.map(q => new THREE.Vector2(q[0], q[1])), []); const mids = new Map(); let tris = T.map(t => t.slice()), go = true, guard = 0;
@@ -133,7 +140,7 @@ export class Ground {
     return lit(m, 'ground', { uniforms: this.uni, vPars: 'attribute vec4 aG; flat varying float vK; varying vec4 vG;', vBegin: 'vK=aG.x; vG=aG;', fPars: GROUND_FRAG.replace('uSize[35]', `uSize[${SIZE.length}]`),
       fMap: 'ground(vWPos); diffuseColor.rgb=gs.a;', fRough: 'float roughnessFactor=clamp(gs.r,.08,1.); float metalnessFactor=0.;', fNormal: `{ vec3 T_=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),B_=normalize((viewMatrix*vec4(0.,0.,-1.,0.)).xyz); normal=normalize(normal+(T_*gs.n.x+B_*gs.n.y)*(vK>.5&&abs(normal.y)<0.?0.:1.)); }`, fAO: 'reflectedLight.indirectDiffuse*=gAO;' });
   }
-  finish(scene) { this.uT.value = this.town.tex(); this.uP.value = this.park.tex(); this.meshes = squares(this.near.geo(), 600).map(g => { const me = new THREE.Mesh(g, this.mat); me.receiveShadow = true; me.castShadow = false; me.matrixAutoUpdate = false; me.name = 'ground'; scene.add(me); return me; }); this.near = null; return this; }
+  finish(scene, sunk = []) { for (const q of sunk) dig(this.near, q); this.uT.value = this.town.tex(); this.uP.value = this.park.tex(); this.meshes = squares(this.near.geo(), 600).map(g => { const me = new THREE.Mesh(g, this.mat); me.receiveShadow = true; me.castShadow = false; me.matrixAutoUpdate = false; me.name = 'ground'; scene.add(me); return me; }); this.near = null; return this; }
   /** Grass that follows the camera and grows only where the masks say so. */
   grass(scene, count = 42000, R = 30) {
     const blades = 4, vp = [], ix = [], rnd = RNG(77); for (let b = 0; b < blades; b++) { const a = rnd() * 6.28, ox = (rnd() - .5) * .10, oz = (rnd() - .5) * .10, l = .7 + rnd() * .5, lean = .25 + rnd() * .5, w = .0042 + rnd() * .003, b0 = vp.length / 4; for (let s = 0; s < 4; s++) { const t = s / 3; for (const k of s < 3 ? [-1, 1] : [0]) vp.push(ox + Math.cos(a) * k * w * (1 - t * .6) - Math.sin(a) * lean * t * t * .09, t * l, oz + Math.sin(a) * k * w * (1 - t * .6) + Math.cos(a) * lean * t * t * .09, a); } ix.push(b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2, b0 + 2, b0 + 3, b0 + 4, b0 + 3, b0 + 5, b0 + 4, b0 + 4, b0 + 5, b0 + 6); }
