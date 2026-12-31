@@ -1,6 +1,6 @@
 // Runs the world in headless Chrome and checks that it still holds together. All of it takes two to three minutes.
 //   node tools/check.mjs [name ...]      names: files start cover seats walls reach foot run town streets grass flat porch rides heads traffic crowd fares talk stroll voices cars games arcade play skate whirl lamb ascent jump
-import { spawn } from 'node:child_process'; import net from 'node:net'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawn } from 'node:child_process'; import net from 'node:net'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { fits } from './title.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), SIDE = 5, PORT = await new Promise(r => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)); }); }); // one that nobody else is using
 
 /** Whoever sits down has the backrest behind them, a seat under them and the floor under their feet. */
@@ -95,12 +95,15 @@ function crowd() {
   const still = C.filter((f, j) => f.on && far[j] < 3).length; return [n / all < .003 && deep < .4 && still < 4 && near[1] < near[0] * .002, `${n} of ${all} samples touch a wall, deepest ${deep.toFixed(2)} m, ${still} stuck, ${near[1]} of ${near[0]} pairs inside each other ${where.slice(0, 3).join(' ')}`];
 }
 /** Electric letters: the bulbs run along the middle of the strokes and not along their edges, and no spot is far from one, or the word cannot be read at night. */
-function signs() {
+async function signs() {
   const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), bad = [], H = 72, U = H * .74, h = 94; let n = 0, side = 0, far = 0; for (const [key, { pts, w }] of idora.app.park.words) {
     const [, t, p] = key.match(/^(.*?)(0\.\d+)$/), W = g.canvas.width = Math.ceil(w * U); g.canvas.height = h; g.font = H + 'px "League Gothic"'; g.scale(1.12, 1); g.fillText(t, 4, H); const d = g.getImageData(0, 0, W, h).data, ink = (x, y) => d[(Math.round(y) * W + Math.round(x)) * 4 + 3] > 60, P = pts.map(([x, y]) => [x * U, H - y * U]);
     const e = P.filter(([x, y]) => [...Array(16).keys()].some(a => !ink(x + Math.cos(a / 8 * Math.PI) * U * .065, y + Math.sin(a / 8 * Math.PI) * U * .065))).length / P.length; let m = 0; for (let y = 0; y < h; y += 2) for (let x = 0; x < W; x += 2) if (ink(x, y)) m = Math.max(m, Math.min(...P.map(q => Math.hypot(q[0] - x, q[1] - y))) / U - p / 2);
     n += P.length; side = Math.max(side, e); far = Math.max(far, m); if (e > .25) bad.push(`${(e * 100).toFixed(0)} % of the bulbs of ${t} are at the edge`); if (m > .15) bad.push(`dark spots in ${t}`); }
-  return [!bad.length && n > 1000, bad.length ? bad.slice(0, 6).join('; ') : `${idora.app.park.words.size} words in ${n} bulbs, never more than ${(side * 100).toFixed(0)} % of them near the edge of a stroke`];
+  // the letters over the gate are drawn, and their bulbs with them
+  const L = await import('/js/letters.js'); let over = 0; g.setTransform(1, 0, 0, 1, 0, 0); for (const c of Object.keys(L.LETTERS)) { const shape = new Path2D(L.polygon(c).map(q => 'M' + q.map(p => p.join(' ')).join('L') + 'Z').join('')), ink = (x, y) => g.isPointInPath(shape, x, y, 'evenodd'), P = L.bulbs(c, 17); over += P.length;
+    if (P.some(([x, y]) => [...Array(16).keys()].some(a => !ink(x + Math.cos(a / 8 * Math.PI) * 7, y + Math.sin(a / 8 * Math.PI) * 7)))) bad.push(`bulbs at the edge of the ${c} over the gate`); for (let y = 1; y < 100; y += 2) for (let x = 1; x < L.LETTERS[c].w; x += 2) if (ink(x, y) && Math.min(...P.map(q => Math.hypot(q[0] - x, q[1] - y))) > 25) { bad.push(`a dark spot in the ${c} over the gate`); x = y = 200; } }
+  return [!bad.length && n > 1000 && over > 90, bad.length ? bad.slice(0, 6).join('; ') : `${idora.app.park.words.size} words in ${n} bulbs, never more than ${(side * 100).toFixed(0)} % of them near the edge of a stroke; seven letters over the gate, all their bulbs inside`];
 }
 /** Lines at the counters: whoever gives up waiting is out of the line before anybody is called again, even when the same person is called, and whoever is not there does not wait. */
 function queues() {
@@ -219,7 +222,7 @@ async function play(part) {
     { const g = begin('cats'); for (const i of [2, 8, 9]) { until(() => g.wait === 0, 4); const c = Z.ballgame.C[i]; aim(() => g.s.F.at(c.x, c.y + .2, -4.05)); L.press(); aim(() => g.s.F.at(c.x, c.y + .2, -4.05), .66); L.release(); const n = g.downs.length; until(() => g.downs.length > n, 4); } won('cats', g.downs.filter(Boolean).length, 3); end(); }
     { const g = begin('alley', 1); for (const x of [.21, -.21, 0]) { until(() => g.ready, 5); L.x = L.ox + x / .95; L.press(); step(.5); until(() => Math.abs(g.aim1() - x) < .012, 4); L.release(); const n = g.rolls.length; until(() => g.rolls.length > n, 6); } won('alley', g.score, 21); end(); }
     { const g = begin('striker'); for (let i = 0; i < 3; i++) { step(.3); L.press(); step(.9); until(() => Math.abs(g.at1 - .5) < .05, 4); L.release(); until(() => g.tries.length > i, 6); step(1); } won('striker', g.tries.filter(Boolean).length, 3); end(); }
-    { const g = begin('bears'); for (let i = 0; i < 12; i++) { const l = g.B.list.slice(0, 3).filter(b => Math.abs(L.show(g.B.mouth(b))[0]) < .9), b = l[i % l.length]; aim(() => g.B.mouth(b), .5); tap(); aim(() => g.B.mouth(b), .6); } until(() => g.over, 9); won('bears', g.got.filter(Boolean).length, 11); end(); }
+    { const g = begin('bears'); for (let i = 0; i < 12; i++) { const q = g.B.list.slice(0, 3), off = b => Math.abs(L.show(g.B.mouth(b))[0]), l = q.filter(b => off(b) < .9), b = l[i % l.length] || q.reduce((a, b) => off(b) < off(a) ? b : a) /* a narrow window may show none of them for a moment: turn to the nearest */; aim(() => g.B.mouth(b), .5); tap(); aim(() => g.B.mouth(b), .6); } until(() => g.over, 9); won('bears', g.got.filter(Boolean).length, 11); end(); }
     { const g = begin('monkeys'), big = () => g.B.list[0].held; L.x = L.y = 0; for (let i = 0; i < 60 && !g.over; i++) { step(.5); L.press(); const n = g.got.length; until(() => g.got.length > n || big(), 6); L.release(); step(.4); } until(() => g.over, 3); won('monkeys', g.got.filter(Boolean).length, 8); end(); }
     { const g = begin('marzella'); step(.5); tap(); for (let i = 0; i < 400 && !g.over; i++) { const e = g.tilt; step(.12); L.x = Math.max(-1, Math.min(1, L.x - e * .55)); } /* somebody who sees it a moment late */ won('marzella', g.top, 4); end(); }
     return [!bad.length, `${innerWidth} by ${innerHeight}: ` + (bad.length ? bad.join('; ') : 'with a steady hand ' + Object.entries(got).map(([k, v]) => k + ' ' + v).join(', '))];
@@ -369,10 +372,11 @@ async function cover() {
   await new Promise(r => setTimeout(r, 1500)); if (getComputedStyle(img).visibility !== 'hidden' || getComputedStyle(A.canvas).opacity !== '1') bad.push('the still stays');
   return [!bad.length, bad.join('; ') || `${w} by ${h}: ${got[0].name.split('/').pop()} comes first, ${off.toFixed(1)} of 255 off the live view, and makes way for it`];
 }
-/** Nothing is used from three.js that js/three.js does not pass on, the page asks for every module up front, and the sources page has every source of the cards. */
+/** Nothing is used from three.js that js/three.js does not pass on, the page asks for every module up front, its title is set in the letters over the gate, and the sources page has every source of the cards. */
 async function files() {
   const js = path.join(here, '../site/js'), read = f => fs.readFileSync(path.join(js, f), 'utf8'), L = fs.readdirSync(js).filter(f => f.endsWith('.js')), given = new Set(read('three.js').match(/\{([^}]*)\}/)[1].match(/\w+/g)), page = read('../index.html'), bad = [];
   for (const f of L) { for (const m of read(f).matchAll(/\bTHREE\.(\w+)/g)) if (!given.has(m[1])) bad.push(`${f} uses THREE.${m[1]}`); if (!page.includes(`"js/${f}"`)) bad.push(`index.html does not preload ${f}`); }
+  if (!fits()) bad.push('the title is not set in the letters of letters.js: node tools/title.mjs');
   const { GUIDE, TOWN, PHOTOS, SRC } = await import(pathToFileURL(path.join(js, 'guide.js'))), list = read('../sources/index.html').replaceAll('&amp;', '&'), used = new Set([...Object.values(GUIDE), ...Object.values(TOWN), ...PHOTOS].flatMap(g => g.s || []).filter(k => SRC[k])); for (const k of used) if (!list.includes(`href="${SRC[k][1]}"`)) bad.push(`the sources page lacks ${SRC[k][0]}`);
   return [!bad.length, bad.length ? [...new Set(bad)].slice(0, 6).join('; ') : `${L.length} modules, ${given.size} library names, ${used.size} sources of the cards`];
 }
