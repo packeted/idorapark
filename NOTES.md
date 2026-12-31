@@ -370,13 +370,17 @@ them to the same loudness and saves them, and `takes.json` keeps a fingerprint o
 when one is out of date. Record again whatever you change in `lines.js`.
 
 **With ElevenLabs**, a paid service. A conversation is one request, so the people in it answer each other, and the pauses they leave are kept: they are
-the third number of a line in `spoken.js`. `actors.js` has the 56 voices, all from ElevenLabs' public library, who speaks in what, and how each line
+the third number of a line in `spoken.js`. `actors.js` has the voices, all from ElevenLabs' public library, who speaks in what, and how each line
 is meant. One speaker in ten is from abroad; in Oakland it was one in four. Keep the accents light, and never the point of a joke.
 
     node tools/voices/eleven.mjs                        # what would be recorded, and how many characters that is; sends nothing
     node tools/voices/eleven.mjs --go --max 30000       # records it, and stops before it comes to more than that
     node tools/voices/eleven.mjs --cut                  # from the takes into the site
     node tools/voices/crowd.mjs                         # the murmur, mixed from all of them
+
+Some voices of the library sound as if they were on the telephone: whoever lent them had a poor microphone, and nothing above 7 to 10 kHz is left. The
+name doesn't tell, and neither does the description, but the sample on the library's page does. So look at its spectrum before you cast anybody, and record a few
+conversations before all of them. `--cut` names the voices that are dull, and brings everybody's bass and treble nearer to the others'.
 
 The key stays in the Mac's keychain, and the takes outside this repository; the first lines of `eleven.mjs` say where. Leave out library voices that
 cost extra. A voice can be withdrawn from the library, mostly with two years' notice, so keep the takes.
