@@ -67,7 +67,7 @@ function ends(P, g, stop) {
     const R = 9.1, cx = HALF + (south ? -.16 : .16), cy = 7.62 - R, ws = [...'IDORA PARK'].map(c => c === ' ' ? .5 : c === 'I' ? .42 : .66), all = ws.reduce((p, q) => p + q), at = (m, r) => [cx + Math.sin(m) * r, cy + Math.cos(m) * r, -.32]; let run = -all / 2;
     [...'IDORA PARK'].forEach((c, i) => {
       const m = (run + ws[i] / 2) / R; run += ws[i]; if (c === ' ') return; const [x, y] = at(m, R), leg = y - crest(x - HALF) - .21; g.push().move(x, y, -.30).rotZ(-m);
-      litWord(P, g, c, 0, 0, .62, 0, { center: 1, two: 1, sx: 1.72, pitch: .30, bold: .05, px: 120, shade: '#5c4636', size: .62, power: .1 }); g.mat(L.STEEL, IRON); for (const e of [-.15, .15]) g.beam([e, -leg - .1, -.03], [e, .5, -.03], .022, .022); g.pop();
+      litWord(P, g, c, 0, 0, .62, 0, { center: 1, two: 1, sx: 1.72, pitch: .22, bold: .05, px: 120, shade: '#5c4636', size: .62, power: .05 }); g.mat(L.STEEL, IRON); for (const e of [-.15, .15]) g.beam([e, -leg - .1, -.03], [e, .5, -.03], .022, .022); g.pop();
     });
     g.mat(L.STEEL, IRON); for (const r of [R + .08, R + .54]) for (let i = 0; i < 14; i++) g.rod(at(lerp(-.5, .5, i / 14) * all / R, r), at(lerp(-.5, .5, (i + 1) / 14) * all / R, r), .011, .011, 5, false); g.pop();
     const x0 = south ? 0 : N - T; for (const [z0, z1] of [[BACK, -4.54], [-1.06, FRONT]]) { base(g, x0, z0, x0 + T, z1, .54, .1, 'fklr'); stop(x0 - .1, z0 - .1, x0 + T + .1, z1 + .1); }

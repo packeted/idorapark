@@ -414,6 +414,7 @@ from twenty other places in the round, some of them while the park is filling up
 round, and tries the keys, the mouse and a finger. In four small windows it makes sure that nothing lies over the way out.
 `lamb` watches a whole evening of “Mary's Lamb”: everybody comes on, nobody leaves the boards or walks through anybody, every line is spoken, and by day the band is back.
 `ascent` follows one balloon from the empty bag to the empty bag, and then has the visitor let go of the rope too soon, in time and too late.
+`signs` looks at every word spelled in bulbs: they follow the middle of the strokes (`bulbText` in `fit.js`), or the word cannot be read at night.
 `jump` presses Space and taps in every situation, jumps at everything low, everything tall and every vehicle, and works out all that jumping
 brings within reach: each spot needs a way back, and none may be on a track. Its tools are in `workbench/dev/jump.js`.
 

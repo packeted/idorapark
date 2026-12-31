@@ -25,8 +25,26 @@ export class Signs {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('aE', new THREE.Float32BufferAttribute(this.e, 1)); g.setIndex(this.i); const me = new THREE.Mesh(g, m); me.receiveShadow = true; me.castShadow = false; me.frustumCulled = false; scene.add(me); return me; }
 }
 const dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-/** Where to screw in the bulbs to spell a word: returns [[x,y]...] in units of letter height. */
-export function bulbText(t, pitch = .115, font = '"League Gothic"') { const H = 72, c = dot.canvas; c.height = H * 1.3; dot.font = `${H}px ${font}, "Arial Narrow", sans-serif`; const w = Math.ceil(dot.measureText(t).width * 1.12) + 8; c.width = w; dot.font = `${H}px ${font}, "Arial Narrow", sans-serif`; dot.scale(1.12, 1); dot.textBaseline = 'alphabetic'; dot.fillStyle = '#fff'; dot.fillText(t, 4, H); const d = dot.getImageData(0, 0, w, c.height).data, at = (x, y) => x >= 0 && y >= 0 && x < w && y < c.height && d[(Math.round(y) * w + Math.round(x)) * 4 + 3] > 128; const out = [], p = pitch * H * .74; for (let y = 2; y < c.height; y += p) for (let x = 0; x < w; x += p) if (at(x, y)) out.push([x / (H * .74), (H - y) / (H * .74)]); return { pts: out, w: w / (H * .74) }; }
+/** Where to screw in the bulbs to spell a word: returns [[x,y]...] in units of letter height. They follow the middle of every stroke, or a word cannot be read at night. */
+export function bulbText(t, pitch = .115, font = '"League Gothic"') {
+  const H = 48, U = H * .74, M = H / 18, c = dot.canvas, h = c.height = Math.floor(H * 1.3); dot.font = `${H}px ${font}, "Arial Narrow", sans-serif`; const w = Math.ceil(dot.measureText(t).width * 1.12 + 2 * M); c.width = w; dot.font = `${H}px ${font}, "Arial Narrow", sans-serif`; dot.scale(1.12, 1); dot.textBaseline = 'alphabetic'; dot.fillStyle = '#fff'; dot.fillText(t, M, H);
+  const d = dot.getImageData(0, 0, w, h).data, b = new Uint8Array(w * h); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) b[y * w + x] = d[(y * w + x) * 4 + 3] > 128 ? 1 : 0; wear(b, w); return { pts: along(b, w, pitch * U).map(([x, y]) => [x / U, (H - y) / U]), w: w / U };
+}
+/** Wear letters down to a line along the middle of their strokes, the way Zhang and Suen do it. */
+function wear(b, w) {
+  let on = [...b.keys()].filter(i => b[i]); for (let go = 1; go;) { go = 0; for (const s of [0, 1]) { const off = []; for (const i of on) {
+    const n = b[i - w], a = b[i - w + 1], e = b[i + 1], c = b[i + w + 1], u = b[i + w], d = b[i + w - 1], l = b[i - 1], f = b[i - w - 1], k = n + a + e + c + u + d + l + f; if (k < 2 || k > 6 || (s ? n * e * l || n * u * l : n * e * u || e * u * l)) continue;
+    if ((!n && a) + (!a && e) + (!e && c) + (!c && u) + (!u && d) + (!d && l) + (!l && f) + (!f && n) === 1) off.push(i); } for (const i of off) b[i] = 0; if (off.length) { go = 1; on = on.filter(i => b[i]); } } }
+}
+/** Points about p apart along the lines in b: one at every end and every fork, the others evenly between them, and round a loop evenly from its top. */
+function along(b, w, p) {
+  const all = [...b.keys()].filter(i => b[i]), next = new Map(all.map(i => { const q = [-w, 1, w, -1].filter(k => b[i + k]); /* across a corner only where there is no way round it */ for (const [x, y] of [[-1, -w], [1, -w], [1, w], [-1, w]]) if (b[i + x + y] && !b[i + x] && !b[i + y]) q.push(x + y); return [i, q.map(k => i + k)]; }));
+  const node = new Set(all.filter(i => next.get(i).length !== 2)), done = new Set(), key = (a, c) => a < c ? a + '-' + c : c + '-' + a, at = i => [i % w, Math.floor(i / w)], out = [...node].map(at);
+  const line = (a, c) => { const l = [at(a)]; for (let o = a; ;) { l.push(at(c)); done.add(key(o, c)); if (node.has(c) || c === a) break; const n = next.get(c).find(j => !done.has(key(c, j))); if (n === undefined) break; o = c; c = n; } const s = [0]; for (let i = 1; i < l.length; i++) s.push(s[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));
+    const L = s[s.length - 1], n = Math.max(1, Math.round(L / p)); for (let k = node.has(a) ? 1 : 0; k < n; k++) { const i = Math.max(1, s.findIndex(v => v >= L * k / n)), e = (L * k / n - s[i - 1]) / (s[i] - s[i - 1]); out.push([0, 1].map(j => l[i - 1][j] + (l[i][j] - l[i - 1][j]) * e)); } };
+  for (const a of [...node, ...all]) for (const c of next.get(a)) if (!done.has(key(a, c)) && (node.has(a) || !next.get(a).some(j => done.has(key(a, j))))) line(a, c);
+  return out.filter((q, i) => !out.slice(0, i).some(o => Math.hypot(o[0] - q[0], o[1] - q[1]) < p * .6));
+}
 /** Electric bulbs. They glow, bloom, and feed the lamp-light volumes. */
 export class Bulbs {
   constructor() { this.p = []; this.c = []; this.lamps = []; }
