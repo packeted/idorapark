@@ -18,8 +18,8 @@ const PI = Math.PI, ease = (k) => (k = clamp(k)) * k * (3 - 2 * k), tri = (u) =>
 // ---- the bill ----------------------------------------------------------------------------------------------------
 /** Seconds a line takes when there is no recording of it. */
 const reading = (s) => 1.1 + s.length * .056;
-/** A scene without music. rest: seconds after each line before the next one, where they are not the usual; laugh: after which lines the audience laughs. */
-const scene = (id, t, by, { rest = {}, laugh = [], ...o } = {}) => { let at = o.lead ?? .5; const lines = (STAGE[id] || []).map((s, i) => { const n = SPOKEN['stage-' + id]?.[i]?.[1] || reading(s.slice(2)), l = { who: s[0], text: s.slice(2), at, n, fun: laugh.includes(i) }; at += n + (rest[i] ?? (l.fun ? 1.9 : .35)); return l; }); return { ...bill(id, t, by, null, 2, 1), cast: id, lines, len: at, pre: .2, post: .3, ...o }; };
+/** A scene without music. rest: seconds after each line before the next one, where they should be more than the actors took; laugh: after which lines the audience laughs. */
+const scene = (id, t, by, { rest = {}, laugh = [], ...o } = {}) => { let at = o.lead ?? .5; const lines = (STAGE[id] || []).map((s, i) => { const q = SPOKEN['stage-' + id]?.[i], n = q?.[1] || reading(s.slice(2)), l = { who: s[0], text: s.slice(2), at, n, fun: laugh.includes(i) }; at += n + Math.max(q?.[2] ?? 0, rest[i] ?? (l.fun ? 1.9 : q?.[2] ?? .35)); return l; }); return { ...bill(id, t, by, null, 2, 1), cast: id, lines, len: at, pre: .2, post: .3, ...o }; };
 const part = (p, per, beats, who) => ({ ...p, per, beats, who: () => who }), CARLE = (y) => `Richard Carle, ${y}`;
 /** up: from when to when the curtain is open; sea: when the cloth with the sea is down; room: what is painted on the canvas. In seconds after the first note; past the end they count on. */
 export const EVENING = [
