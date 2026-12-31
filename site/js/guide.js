@@ -119,7 +119,7 @@ export const PHOTOS = [
 export const PLAY = {
   gallery: ['Shooting gallery', -134.43, -252.53, 1.29], cats: ['Ball game', -22.93, -286.05, -.22], alley: ['Box ball', -129.15, -272.85, 1.28], striker: ['Try your strength', -130.84, -247.12, 1.20], photos: ['Behind the photographer’s camera', -130.12, -268.66, 1.29],
   muto: ['Picture machines, a penny each', -38.11, -278.32, 1.35], bag: ['Punching bag', -36.15, -280.35, -1.79], seer: ['Your fortune told', -37.02, -284.16, -.22], hall: ['A seat at the moving pictures', -121.05, -291.4, -.10], stalls: ['A seat at the band concert', -65.5, -305, -.52],
-  skates: ['Roller skates', -98, -155, 2.6], bears: ['Peanuts for the bears', -42.04, -216.78, -1.44], monkeys: ['A nut for the monkeys', -22.41, -250.07, -1.77], marzella: ['Cockatoos on your arm', -50.45, -266.79, .20], volcano: ['The volcano, at a quarter to nine', -137, -238.5, 1.19, { hour: 20.76, pitch: .17 }],
+  skates: ['Roller skates', -98, -155, 2.6], bears: ['Peanuts for the bears', -42.04, -216.78, -1.44], monkeys: ['A nut for the monkeys', -22.41, -250.07, -1.77], marzella: ['Cockatoos on your arm', -50.45, -266.79, .20], ascent: ['A rope of the smoke balloon', -164.9, -286.2, 1.27, { pitch: .14 }], volcano: ['The volcano, at a quarter to nine', -137, -238.5, 1.19, { hour: 20.76, pitch: .17 }],
 };
 /** Order in the lists. */
 export const RIDE_IDS = ['fig8', 'scenic', 'race', 'slide', 'mgr', 'swing', 'whirl', 'tickler', 'rapids', 'schooner', 'balloon', 'flying'];

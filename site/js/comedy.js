@@ -51,7 +51,7 @@ const DRESS = { overture: ['guest', 'cadet'], march: ['guest', 'cadet'], betsy: 
 const ALL = 1e4, E = (s) => 2e4 + s, HERE = -99, many = (a, n, fn) => Object.fromEntries(Array.from({ length: n }, (_, c) => [a + c, fn(c)])), side = (c, n) => c < n / 2 ? 'L' : 'R';
 const ON = {
   overture: { [GIRLS + 1]: [26, 31.5, 'P', 'P'] },
-  march: { ...many(BOYS, 6, c => [HERE, E(1.9 + (2 - c % 3) * .25), 'P', side(c, 6)]), ...many(GIRLS, 8, c => [16.2 + Math.abs(c - 3.5) * .8, E(1.7 + (c < 4 ? c : 7 - c) * .28), 'C', side(c, 8)]), [ALAN]: [18.5, ALL, 'R'], [JUDGE]: [18.8, E(2.2), 'L', 'R'], [MARY]: [36.5, ALL, 'C'], [LAMB]: [37.6, ALL, 'C'] },
+  march: { ...many(BOYS, 6, c => [HERE, E(1.9 + (c % 3) * .25), 'P', side(c, 6)]), ...many(GIRLS, 8, c => [16.2 + Math.abs(c - 3.5) * .8, E(1.7 + (c < 4 ? c : 7 - c) * .28), 'C', side(c, 8)]), [ALAN]: [18.5, ALL, 'R'], [JUDGE]: [18.8, E(1.4), 'L'], [MARY]: [36.5, ALL, 'C'], [LAMB]: [37.6, ALL, 'C'] },
   story: { [LAMB]: [HERE, ALL], [MARY]: [HERE, 'left', 'C', 'C'], [ALAN]: [HERE, ALL] },
   betsy: { [LAMB]: [HERE, ALL], [ALAN]: [HERE, ALL], ...many(GIRLS, 8, c => [29.5 + (c % 4) * .55, E(3.0 + (c % 4) * .35), side(c, 8), side(c, 8)]) },
   studio: { [LAMB]: [HERE, ALL], [ALAN]: [HERE, ALL], [SYLVIA]: [-.1, ALL, 'R'], [MAID]: [1.6, ALL, 'R'] },
@@ -93,17 +93,17 @@ const DO = {
   march(g, i, b, T, S) {
     const w = i - GIRLS, c = i - BOYS, boy = c >= 0, girl = w >= 0 && !boy; set(g, STAND); if (i === MARY || i === LAMB) { const m = i === MARY; if (b < 88) { at(g, m ? .1 : -.45, m ? lerp(-3.7, .15, ease((b - 74) / 10)) : lerp(-3.7, -1.05, ease((b - 77) / 9))); g.v = 2; if (m) { set(g, AKIMBO); g.p[12] = -.14 + .22 * pulse(b, 83, 87.5, .8); } else { set(g, STAND); bow(g, true, .7 * smooth(83, 85, b)); } } else DO.story(g, i, 0, 0, S); return; }
     if (b >= 40 && b < 70 || (girl && b < 70) || (!boy && !girl && b < 70)) { // everybody with a partner, once round
-      const k = boy ? (c < 3 ? 2 - c : c) + 1 : i === ALAN ? 0 : i === JUDGE ? 7 : w, man = !girl; if (girl && b < 44) { at(g, (w - 3.5) * .62 + (w < 4 ? -.25 : .25), -2.75, 0); set(g, SKIRTS); g.spread = .05; g.v = 2; return; } if (!girl && !boy && b < 44) { at(g, i === ALAN ? 3.3 : -3.3, -1.3, i === ALAN ? -.9 : .9); return; }
+      const k = boy ? (c < 3 ? 6 - c : c - 2) : i === ALAN ? 0 : i === JUDGE ? 7 : [5, 6, 7, 4, 3, 0, 1, 2][w], man = !girl; /* everybody stays on their own side */ if (girl && b < 44) { at(g, (w - 3.5) * .62 + (w < 4 ? -.25 : .25), -2.75, 0); set(g, SKIRTS); g.spread = .05; g.v = 2; return; } if (!girl && !boy && b < 44) { at(g, i === ALAN ? 3.3 : -3.3, -1.3, i === ALAN ? -.9 : .9); return; }
       const u = (k + .5) / 8 - .25 + (Math.max(b, 44) - 44) / 25, e = man ? -.26 : .26, a = TAU * u; ring(g, 0, -.93, 2.72 + e * 1.05, .80 + e, u); g.step = b; if (man) { g.p[4] = .34; g.p[6] = 1.35; g.p[8] = .10; g.p[11] = .35; } else { g.p[5] = .32; g.p[7] = 1.30; g.p[9] = .20; g.p[4] = .14; g.p[6] = .42; g.p[8] = .52; g.p[11] = -.30; g.spread = .06; } g.v = 2.5; return;
     }
     if (boy && b < 40) {
-      const s = c < 3 ? -1 : 1, n = c % 3; g.step = b; if (b < 13.5) { const [x, z, h, end] = along([[4.5, -1.40], [.52, -1.40], [.52, -.62], [2.75, -.62]], Math.max(0, Math.min(.62 * b, 7) - n * .80)); at(g, s * x, z, s * h); g.fast = 1; if (end || b > 12.4 - n * .1) { mark(g, b); if (b > 12.6) g.h = 0; } else g.walk = 1; }
+      const s = c < 3 ? -1 : 1, n = c % 3; g.step = b; if (b < 13.5) { const [x, z, h, end] = along([[4.5, -3.30], [4.5, -1.40], [.52, -1.40], [.52, -.62], [2.75, -.62]], Math.max(0, Math.min(1.9 + .62 * b, 8.9) - n * .80)); at(g, s * x, z, s * h); g.fast = 1; if (end || b > 12.4 - n * .1) { mark(g, b); if (b > 12.6) g.h = 0; } else g.walk = 1; }
       else if (b < 24) { at(g, s * (2.75 - n * .8), -.62, 0); const k = pulse(b, 15.5, 20.6, .6); if (k > .02) brow(g, 1, k); if (b > 21) mark(g, b); }
       else if (b < 32) { const a = (b - 24) / 8 * TAU, r = (1 - n) * .8; at(g, s * (1.95 + r * Math.cos(a)), -.62 - r * Math.sin(a), 0); g.h = n === 1 ? -s * a : s * (n ? 1 : -1) * 0 + Math.atan2(s * -r * Math.sin(a), -r * Math.cos(a)); g.fast = 1; if (n === 1) mark(g, b, .8); }
       else { const j = s < 0 ? n : 5 - n, z = b < 36 ? (b - 32) / 4 : 1 - (b - 36) / 4; at(g, (j - 2.5) * lerp(1.1, .84, smooth(32, 34, b)), -.95 + 1.0 * z, 0); g.fast = 1; legs(g, b, (m, u, e, p) => { const f = m & 1; p[f] = 1.02 * e; p[2 + f] = .02; p[1 - f] = -.05; p[3 - f] = .02; p[5 - f] = .55 * e; p[4 + f] = -.35 * e; }); } return;
     }
     // the picture at the end: ladies in front, gentlemen behind, and a way between them
-    const k = girl ? w : boy ? c + 1 : i === ALAN ? 7 : 0, z = k < 4 ? -1 : 1, X = (k - 3.5) * .80 + z * .30, down = girl ? 0 : smooth(77, 79, b); at(g, X + (girl ? 0 : z * lerp(.40, .12, down)), girl ? -.78 - .06 * Math.abs(k - 3.5) : lerp(-1.42, .02, down), -z * smooth(76, 80, b) * .75); if (girl) { set(g, SKIRTS); g.spread = .05; if (b < 80) sway(g, b, 2); else bow(g, false, pulse(b, 83.2, 99, .8)); } else if (b < 80.5) mark(g, b, b > 77 && b < 79 ? 0 : .7); else { set(g, KNEEL); g.p[4] = .5; g.p[8] = .3; } g.v = 2.3;
+    const k = girl ? w : boy ? (c < 3 ? c + 1 : 9 - c) : i === ALAN ? 7 : 0, z = k < 4 ? -1 : 1, X = (k - 3.5) * .80 + z * .30, down = girl ? 0 : smooth(77, 79, b); at(g, X + (girl ? 0 : z * lerp(.40, .12, down)), girl ? -.78 - .06 * Math.abs(k - 3.5) : lerp(-1.42, .02, down), -z * smooth(76, 80, b) * .75); if (girl) { set(g, SKIRTS); g.spread = .05; if (b < 80) sway(g, b, 2); else bow(g, false, pulse(b, 83.2, 99, .8)); } else if (b < 80.5) mark(g, b, b > 77 && b < 79 ? 0 : .7); else { set(g, KNEEL); g.p[4] = .5; g.p[8] = .3; } g.v = 2.3;
   },
   /** The story of the burglar, which Mr. Lamb knows by heart: behind her back he acts all of it with her. */
   story(g, i, b, T, S) {
@@ -238,7 +238,7 @@ export class Company {
   plan(o, q, T) {
     const { g } = this; Object.assign(g, { X: o.X, Z: o.Z, h: 0, air: 0, spread: 0, par: false, tilt: 0, roll: 0, walk: 0, fast: 0, v: 2.6, step: null, rh: null, lh: null, hold: 0 }); set(g, STAND); this.e = T - q.len; DO[q.cast]?.(g, o.i, clamp(T, 0, q.len - .01) / q.sec, clamp(T, -1, q.len + 20), this); return g;
   }
-  way(o, w, out) { const l = WAYS[w].map(p => [...p]); if (w === 'C' && o.i % 2) for (const p of l) p[0] = -p[0]; return out ? [[o.X, o.Z], ...l.reverse()] : l; }
+  way(o, w, out) { const l = WAYS[w].map(p => [...p]); if (w === 'C' && (o.i < GIRLS ? o.i % 2 : o.i < GIRLS + 4)) for (const p of l) p[0] = -p[0]; return out ? [[o.X, o.Z], ...l.reverse()] : l; }
   clear() { for (const o of this.all) { o.f.on = false; o.mode = 0; } for (const m of [...this.fans, this.dust, this.lasso]) m.visible = false; this.near = false; }
   update(dt, t, q, T, on, D) {
     if (!on || D > 150) { if (this.near) this.clear(); return; } const { show, set: scene, all } = this, jump = !this.near || T < this.T - 60 || (q === this.q && Math.abs(T - this.T) > 2); this.near = true; this.q = q; this.T = T; this.shut = scene.shut; const L0 = q.lines, li = L0 ? L0.findLastIndex(l => T >= l.at) : -1; this.line = li < 0 ? null : { i: li, f: T < L0[li].at + L0[li].n + .1 ? VOICE[L0[li].who] : -1 }; this.fan.fill(0); this.duster = 0; this.rope = null; this.brolly = -1;

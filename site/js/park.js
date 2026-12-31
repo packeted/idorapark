@@ -24,6 +24,7 @@ import { globe } from './kit.js';
 import { scenicStation } from './station.js';
 import { lamps } from './lamps.js';
 import { interior } from './booths.js';
+import { launch } from './launch.js';
 export class Park {
   constructor(scene, W, ground, mat, fit) {
     Object.assign(this, { scene, W, mat, fit, ground }); this.mask = ground.park; this.groups = new Map(); this.meshes = []; this.flags = []; this.walks = []; this.solids = []; this.seats = []; this.roofs = []; this.plants = []; this.places = []; this.shut = []; this.sellers = []; this.paths = []; this.monkeys = []; this.booths = []; this.r = RNG(1903); this.words = new Map();
@@ -36,7 +37,7 @@ export class Park {
   walk(p, y) { this.walks.push({ p, y, b: box(p) }); }
   /** Sloping walk: corners a,b at the top height, c,d at the foot. With n, a flight of that many treads. */
   ramp(p, y0, y1, n = 0) { const [a, b, c, d] = p, m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m1 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2], dx = m1[0] - m0[0], dz = m1[1] - m0[1], l = dx * dx + dz * dz; this.walks.push({ p, b: box(p), f: (x, z) => { const u = clamp(((x - m0[0]) * dx + (z - m0[1]) * dz) / l); return lerp(y0, y1, n ? Math.min(n - 1, Math.floor(u * n)) / n : u); } }); }
-  /** A wall. Given lo and hi, it only stops feet that stand between those levels. Something low can be given its height, as in P.solid(…).top = y + .8: then a jump clears it, and one can stand on it. Whatever has none stays shut. */
+  /** A wall. Given lo and hi, it only stops feet that stand between those levels. Something low can be given its height, as in P.solid(…).top = y + .8: then a jump clears it, and one can stand on it, unless it is a .rope. Whatever has none stays shut. */
   solid(p, lo, hi, under) { const q = p.map(v => v.length > 2 ? [v[0], v[2]] : v), s = { p: q, b: box(q) }; if (typeof lo === 'number') { s.lo = lo; s.hi = hi; s.under = under; } this.solids.push(s); return s; }
   /** A straight wall between two points, t to either side. */
   bar(a, b, t = .06, lo, hi, under) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / l * t, z = (b[0] - a[0]) / l * t; return this.solid([[a[0] - x, a[1] - z], [b[0] - x, b[1] - z], [b[0] + x, b[1] + z], [a[0] + x, a[1] + z]], lo, hi, under); }
@@ -56,7 +57,7 @@ export class Park {
   stall(g, k, l, D) { this.booths[k] = { m: g.M.slice(), l, D }; interior(this, g, k, l, D); }
   /** Build everything, in a few steps so the page can breathe. */
   *raise() {
-    const P = this, jobs = [gateway, D.terrace, theatre, A.mall, socialWhirl, midwayRow, pictures, restaurant, amphitheatre, bandstand, B.arcade, ampGate, B.monkeys, D.grotto, D.bearPen, rink, C.mgr, SW.swingBase, scenicStation, C.smalls, C.marzella, vendors, fireShed, SW.stripedBooth, D.cement, D.oldStand, D.boardShed, C.fences, D.streetWall, lamps];
+    const P = this, jobs = [gateway, D.terrace, theatre, A.mall, socialWhirl, midwayRow, pictures, restaurant, amphitheatre, bandstand, B.arcade, ampGate, B.monkeys, D.grotto, D.bearPen, rink, C.mgr, SW.swingBase, scenicStation, C.smalls, C.marzella, vendors, fireShed, SW.stripedBooth, D.cement, D.oldStand, D.boardShed, C.fences, D.streetWall, lamps, launch];
     C.gardens(P); for (const j of jobs) { j(P); yield j.name; }
   }
   finish(trees) {

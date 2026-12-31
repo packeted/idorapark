@@ -1481,6 +1481,22 @@ export const STAGE = {
   ],
 };
 
+/** What is called out at the balloon ascension: when, by whom, and the words. The time counts in seconds from G, the moment the men let go; C, when he cuts himself loose; L, when he is on the
+ *  ground again; H, when the empty balloon hits it. B: the man with the megaphone, F: the foreman of the men at the ropes, S: Frank Hamilton himself. All of it is made up. */
+export const ASCENT = [
+  ['G-44', 'B', 'Ladies and gentlemen! Mr. Frank Hamilton of Fresno goes up on nothing but smoke and a trapeze!'],
+  ['G-33', 'B', 'No basket, no net, and no engine! When he is high enough, he cuts himself loose!'],
+  ['G-23', 'F', 'Easy on the south side! Don’t let her lean on the pole!'],
+  ['G-16', 'B', 'Here he is, folks! Keep behind the rope, please, and give him room to run!'],
+  ['G-5.6', 'S', 'Hold her. Hold her, boys!'],
+  ['G-1', 'S', 'Let go, all!'],
+  ['G+17.5', 'B', 'Now watch him! By the knees, ladies and gentlemen! And look, no hands!'],
+  ['C-8', 'B', 'Now he reaches for the cord! One pull, and there’s nothing under him but Oakland!'],
+  ['C+3.8', 'B', 'It’s open! It’s open, folks!'],
+  ['L+2.6', 'B', 'Seven hundred feet, ladies and gentlemen, and not a scratch on him!'],
+  ['H-3', 'F', 'Here she comes! Mind your heads!'],
+];
+
 /** What the conductor calls a little before each stop. */
 export const STREETS = {
   'Alcatraz Avenue': 'Alcatraz Avenue!',
