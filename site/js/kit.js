@@ -13,6 +13,12 @@ export const plain = (g, l, y0, y1, uvao) => g.quad([0, y0, 0], [l, y0, 0], [l, 
 /** Outline of an arched opening, from its lower left round to lower right. */
 export function arch(cx, y0, w, spring, rise = w / 2, n = 12) { const o = [[cx - w / 2, y0]]; for (let i = 0; i <= n; i++) { const a = PI - PI * i / n; o.push([cx + Math.cos(a) * w / 2, y0 + spring + Math.sin(a) * rise]); } o.push([cx + w / 2, y0]); return o; }
 /** A wall of any outline with openings: front at z=0, thickness t behind. doors reach the bottom edge, holes do not. */
+/** Something flat with any outline and holes in it, from z0 to z1. The outline runs anticlockwise, the holes clockwise. */
+export function cutout(g, lines, z0, z1) {
+  const [out, ...holes] = lines.map(q => q.map(p => new THREE.Vector2(...p))), all = lines.flat();
+  for (const f of THREE.ShapeUtils.triangulateShape(out, holes)) { let [a, b, c] = f.map(i => all[i]); if ((b[0] - a[0]) * (c[1] - a[1]) < (b[1] - a[1]) * (c[0] - a[0])) [b, c] = [c, b]; g.tri([...a, z1], [...b, z1], [...c, z1]); g.tri([...a, z0], [...c, z0], [...b, z0]); }
+  for (const q of lines) q.forEach((a, i) => { const b = q[(i + 1) % q.length]; g.quad([...a, z0], [...b, z0], [...b, z1], [...a, z1]); });
+}
 export function slab(g, top, L0, y0, o = {}) { // top: outline points left to right along the upper edge
   const t = o.t ?? .4, m = o.m || [L.STUCCO, 0xffffff], me = o.me || m, doors = (o.doors || []).slice().sort((a, b) => a[0][0] - b[0][0]), holes = o.holes || []; const c = [[0, y0]]; for (const d of doors) c.push(...d); c.push([L0, y0]); for (let i = top.length - 1; i >= 0; i--) c.push(top[i]);
   const V = c.map(p => new THREE.Vector2(p[0], p[1])), H = holes.map(h => h.map(p => new THREE.Vector2(p[0], p[1]))), T = THREE.ShapeUtils.triangulateShape(V, H), all = [...c, ...holes.flat()], k = 1 / SIZE[m[0]]; g.mat(...m); const sg = polyArea(c) > 0;

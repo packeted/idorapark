@@ -3,15 +3,16 @@
 // solved together on the plan of the 1911 survey (83 points, most of them within three pixels). Where the two differ the photograph counts. Neither shows the side
 // toward the park: there the outline and the depth of the roofs are the survey's, the doors, windows and seats are mine.
 import { L } from './mat.js';
-import { S, edge, slab, arch, tiles, over, globe, bench, sittable, TILES } from './kit.js';
+import { S, edge, slab, cutout, arch, tiles, over, globe, bench, sittable, TILES } from './kit.js';
 import { win, door } from './houses.js';
-import { WHITE, CREAM, bulbs, sign, litWord } from './park1.js';
+import { WHITE, CREAM, WARM, bulbs, sign } from './park1.js';
+import * as LT from './letters.js';
 import { atGate, guard } from './grounds.js';
 import { lerp, smooth } from './util.js';
 const PI = Math.PI, STEELC = [.05, .05, .05];
 /** Rough-cast in dusty pink, smooth cement at the foot, weathered copings, brown timber under the tiles. */
 const roof = (g, a, b, c, d) => tiles(g, a, b, c, d, { col: TILES });
-const WALL = 0xc6a694, FOOT = 0xcbbfae, CAP = 0xd9d0c1, WOOD = 0x5d4a3a, DARK = 0x40342a, IRON = 0x24221f;
+const WALL = 0xc6a694, FOOT = 0xcbbfae, CAP = 0xd9d0c1, WOOD = 0x5d4a3a, DARK = 0x40342a, IRON = 0x24221f, LETTER = 0xf3eee2;
 // All in the frame of the front: x metres north from the south corner of the hall, z metres out toward the street, y metres above the walk at that corner.
 const FRONT = .14, BACK = -11.83, MID = (FRONT + BACK) / 2, HALF = (FRONT - BACK) / 2, T = .93, N = 14.24;  // the hall: from its front to its back, the thickness of its two end walls, its length
 const FACE = -5.23, REAR = -10.5, PITCH = .4765, EAVE = [-3.58, 3.36];                                       // the wings: wall toward the street, wall toward the park, their roof and where its edge hangs
@@ -63,15 +64,18 @@ function ends(P, g, stop) {
     cap(g, top.slice(4, -4), T, .08, .21); for (const s of [0, 1]) { const b = (x0, y, x1, h, o) => { const p = s ? [L0 - x1, L0 - x0] : [x0, x1]; g.box(p[0], y, -T - o, p[1], y + h, o); }; g.mat(L.STUCCO, CAP); b(-.11, 6.10, .99, .21, .11); b(.99, 5.82, 1.76, .21, .08); }
     // the purlins come through the wall and are cut off a hand's breadth outside
     for (const [k, y] of [[0, 6.55], [1.25, 5.99], [2.55, 5.40], [3.88, 4.80], [5.10, 4.26]]) for (const s of k ? [-1, 1] : [1]) { g.push().move(HALF + s * k, y, 0).rotZ(k ? -s * .42 : 0); g.mat(L.TIMBER, 0xb3a28c).box(-.078, -.122, 0, .078, .122, .1, 'k'); g.pop(); }
-    // the letters stand on an arc a little flatter than the wall, on iron legs, with two rods to hold them together
-    const R = 9.1, cx = HALF + (south ? -.16 : .16), cy = 7.62 - R, ws = [...'IDORA PARK'].map(c => c === ' ' ? .5 : c === 'I' ? .42 : .66), all = ws.reduce((p, q) => p + q), at = (m, r) => [cx + Math.sin(m) * r, cy + Math.cos(m) * r, -.32]; let run = -all / 2;
-    [...'IDORA PARK'].forEach((c, i) => {
-      const m = (run + ws[i] / 2) / R; run += ws[i]; if (c === ' ') return; const [x, y] = at(m, R), leg = y - crest(x - HALF) - .21; g.push().move(x, y, -.30).rotZ(-m);
-      litWord(P, g, c, 0, 0, .62, 0, { center: 1, two: 1, sx: 1.72, pitch: .22, bold: .05, px: 120, shade: '#5c4636', size: .62, power: .05 }); g.mat(L.STEEL, IRON); for (const e of [-.15, .15]) g.beam([e, -leg - .1, -.03], [e, .5, -.03], .022, .022); g.pop();
-    });
-    g.mat(L.STEEL, IRON); for (const r of [R + .08, R + .54]) for (let i = 0; i < 14; i++) g.rod(at(lerp(-.5, .5, i / 14) * all / R, r), at(lerp(-.5, .5, (i + 1) / 14) * all / R, r), .011, .011, 5, false); g.pop();
+    name(P, g, HALF + (south ? -.16 : .16)); g.pop();
     const x0 = south ? 0 : N - T; for (const [z0, z1] of [[BACK, -4.54], [-1.06, FRONT]]) { base(g, x0, z0, x0 + T, z1, .54, .1, 'fklr'); stop(x0 - .1, z0 - .1, x0 + T + .1, z1 + .1); }
   }
+}
+/** The name in boxes of white sheet iron, set with bulbs. The letters follow the wave of the wall seven inches above its coping and lean outward with it. Iron legs hold them, and two rods behind them and a post at either end tie them together. */
+function name(P, g, mid) {
+  const K = .0058, [word, w] = LT.row('IDORA PARK', 25, 13, 62), all = w * K, lean = (d) => Math.asin(d / 8), at = (d, h) => [mid + d + Math.sin(lean(d)) * h, crest(mid + d - HALF) + .38 + Math.cos(lean(d)) * h, -.385], end = all / 2 + .05;
+  for (const [c, s] of word) {
+    const d = s * K - all / 2, [x, y] = at(d, 0), half = LT.LETTERS[c].w / 2; g.push().move(x, y, -.30).rotZ(-lean(d)); g.mat(L.STEEL, LETTER); g.glow = 16; cutout(g, LT.polygon(c, 5).map(q => q.map(([x, y]) => [(x - half) * K, y * K])), -.07, 0);
+    for (const [x, y] of LT.bulbs(c, 17)) P.fit.bulbs.add(...g.world([(x - half) * K, y * K, .03]), WARM, .4, .04); g.mat(L.STEEL, IRON); for (const e of half > 20 ? [-.15, .15] : [0]) g.beam([e, -.27, -.085], [e, .5, -.085], .022, .022); g.pop();
+  }
+  g.mat(L.STEEL, IRON); for (const h of [.06, .6]) for (let i = 0; i < 24; i++) g.rod(at(lerp(-end, end, i / 24), h), at(lerp(-end, end, (i + 1) / 24), h), .011, .011, 5, false); for (const s of [-end, end]) g.rod(at(s, -.27), at(s, .6), .014, .014, 5, false);
 }
 /** Three bays to the street and three to the walk, under one tiled roof with a flat ceiling. */
 function hall(P, g, stop, H, F) {

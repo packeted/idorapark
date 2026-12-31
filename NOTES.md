@@ -142,6 +142,12 @@ Judgements worth knowing about:
   and both cards give the same height, 15 and 16 m. That they are live oaks is my guess. An older card has strings of bells over
   the street and a pale building across from the gate. The photograph has no bells and the survey no such building, so both are left out.
   Guesses: the folding iron gates, ticket booths and turnstiles, and all that is inside the wings.
+- **The name over the gate.** `letters.js`. The tinted card shows the sign twice, near from the front and far from behind. Measured with the camera of that
+  card the letters are about as wide as they are high (58 cm), the uprights a third of that and the crossbars a quarter, and O and D have straight sides.
+  No typeface I tried is built like that, so the seven letters are drawn. Projected back onto the card they agree with it better (.80) than Libre
+  Franklin Black (.77) or League Gothic at the width used before (.71). Too small to tell: whether the corners were rounded, as here, or cut off at a slant.
+  The bulbs are a guess after signs of the time. The title of the page is set in the same letters; `tools/title.mjs` draws it into `index.html`, so it does
+  not have to wait for a font.
 - **The shops across from the gate.** `drugstore.js`. Outlines, heights and numbers from the survey. The flats with their two shops, the billboards
   and the iron shop stand at the right of the entrance photograph of 1912, and with its camera (`tools/gatecam.mjs`) every edge was read off
   the picture; the model falls within half a point of it. The shops stood about 20 inches higher above the avenue than the plain slope of the
@@ -263,6 +269,8 @@ Judgements worth knowing about:
   the swimming pool's color bar and that the mixed crowd here is not evidence.
 
 ## How it runs
+- Three typefaces come from the web, all of them after types of the time: League Gothic (Alternate Gothic, 1903) for headings and most signs, Goudy Bookletter
+  1911 (Kennerley, 1911) for reading, and Libre Franklin (Franklin Gothic, 1902, its italic 1910), slanted, for the place names. The title is a drawing.
 - While the park is built, the page shows a still of the very view it opens with, and the world fades in on top (`site/cover/`: one wide, one tall
   for phones held upright). `tools/cover.mjs` takes both from the page itself. Take them again when the middle of the park, the sky or the title's
   camera (`TITLE` in `main.js`) changes; `check.mjs cover` says when they no longer fit.

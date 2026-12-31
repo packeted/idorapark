@@ -21,7 +21,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" id="fonts" media="print" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Josefin+Sans:ital,wght@1,600&family=League+Gothic&display=swap">
+<link rel="stylesheet" id="fonts" media="print" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=League+Gothic&family=Libre+Franklin:ital,wght@1,600&display=swap">
 <link rel="stylesheet" href="css/site.css">
 <link rel="preload" as="image" href="cover/wide.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preload" as="image" href="cover/tall.webp" media="(max-aspect-ratio: 999/1000)" fetchpriority="high">
@@ -64,6 +64,7 @@
 <link rel="modulepreload" href="js/fit.js">
 <link rel="modulepreload" href="js/games.js">
 <link rel="modulepreload" href="js/gate.js">
+<link rel="modulepreload" href="js/letters.js">
 <link rel="modulepreload" href="js/whirl.js">
 <link rel="modulepreload" href="js/gamesound.js">
 <link rel="modulepreload" href="js/throng.js">
@@ -169,7 +170,7 @@
 <div id="border" aria-hidden="true"></div>
 <main id="title">
   <div class="head">
-    <h1>Idora Park</h1>
+    <h1><svg class="name" viewBox="0 0 995 180" aria-hidden="true"><path fill-rule="evenodd" d="M32.2 179.9L63.5 169.3L31.2 74.6L0 85.2ZM77.6 164L142.1 146Q167.1 139 160.1 113.9L147.2 67.7Q140.2 42.7 115.2 49.7L50.7 67.7ZM102.2 133.2L87.7 81.2L106.9 75.9Q115.6 73.4 118 82.1L127.7 116.8Q130.1 125.4 121.5 127.9ZM176.7 110Q181.8 135.5 207.3 130.4L248.5 122.3Q274 117.3 269 91.7L259.6 44.7Q254.6 19.1 229.1 24.2L187.9 32.3Q162.4 37.4 167.4 62.9ZM217.5 105Q208.7 106.7 207 97.9L200 62.6Q198.2 53.7 207.1 52L218.8 49.7Q227.7 47.9 229.4 56.7L236.4 92.1Q238.1 100.9 229.3 102.6ZM288.8 114.8L320.6 111.1L316.7 77.4L333.6 75.4L352.4 107.5L387.2 103.4L365.9 67.6L373.2 60.8Q376.8 57.3 376.2 52.3L373.7 30.5Q370.7 4.7 344.9 7.7L277.3 15.5ZM314.2 55.5L311.8 34.7L332.6 32.2Q341.6 31.2 342.6 40.1L342.9 43.1Q344 52.1 335 53.1ZM392.2 102.9L423.2 101.7L428.1 85.5L461 84.2L467.2 100L498.1 98.8L460.3 0.2L422.3 1.7ZM434.5 64.2L442.7 36.9L452.9 63.5ZM546.2 99.8L578.1 101.9L580.3 70L619.2 72.7Q645.1 74.5 646.9 48.5L648 32.6Q649.8 6.6 623.8 4.8L553 0ZM581.9 47.1L583.4 25.1L607.3 26.8Q616.3 27.4 615.7 36.4L615.4 40.3Q614.8 49.3 605.8 48.7ZM648 106.7L678.7 111.2L686.4 96.2L719.1 100.9L722.2 117.5L752.9 122L733.6 18.1L696 12.7ZM696.7 76.4L709.7 51L714.9 79.1ZM757.8 123L789.1 130.1L796.5 96.9L813.1 100.6L820.3 137.1L854.4 144.8L846.2 104L855.3 99.9Q859.9 97.8 861 92.9L865.8 71.5Q871.5 46.1 846.1 40.4L779.8 25.5ZM801.3 75.4L806 54.9L826.4 59.5Q835.2 61.5 833.2 70.3L832.6 73.2Q830.6 82 821.8 80ZM869 148.6L899.5 158.2L907.6 132.4L920.7 124L931 168L966.3 179.1L949.6 108.9L994.3 83.1L957.1 71.4L919.6 94.2L929.4 62.8L898.9 53.2Z"/></svg><span>Idora Park</span></h1>
     <p>Oakland’s amusement park, its rides, its streetcars and the streets around it, rebuilt from a 1911 survey and photographs of the day.</p>
   </div>
   <div class="tickets" id="tickets" hidden>

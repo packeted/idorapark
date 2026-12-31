@@ -5,7 +5,7 @@
   --aqua: #c3e2e2; --aqua-deep: #1c5b64; --rose: #f5d3c7; --leaf: #dbe6bd; --leaf-deep: #3d6b3f; --brass: #c59a45;
   --big: "League Gothic", "Oswald", "Arial Narrow", Impact, sans-serif;
   --read: "Goudy Bookletter 1911", "Goudy Old Style", Georgia, serif;
-  --slant: "Josefin Sans", "Century Gothic", "Trebuchet MS", sans-serif;
+  --slant: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
   --pad: clamp(12px, 2vw, 22px); --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
 }
 * { box-sizing: border-box; }
@@ -32,8 +32,9 @@ body.in #border { border-width: 0; }
 body.in #title { opacity: 0; visibility: hidden; }
 body.in #title button { pointer-events: none; }
 .head { padding: clamp(18px, 5vh, 52px) clamp(16px, 4vw, 60px) 0; color: #fff; text-shadow: 0 1px 2px rgba(12, 48, 60, .55), 0 0 26px rgba(12, 48, 60, .42); }
-h1 { margin: 0; font: 400 clamp(84px, 19vmin, 210px)/.84 var(--big); letter-spacing: .005em; }
-.head p { margin: 14px 0 0; max-width: 33em; font-size: clamp(17px, 2.1vmin, 21px); line-height: 1.42; }
+/* The name as it stood over the gate: drawn, so that it is there before any font (tools/title.mjs) */
+h1 { margin: 0; } h1 svg { display: block; width: clamp(min(100%, 330px), 76vmin, 840px); height: auto; overflow: visible; fill: #fff; filter: drop-shadow(0 1px 1px rgba(12, 48, 60, .55)) drop-shadow(0 0 12px rgba(12, 48, 60, .4)); } h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.head p { margin: clamp(14px, 2.4vmin, 26px) 0 0; max-width: 33em; font-size: clamp(17px, 2.1vmin, 21px); line-height: 1.42; }
 .caption { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 clamp(6px, 1.4vw, 20px); color: var(--red); }
 .caption .place { font-size: clamp(17px, 2.4vmin, 22px); white-space: nowrap; }
 #load { display: flex; align-items: center; gap: 14px; color: var(--soft); font-size: 16px; min-width: 0; transition: opacity .4s; }
@@ -204,7 +205,7 @@ body.quiet #where, body.quiet #tools, body.quiet #offers, body.quiet #stick, bod
   body.touch #offers { bottom: calc(164px + var(--sb)); } body.play #offers, body.touch.play #offers { bottom: calc(var(--pad) + var(--sb)); } #play { left: calc(var(--pad) + var(--sl)); width: auto; bottom: calc(var(--pad) + 56px + var(--sb)); } #play .score b { font-size: 42px; } body.race #offers, body.touch.race #offers { bottom: calc(104px + var(--sb)); } body.desk #offers, body.touch.desk #offers { bottom: calc(262px + var(--sb)); right: calc(var(--pad) + var(--sr)); left: auto; transform: none; align-items: flex-end; }
   #photoBar .row { flex-wrap: wrap; } #photoBar .row input { flex-basis: 100%; order: -1; }
 }
-@media (max-height: 520px) { h1 { font-size: 64px; } .head { padding-top: 10px; } .head p { font-size: 16px; margin-top: 6px; } .ticket { min-height: 58px; } .ticket b { font-size: 21px; } .ticket i { font-size: 14px; } .tickets { padding-bottom: 8px; gap: 8px; } .caption { height: 40px; } #border { border-bottom-width: calc(40px + var(--sb)); } #stick { width: 104px; height: 104px; } #stick span { left: 28px; top: 28px; width: 48px; height: 48px; } body.touch #pace { bottom: calc(38px + var(--sb)); width: 68px; height: 68px; } #story { max-height: calc(100vh - 24px); }
+@media (max-height: 520px) { .head { padding-top: 10px; } .head p { font-size: 16px; margin-top: 6px; } .ticket { min-height: 58px; } .ticket b { font-size: 21px; } .ticket i { font-size: 14px; } .tickets { padding-bottom: 8px; gap: 8px; } .caption { height: 40px; } #border { border-bottom-width: calc(40px + var(--sb)); } #stick { width: 104px; height: 104px; } #stick span { left: 28px; top: 28px; width: 48px; height: 48px; } body.touch #pace { bottom: calc(38px + var(--sb)); width: 68px; height: 68px; } #story { max-height: calc(100vh - 24px); }
   /* 254 pixels for the panel of a game: room() in play.js knows that too */
   #play { left: auto; bottom: calc(var(--pad) + var(--sb)); width: 230px; padding: 9px 13px 10px; } #play h2 { font-size: 22px; } #play p { font-size: 14.5px; margin-top: 4px; } #play .score b { font-size: 38px; } #play .shots { gap: 4px; } #play .shots i { width: 12px; height: 12px; } #play .gauge { height: 22px; margin-top: 7px; }
   body.play #offers, body.touch.play #offers { left: calc(var(--pad) + var(--sl)); bottom: calc(var(--pad) + var(--sb)); transform: none; align-items: flex-start; }
