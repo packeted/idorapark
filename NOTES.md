@@ -263,6 +263,9 @@ Judgements worth knowing about:
   the swimming pool's color bar and that the mixed crowd here is not evidence.
 
 ## How it runs
+- While the park is built, the page shows a still of the very view it opens with, and the world fades in on top (`site/cover/`: one wide, one tall
+  for phones held upright). `tools/cover.mjs` takes both from the page itself. Take them again when the middle of the park, the sky or the title's
+  camera (`TITLE` in `main.js`) changes; `check.mjs cover` says when they no longer fit.
 - `app.js` builds everything in steps (so the page keeps painting), then `world(dt)` moves it and `draw()` renders.
   Three quality tiers; `tuner.js` picks one, then trades picture size and tier against the frame time and climbs back.
 - `mat.js`, `tex.js`: one material for the whole world, with procedural texture layers. No image textures.

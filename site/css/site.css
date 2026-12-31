@@ -19,7 +19,11 @@ a { color: var(--red); text-underline-offset: 2px; }
 [hidden] { display: none !important; }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; opacity: 0; transition: opacity 1.1s; }
 body:not(.loading) #world { opacity: 1; }
-.stop { position: fixed; inset: auto 0 40%; text-align: center; padding: 0 10vw; font-size: 20px; }
+/* While the park is built: a still of the view it opens with, over the colors of its sky and ground until it has arrived. The world fades in on top. */
+body.loading { background: linear-gradient(#b1b7ba, #cdcaba 34%, #8f8465 42%, #665d43 54%, #45442b); }
+#cover { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+body:not(.loading) #cover { visibility: hidden; transition: visibility 0s 1.2s; }
+noscript p { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: min(84vw, 560px); margin: 0; padding: 14px 22px; background: var(--card); border-radius: 4px; box-shadow: 0 3px 12px rgba(10, 35, 45, .28); text-align: center; text-wrap: balance; font-size: 20px; }
 
 /* The card's white edge. It slides away when you step in. */
 #border { position: fixed; inset: 0; pointer-events: none; border: solid var(--card); border-width: calc(14px + var(--st)) calc(14px + var(--sr)) calc(64px + var(--sb)) calc(14px + var(--sl)); transition: border-width .9s cubic-bezier(.6, 0, .2, 1); }
