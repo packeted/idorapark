@@ -11,8 +11,8 @@ import { Bulbs } from './fit.js';
 import { PIT } from './amph.js';
 import { lerp, RNG } from './util.js';
 const PI = Math.PI, E = (x, y) => S((x + 1720) / 2, (y + 60) / 2), WALL = 0xe8dfcc, BAND = 0x8a7a63, FIELD = 0xb39c7c, RELIEF = 0xe9d8b2;
-/** The low stage before the tall one, for the singers and dancers of the summer season: half its width, how far it comes out, how far below the band it is, and the landing of its steps
- *  at the right end. Nothing is known of such a stage: the newspapers only say that a musical comedy played here in 1912, and the band leaves no room for one. */
+/** The low stage before the tall one, where people of the company whistle and dance between the marches in the afternoon: half its width, how far it comes out, how far below the band it is,
+ *  and the landing of its steps at the right end. Nothing is known of such a stage or of such afternoons; the band leaves no room for them up there. The comedy of the evening has the tall stage to itself. */
 export const APRON = { w: 4.6, d: 3.75, drop: .52, land: 3.85, z: 4.42 };
 /** Where the low stage stands in the afternoon the theatre orchestra sits in the evening, in a pit two feet deep: half its width, from the tall stage's front to d, and its floor below the band's. A guess: with heads any higher nobody would see the dancers' feet. */
 export const SUNK = { w: 4.5, z: .92, d: 3.68, drop: 1.62 };

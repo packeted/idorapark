@@ -1,6 +1,6 @@
 // A seat in the Moving Pictures, five cents: slides, then the three reels the sign outside promises, a travel picture, a comic and a drama, with a pianist and an effects man.
 // The room and the people in it are in hallroom.js, the comic in chase.js, the drama in signal.js, the music in cues.js. The travel picture is taken here, in the park itself.
-// No film of the park is known: all three are made up, in the manner of their time.
+// What was shown here is not known: all three are made up, in the manner of their time. (The park itself was filmed in April 1915, for “Mabel's Wilful Way”.)
 import * as THREE from './three.js';
 import { HASH, PACE, Studio } from './film.js';
 import { Post } from './post.js';

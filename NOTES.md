@@ -322,20 +322,28 @@ A game is a class with `near(x, z)` (is there a place for one more here), `start
 (what the panel says) and `update(dt, t)`. Most extend `Turn` in `turn.js` and tell what happens step by step in a generator, `round()`, just
 as the players in `games.js` do. Whoever stood there steps aside for as long as it lasts (`lend()` and `back()` in `games.js`).
 - `stands.js`: shooting gallery, high striker, box ball, ball game. `portrait.js`: the photographer's camera. `machines.js`, `cards.js`: the Penny Arcade.
-- `hall.js`, `hallroom.js`: a seat in the picture hall. `stalls.js`: a seat at the band concert.
+- `hall.js`, `hallroom.js`: a seat in the picture hall. `stalls.js`: a seat in the amphitheatre, by day and in the evening.
+- `rope.js`: a rope of the smoke balloon, the field glasses, and the place beside the man on the trapeze.
 - `glide.js`: roller skates. Skating is walking with other feet, not a game of its own, so the visitor stays in the walking mode.
 - `bears.js`, `monkeys.js`, `cockatoos.js`: the animals, and what the visitor does with them.
 - `playui.js` draws the panel and the ring. A small window has little room beside the panel, so `room()` in `play.js` moves the middle of the view to
   where it is free. Use `ray()`, `show()` and `fit()` for anything that is aimed at, and they take that into account; `whole: true` switches it off.
 - `PLAY` in `guide.js` is the list on the map, with the spot where one stands to begin. `play: [...]` on a card gives it a button.
+  `SHOWS` is the program above it. Its hours have to agree with those in `ascent.js`, `volcano.js` and `programme.js`.
 
 **Films.** `film.js` is the camera, `sets.js` the scenery, `reels.js` the four films of the picture machines, `chase.js` and `signal.js` the comic and the
 drama of the picture hall; the travel picture there is taken from a car of the Scenic Railway in the park itself. No picture is stored: each is worked out from
 its number when it is wanted, so the crank may turn as slowly as one likes, or stand still. `cues.js` has what the pianist and the effects man play, `traps.js` how that sounds.
 
-**Shows.** `programme.js` and `troupe.js`: six numbers in the amphitheatre, with dancers and a whistler. `rinkshow.js`, `organ.js`: the acts
-on the skating floors and the band organ. `volcano.js`, `fireworks.js`: the Mountain Slide after a quarter to nine. `juggler.js`, `tricks.js`: the free act before the sideshow.
-Whatever moves to music is a function of the beat, so a row of pictures taken a beat apart shows at once where an arm goes wrong.
+**Shows.** `programme.js` knows what is on in the amphitheatre: by day six numbers of the band, with dancers and a whistler on a low stage (`troupe.js`), and from
+eight in the evening nine numbers of “Mary's Lamb” (`EVENING` in `comedy.js`). `scenery.js` has the curtain, the painted rooms and the footlights, `pit.js` the theatre
+orchestra. The spoken scenes are `STAGE` in `lines.js`, and their recordings set the pace. Who is on the stage from when to when, and by which side they come and go, is the
+table `ON`. `rinkshow.js`, `organ.js`: the acts on the skating floors and the band organ. `volcano.js`, `fireworks.js`: the Mountain Slide after a quarter to nine.
+`juggler.js`, `tricks.js`: the free act before the sideshow. Whatever moves to music is a function of the beat, so a row of pictures taken a beat apart shows at once where an arm goes wrong.
+
+**The smoke balloon.** `ascent.js` is one ascension of 196 seconds with a clock of its own, `T`: the fire is lit at `LIT`, the bag is full at `FULL`, everybody lets go at `GO`,
+Hamilton cuts himself loose at `CUT`, and a minute after he has landed the men spread out the bag for the next one. `turnTo(T)` goes to any moment of it. `launch.js` has the field with
+the masts, the fire and the ropes, `cloth.js` the bag and the parachute. Each of the fourteen men has one job for the whole round, so that nobody gets in anybody's way.
 
 **Whoever watches.** `gaze.js` says who looks at what: heads follow a car round the track, people clap, wave, point and laugh, each after a moment of their own
 (`react(id, share, ways, seconds)`). `doings.js` makes the riders shriek and the boats splash. `trade.js` and `wagon.js` let people buy something and walk on with it.
@@ -344,16 +352,20 @@ Whatever moves to music is a function of the beat, so a row of pictures taken a 
 shrieks, `ridesound.js` the rides, `gamesound.js` everything small. Nothing here is a recording. The levels were set by measuring them against
 the murmur of the park, not by ear, so trust an ear over them.
 
-**What is known.** The survey has the picture hall, the arcade, the monkey house and the rink; a paper of 1912 has a free musical comedy every week in the
-amphitheatre; the volcano with fireworks on Saturday nights and Mlle. Marzella's cockatoos are recorded in one line each. What was played, shown, danced,
-juggled or fed is not recorded anywhere we looked. All of that is made up after the fashion of the time, and the cards say so.
+**What is known.** The survey has the picture hall, the arcade, the monkey house and the rink. A paper of July 18, 1912, has “Mary's Lamb” in the amphitheatre the evening before.
+Its parts and songs are in the program of the first production (Boston, 1908), three of the songs exist in print, and a review of 1910 tells how Ferris Hartman's company played it.
+The words of the scenes, the steps, the costumes and the order of the songs are ours. Men who went up under a bag of smoke, hung from a trapeze and came down by parachute are in the
+San Francisco Call from 1908 to 1911, with their names and two of their accidents, but not in July 1912, and nowhere does it say in which part of the park. The same paper printed programs
+of Creatore's and Conway's bands; which band played in July 1912 is not known. The volcano with fireworks on Saturday nights and Mlle. Marzella's cockatoos are recorded in one line each.
+“Mabel's Wilful Way”, a comedy shot in the park in April 1915, shows the slide, the bears, the restaurant and the front of the theatre. What the other acts did, what the picture hall
+showed, how the games were scored and what the animals were fed is not recorded anywhere we looked. All of that is made up after the fashion of the time, and the cards say so.
 
 ## Voices
 `tools/voices/` records them with Kokoro-82M, an open speech model (Apache 2.0) that runs in Chrome on this computer.
 `cast.js` has the 32 voices, who speaks in which conversation, and the words the model says wrong. After a change in `lines.js` or
 `cast.js`:
 
-    node tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything (7 minutes)
+    node tools/voices/record.mjs <kit> strike hatpins    # these two again; without names, everything
     node tools/voices/record.mjs <kit> crowd             # the murmur, mixed from all of them
 
 The kit is about 380 MB and isn't in this repository; the first lines of `record.mjs` say what belongs in it and where it comes from.
@@ -378,6 +390,8 @@ to hear the stops called, take a stroll through the park to see that whatever is
 from twenty other places in the round, some of them while the park is filling up, and sees that nobody rolls through anybody.
 `play` begins and leaves every game from every place the list on the map leads to, wins what a steady hand can win, watches every reel to its end, skates once
 round, and tries the keys, the mouse and a finger. In four small windows it makes sure that nothing lies over the way out.
+`lamb` watches a whole evening of “Mary's Lamb”: everybody comes on, nobody leaves the boards or walks through anybody, every line is spoken, and by day the band is back.
+`ascent` follows one balloon from the empty bag to the empty bag, and then has the visitor let go of the rope too soon, in time and too late.
 `jump` presses Space and taps in every situation, jumps at everything low, everything tall and every vehicle, and works out all that jumping
 brings within reach: each spot needs a way back, and none may be on a track. Its tools are in `workbench/dev/jump.js`.
 

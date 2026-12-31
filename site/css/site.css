@@ -113,7 +113,7 @@ body:not(.loading) #load { opacity: 0; }
 #mapList li button:hover { background: var(--rose); }
 #mapList .punch { flex: none; display: flex; align-items: center; gap: 7px; font-size: 15px; color: var(--soft); }
 #mapList .punch::before { content: ""; width: 26px; height: 16px; border-radius: 2px; background: radial-gradient(circle at 50% 50%, transparent 0 0) , var(--rose); box-shadow: inset 0 0 0 1px rgba(179, 35, 44, .35); }
-#mapList .best { flex: none; font-size: 15px; color: var(--soft); }
+#mapList .best, #mapList .when { flex: none; font-size: 15px; color: var(--soft); } #mapList .when { text-align: right; } #mapList .when b { display: block; font-weight: 400; color: var(--red); }
 #mapList .punch.done::before { background: radial-gradient(circle 4.5px at 50% 50%, var(--card) 96%, transparent) , var(--red); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .pop p { margin: 8px 0 0; } .pop .small { font-size: 16px; line-height: 1.4; color: var(--soft); }
