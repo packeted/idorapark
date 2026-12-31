@@ -403,7 +403,7 @@ depths. Apple's iPhone simulator can't, and drew everything in shade, so in that
 `npm run check` runs the world in headless Chrome (it needs Google Chrome installed at its usual place on a Mac)
 and takes a few minutes; with names it runs only those (`npm run check town grass`). It looks for walls you can walk through and floors you can fall through, walks straight at every drawn wall, walks the visitor
 to every place and up to the door of 5965 Shattuck, takes every ride, and runs the crowd, the streetcars and their
-passengers for several simulated minutes. It measures the room around every rider's head, and keeps the people on the sidewalks out of
+passengers for several simulated minutes. It calls people to every counter and sees that nobody stands in a line twice. It measures the room around every rider's head, and keeps the people on the sidewalks out of
 walls, trunks and poles, and looks straight down on the streets around the park for grass that would come up through a walk or a floor. `flat` looks for
 surfaces that lie in one plane, which flicker: keep a board or a band 12 mm off what is behind it, and a sign 25 mm. It
 also finds two faces of one colour whose bricks or boards do not line up; where walls meet at a corner, build them with `ends: false`. The checks also read every conversation and make sure that somebody stands where it can be said, let two dozen begin, ride a streetcar
