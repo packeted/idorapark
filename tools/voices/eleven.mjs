@@ -37,7 +37,7 @@ if (!cutting) {
 const S = await kept(), odd = []; let bytes = 0, n = 0;
 /** The people who lent their voices had all sorts of microphones, and some sound as if they were on the telephone. So everybody is brought nearer to how most men, women and children sound: the bass and three bands of the treble, in decibels against the middle (children: leave the bass alone, they have none). */
 const LIKE = { m: [0, -13, -13, -17], w: [-4, -13, -14, -15], b: [null, -13, -14, -15], g: [null, -13, -14, -15] }, own = {}; for (const k in all) if (!all[k][0].call) for (const q of ask(k, all[k])) for (const [a, e] of Object.entries(had(q.take)?.tone || {})) own[a] = sum(own[a], e);
-const lack = Object.fromEntries(Object.entries(own).map(([a, e]) => [a, LIKE[ACTORS[a][0]].map((v, i) => v === null ? 0 : v - 10 * Math.log10(e[i + 1] / e[0] + 1e-9))])), even = (a) => (lack[a] || []).map(v => Math.max(-6, Math.min(8, v)));
+const lack = Object.fromEntries(Object.entries(own).map(([a, e]) => [a, LIKE[ACTORS[a][0]].map((v, i) => v === null ? 0 : v - 10 * Math.log10(e[i + 1] / e[0] + 1e-9))])), even = (a) => (lack[a] || []).map(v => Math.max(-10, Math.min(8, v)));
 for (const a in lack) if (Math.max(...lack[a]) > 9) odd.push(`${a} sounds dull, as if on the telephone: ${lack[a].map(v => (-v).toFixed(0)).join(' ')} dB (bass, 3, 5 and 9 kHz)`);
 for (const k of names) {
   const L = all[k], Q = ask(k, L), T = Q.map(q => had(q.take)), call = !!L[0].call; if (T.some((t, j) => t?.hash !== stamp(Q[j].body))) { if (args.length || T.some(Boolean)) odd.push(`${k}: ${T.every(Boolean) ? 'changed since it was recorded' : 'not recorded'}`); continue; } if (T.some(t => t.lines.some(l => !l))) { odd.push(`${k}: a line is missing`); continue; }

@@ -365,7 +365,7 @@ of Creatore's and Conway's bands; which band played in July 1912 is not known. T
 showed, how the games were scored and what the animals were fed is not recorded anywhere we looked. All of that is made up after the fashion of the time, and the cards say so.
 
 ## Voices
-`tools/voices/` records them, in one of two ways. Either way the words come from `lines.js` through `list.mjs`, `sound.mjs` cuts the lines, brings
+`tools/voices/` records them, in one of two ways; all recordings in the site are made with ElevenLabs. Either way the words come from `lines.js` through `list.mjs`, `sound.mjs` cuts the lines, brings
 them to the same loudness and saves them, and `takes.json` keeps a fingerprint of what each recording was made from, so `check.mjs voices` notices
 when one is out of date. Record again whatever you change in `lines.js`.
 
@@ -380,7 +380,8 @@ is meant. One speaker in ten is from abroad; in Oakland it was one in four. Keep
 
 Some voices of the library sound as if they were on the telephone: whoever lent them had a poor microphone, and nothing above 7 to 10 kHz is left. The
 name doesn't tell, and neither does the description, but the sample on the library's page does. So look at its spectrum before you cast anybody, and record a few
-conversations before all of them. `--cut` names the voices that are dull, and brings everybody's bass and treble nearer to the others'.
+conversations before all of them. `--cut` names the voices that are dull, and brings everybody's bass and treble nearer to the others'. The children are
+cartoon voices spoken by adults: they stay children while they are lively, and some of them grow up when a line is glum or matter-of-fact.
 
 The key stays in the Mac's keychain, and the takes outside this repository; the first lines of `eleven.mjs` say where. Leave out library voices that
 cost extra. A voice can be withdrawn from the library, mostly with two years' notice, so keep the takes.

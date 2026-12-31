@@ -21,7 +21,7 @@ This world was made with AI in a few days at the end of December 2026. A person 
 | Claude Opus 5.6, in Claude Code | Research, measuring, all of the code, the conversations |
 | Claude Haiku 5.5 | Read web pages for the research and checked sources |
 | Claude Fable 5.2 | Tested the conversations as somebody who knows nothing about 1912, and edited them |
-| Kokoro-82M, an open speech model | Recorded the voices |
+| Eleven v4, a speech model by ElevenLabs | Speaks the conversations, in 52 voices |
 
 No image generator and no ready-made 3D models were used. Every shape is worked out in code, from the survey, from photographs and postcards, or from a guess where no source shows anything.
 
@@ -51,4 +51,4 @@ The checks open the world in Google Chrome on a Mac. They walk, ride, jump and l
 
 ## Where the pictures and sounds come from
 
-The survey, the postcards and the old photographs of the park are in the public domain. The photograph of 5965 Shattuck Avenue (`site/photos/house.jpg`) comes from a private copy, and its photographer is not known. The voices were made with [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) (Apache License 2.0). The music is worked out by the page itself, note by note, from tunes that are long out of copyright: "The Stars and Stripes Forever" (1896), "Over the Waves" (1888), "Red Wing" (1907), "Take Me Out to the Ball Game" (1908), "Daisy Bell" (1892), three songs from "Mary's Lamb" (1907 and 1908) and others. The march for Idora Park is new.
+The survey, the postcards and the old photographs of the park are in the public domain. The photograph of 5965 Shattuck Avenue (`site/photos/house.jpg`) comes from a private copy, and its photographer is not known. The voices are made by AI: Eleven v4, a speech model by [ElevenLabs](https://elevenlabs.io/), speaks the lines in voices that people offer in its public library. None of those people said the lines themselves. The music is worked out by the page itself, note by note, from tunes that are long out of copyright: "The Stars and Stripes Forever" (1896), "Over the Waves" (1888), "Red Wing" (1907), "Take Me Out to the Ball Game" (1908), "Daisy Bell" (1892), three songs from "Mary's Lamb" (1907 and 1908) and others. The march for Idora Park is new.
