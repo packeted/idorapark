@@ -92,7 +92,7 @@ export class Alley extends Turn {
   /** The lever beside the alley sets the pins up again. */
   *lever() { const { P, G, s } = this, { me } = P, { F } = s, A = ALLEY, knob = () => { const a = .42 * s.pull; return F.at(s.x + A.w + .37, .02 + 1.05 * Math.cos(a), A.front + .26 + 1.05 * Math.sin(a)); }; this.wide = 1; yield* this.step(F, s.x + .34, -.88, -.45, .5); yield* over(.3, k => { me.hold(1, knob(), ease(k)); me.lean = .15 * ease(k); }); let rung = 0; yield* over(.5, k => { s.pull = Math.sin(PI * k); me.hold(1, knob()); if (k > .45 && !rung) { rung = 1; for (const q of s.pins) q.to = 0; G.say('setup', F.at(s.x, A.y + .3, A.front - A.length), .8); } }); s.pull = 0; yield* over(.25, k => { me.hold(1, knob(), 1 - ease(k)); me.lean = .15 * (1 - k); }); me.free(); yield* this.step(F, s.x - .12, -.92, 0, .5); }
   /** Where the ball would pass the pins. The arm swings, and so does the aim. */
-  aim1() { const w = this.held ? .15 * Math.sin((this.t0 || 0) * 4.4) : 0; return clamp(this.P.x * .95 + w, -.33, .33); }
+  aim1() { const w = this.held ? .15 * Math.sin((this.t0 || 0) * 4.4) : 0; return clamp((this.P.x - this.P.ox) * .95 + w, -.33, .33); }
   update(dt) {
     const { P, s } = this, A = ALLEY; this.run.next(dt); P.me.pose(P.t, dt); P.eye.set(...P.head()); const w = this.wide, q = 1 - Math.exp(-dt * 8), F = s.F; P.pitch += (this.p0 - .30 * w - P.pitch) * q; P.yaw += wrap(lerp(F.r, P.me.f.r, .8) + .010 - P.yaw) * q; const at = P.show(F.at(s.x + this.aim1(), A.y + .12, A.front - A.length + .1)); P.spot[0] = at[0]; P.spot[1] = at[1]; this.wait = this.ready ? 0 : 1;
   }

@@ -11,12 +11,12 @@ const EASY = 4.3, FAST = 6.3, PUSH = 2.1, LOSS = .20, AIR = .012, TOE = 3.4, HOL
 const DOWN = .42, SIT = 1.5, UP = 1.5, SAT = [1.56, 1.62, .06, .22, -.35, -.30, .25, .25, .30, .30, -.10], CROUCH = [1.85, 1.65, 2.25, 2.05, .75, .9, .5, .6, .30, .30, .50];
 
 export class Glide {
-  constructor(P) { Object.assign(this, { P, p: P.p, id: 'skates', name: 'Skating Rink', on: false }); this.quick = () => this.p.cut(() => this.wear()); }
+  constructor(P) { Object.assign(this, { P, p: P.p, id: 'skates', name: 'Skating Rink', label: 'Put on a pair of skates', on: false }); this.quick = () => this.p.cut(() => this.wear()); }
   get rink() { return this.p.app.crowd?.rink; }
   get open() { return !!this.rink && this.P.G.byId.gallery?.open; }
   /** The floors, the rooms and the promenade are all on one level, and nothing else in the park is. */
   inside(x, z, y = this.p.y) { return x > -210 && x < -78 && z > -192 && z < -84 && Math.abs(y - this.rink.floor) < .3; }
-  near(x, z) { return !this.on && this.inside(x, z) && { k: 0, d: 6, label: 'Put on a pair of skates' }; }
+  near(x, z) { return !this.on && this.inside(x, z) && { k: 0, d: 6 }; }
   /** Onto the floor, at the nearest point of the second lane, facing the way everybody goes. */
   wear() {
     const { p, rink: R, P } = this, { x, z } = p; let b = null, bd = 1e9; for (const l of R.lanes) if (l.d > 3 && l.d < 5) for (const q of l.L) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < bd) { bd = d; b = q; } } p.stand(b[0], b[1], Math.atan2(-b[2], -b[3]), R.floor + .1); p.skates = this; const f = this.f = P.me.f; P.me.free(); f.on = true; f.sta = 2; R.guest = f;

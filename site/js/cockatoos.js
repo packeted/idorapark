@@ -157,7 +157,7 @@ export class Perch extends Turn {
     }
   }
   update(dt, t) {
-    const { P } = this, { me } = P; this.run.next(dt); const n = this.n, w = P.calm || !this.live ? 0 : (.08 + .12 * n) * (Math.sin(t * .83 + 1) * .55 + Math.sin(t * 1.37 + 2.2) * .35 + Math.sin(t * .41) * .4); this.push *= Math.exp(-dt * 1.1); const to = this.live ? clamp(P.x + P.y, -1, 1) * .62 + w + this.push : 0; this.tilt += (to - this.tilt) * (1 - Math.exp(-dt * 7)); this.arm(); me.pose(t, dt); P.eye.set(...P.head(me, .03));
+    const { P } = this, { me } = P; this.run.next(dt); const n = this.n, w = !this.live ? 0 : (.08 + .12 * n) * (Math.sin(t * .83 + 1) * .55 + Math.sin(t * 1.37 + 2.2) * .35 + Math.sin(t * .41) * .4); this.push *= Math.exp(-dt * 1.1); const to = this.live ? clamp(P.x - P.ox + P.y - P.oy, -1, 1) * .62 + w + this.push : 0; this.tilt += (to - this.tilt) * (1 - Math.exp(-dt * 7)); this.arm(); me.pose(t, dt); P.eye.set(...P.head(me, .03));
   }
   hud() { const all = this.over || !this.live; return { shots: Array.from({ length: this.n }, () => 1), of: ALL, gauge: this.live ? { at: clamp(.5 + this.tilt / .8), good: [.5 - NEAR / .8, .5 + NEAR / .8] } : null, word: this.word, again: this.over && 'to hold out your arm again', act: all ? 'to hold out your arm' : '', best: this.P.best.marzella && ['', 'one bird', 'two birds', 'three birds', 'four birds'][this.P.best.marzella] }; }
 }

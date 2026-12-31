@@ -15,8 +15,8 @@ export class Turn {
   get zone() { return this.G.byId[this.at]; }
   get open() { return this.zone?.open; }
   begin() { this.run = this.round(); this.run.next(); }
-  /** Wait for a press; one that came too early doesn't count. */
-  *press1() { this.tap = false; while (!this.tap) yield; this.tap = false; }
+  /** Wait for a press. A click that came too early doesn't count, but a button that is still down does, except at the end of a round. */
+  *press1() { this.tap = false; while (!this.tap && !(this.hold && this.held && !this.over)) yield; this.tap = false; }
   /** Walk to a spot of the booth, facing its back wall or turned from it. */
   *step(F, x, z, turn, d) { const { me } = this.P, a = [me.f.x, me.f.z, me.f.r], q = F.at(x, 0, z), n = Math.hypot(q[0] - a[0], q[2] - a[1]); yield* over(d, k => { const e = ease(k); me.stand(lerp(a[0], q[0], e), lerp(a[1], q[2], e), a[2] + wrap(F.r + turn - a[2]) * e); me.walk = k < 1 ? n / d * 6 * k * (1 - k) : 0; }); }
   /** Places for the two who make room, in the frame of the stand: x, z and which way they turn. */

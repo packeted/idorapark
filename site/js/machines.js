@@ -34,7 +34,7 @@ const FILMS = [
 ];
 /** Eyes to the hood, a hand on the crank. The pictures come as fast as the visitor turns, and only forward, whichever way he turns. */
 export class Peep extends Machine {
-  constructor(P) { super(P, { id: 'muto', name: 'Picture machine', off: .60, turn: [0, 0], hold: true, click: 'Hold the button down ', touch: 'Hold a finger down ' }); this.q = stoop(1, 0); }
+  constructor(P) { super(P, { id: 'muto', name: 'Picture machine', label: 'Look into a picture machine', off: .60, turn: [0, 0], whole: true, hold: true, click: 'Hold the button down ', touch: 'Hold a finger down ' }); this.q = stoop(1, 0); }
   near(x, z) { let b = null; this.V.muto.forEach((M, k) => { const d = this.by(M, x, z, .60, .75); if (d !== null && (!b || d < b.d)) b = { k, d, label: 'Look at “' + FILMS[k][1] + '”' }; }); return b; }
   start(i) { const { P, zone } = this, { app } = P; this.i = i; [this.film, this.name, this.fact, this.end] = FILMS[i]; zone.take('muto', i); this.place(this.V.muto[i], this.q.off); this.studio ||= new Studio(app, REELS); Object.assign(this, { k: 0, pos: 0, v: 0, lamp: 0, over: 0, fl: 0, hand: 0, word: '', F: null, look1: null }); app.view = () => this.peek(); this.begin(); this.update(0); }
   stop() { this.P.app.view = null; this.zone.give('muto', this.i); }

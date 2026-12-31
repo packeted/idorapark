@@ -100,10 +100,10 @@ class Ears {
 }
 
 export class Hall {
-  constructor(P) { Object.assign(this, { P, id: 'hall', name: 'Moving Pictures', bye: 'Leave your seat', held: false, tap: false, over: 0, turn: [0, 0] }); }
+  constructor(P) { Object.assign(this, { P, id: 'hall', name: 'Moving Pictures', label: 'Take a seat in the picture hall', fare: '5¢', bye: 'Leave your seat', held: false, tap: false, over: 0, turn: [0, 0], whole: true }); }
   get open() { return this.P.G.byId.gallery?.open; }
   get door() { return this.at ||= this.P.app.park.places.find(p => p.id === 'pictures'); }
-  near(x, z) { const d = Math.hypot(x - this.door.x, z - this.door.z); return d < 3.6 && { k: 0, d: d * .6, label: 'Take a seat in the picture hall · 5¢' }; }
+  near(x, z) { const d = Math.hypot(x - this.door.x, z - this.door.z); return d < 3.6 && { k: 0, d: d * .6 }; }
   start() {
     const { P } = this, { app } = P, s = app.sound; P.me.f.on = false; this.room ||= this.build(app); Object.assign(this, { i: 0, t: 0, n: -1, sum: 0, sit: 0, buf: {}, src: null, now: null, zoom: 0, looks: [0, 0], ask: BILL[0].show[0][1] + BILL[0].show[1][1] + .5 });
     const d = this.door, e = app.ear = new THREE.Object3D(); e.position.set(d.x + 1.2, app.W.terr(d.x, d.z) + 1.3, d.z - 14); e.updateMatrixWorld(); if (s?.c) { s.indoors(true); this.ears = new Ears(s); } app.view = () => this.draw(); app.post.adapt = 0; this.enter(0); this.update(0);
@@ -156,5 +156,5 @@ export class Hall {
   draw() {
     const { P, room, b } = this, { app } = P, p = app.post, { S } = room; app.r.info.reset(); if (this.want !== undefined) { const t = this.want; this.want = undefined; if (b.reel === 'ride') this.film.shoot(t, this.rt); else if (b.reel) this.studio.shoot(this.reel(b.reel), t, this.rt); } S.flush(); p.exposure = 1; p.adapt = 0; p.render(S.scene, S.cam, app.t); return true;
   }
-  hud() { const { b, t } = this, w = t < 8 ? b.word || '' : ''; return { word: w, act: t > .8 && (b.go || (b.reel ? 'for the next reel' : 'to go on')) }; }
+  hud() { const { b, t } = this, w = t < 8 ? b.word || '' : ''; return { word: w, act: t > .8 && (b.go || (b.reel ? 'for the next reel' : 'to go on')), hush: true }; }
 }

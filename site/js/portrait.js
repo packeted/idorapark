@@ -9,7 +9,7 @@ import { clamp, lerp } from './util.js';
 const AR = 1.4, LENS = 56, FAR = 2.46, r = Math.random;
 
 export class Portrait extends Turn {
-  constructor(P) { super(P, { id: 'photos', at: 'photos', name: 'The photographer', label: 'Take the picture yourself', fare: '10¢', turn: [0, 0], aim: 'none', click: 'Click ', touch: 'Drag, and let go ' }); }
+  constructor(P) { super(P, { id: 'photos', at: 'photos', name: 'The photographer', label: 'Take the picture yourself', fare: '10¢', turn: [0, 0], whole: true, aim: 'none', click: 'Click ', touch: 'Drag, and let go ' }); }
   near(x, z) { const { F } = this.zone.S[0], [u, v] = this.G.local(F, x, z), d = Math.hypot(u - F.l * .5, v + .3); return u > 0 && u < F.l && v > -2.6 && v < 1.5 && { k: 0, d: Math.max(.6, d * .7) }; }
   start() {
     const { P, G, zone } = this, s = this.s = zone.S[0], { F } = s, { me } = P, p = this.p = zone.bodies[0], cx = this.cx = F.l * .5, q = F.at(cx + .05, FLOOR, -2.62), o = F.at(cx + .86, FLOOR, -2.95); zone.reset(); s.guest = me; s.lift = 0; s.still = 0; s.run = this.sitters(); s.run.next(); me.stand(q[0], q[2], F.r); me.f.y = q[1]; p.free(); p.stand(o[0], o[2], F.r + .25); p.f.y = o[1];
@@ -18,7 +18,7 @@ export class Portrait extends Turn {
   stop() { const { P, zone, s } = this, { post } = P.app; post.dof = 0; post.glass = null; s.guest = null; zone.reset(); }
   out() { const { F } = this.s, p = F.at(F.l * .62, 0, 1.15); return [p[0], p[2], F.r]; }
   /** The glass fills most of the window, and shows exactly what will be on the plate. */
-  get plate() { const a = this.P.app.cam.aspect, h = Math.min(.84, .94 * a / AR); return [h * AR / a / 2, h / 2]; }
+  get plate() { const a = this.P.app.cam.aspect, h = Math.min(.84, (innerHeight <= 520 ? 1 - 508 / innerWidth : .94) * a / AR); return [h * AR / a / 2, h / 2]; }
   fov() { return this.cloth < 1 ? 50 : 2 * Math.atan(Math.tan(LENS * PI / 360) / (this.plate[1] * 2)) * 180 / PI; }
   /** How far the lens is racked out, and which way the camera points; the pointer does both. */
   point() { const { P, off } = this, m = this.moon, e = this.lensAt, y = Math.atan2(e[0] - m[0], e[2] - m[2]) + off[0] - P.sx * .17, p = Math.atan2(m[1] - e[1], Math.hypot(e[0] - m[0], e[2] - m[2])); this.f = FAR * Math.exp(off[1] + P.sy * .8); return [y, p]; }

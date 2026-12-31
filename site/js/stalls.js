@@ -7,10 +7,10 @@ import { clamp, lerp } from './util.js';
 const name = (t) => /^A |“/.test(t) ? t : `“${t}”`;
 
 export class Stalls {
-  constructor(P) { Object.assign(this, { P, id: 'stalls', name: 'Band concert', bye: 'Leave your seat', turn: [1.2, .45], held: false, tap: false, over: 0, zoom: 0, z: 0 }); }
+  constructor(P) { Object.assign(this, { P, id: 'stalls', name: 'Band concert', label: 'Take a seat before the band', bye: 'Leave your seat', turn: [1.2, .45], held: false, tap: false, over: 0, zoom: 0, z: 0, whole: true }); }
   get show() { return this.P.app.crowd?.show; }
   get open() { return !!this.show && this.P.app.crowd.level > .06 && this.P.app.music !== false; }
-  near(x, z) { const [X, Z] = this.show.into(x, z), d = Math.hypot(Math.max(0, Math.abs(X) - 9.9), Math.max(0, 4.7 - Z, Z - 14.3)); return d < 2.8 && { k: 0, d: d + .3, label: 'Take a seat before the band' }; }
+  near(x, z) { const [X, Z] = this.show.into(x, z), d = Math.hypot(Math.max(0, Math.abs(X) - 9.9), Math.max(0, 4.7 - Z, Z - 14.3)); return d < 2.8 && { k: 0, d: d + .3 }; }
   start() {
     const { P } = this, { p, me } = P, q = P.app.park.stall, f = me.f; this.from = [p.x, p.z, p.yaw]; this.zoom = this.z = 0; this.n = 0; f.a[29] = 9; me.stand(q.x + Math.sin(q.r) * .04, q.z + Math.cos(q.r) * .04, q.r); me.home = null; f.y = q.y + .47 + HIP - .92 * f.s; seat(f, .47); me.sit = 1; me.free(); me.yaw = me.look = me.pitch = 0; this.eye = null; this.update(0, P.t);
   }
@@ -20,7 +20,7 @@ export class Stalls {
   fov() { return lerp(clamp(this.P.fit(7.7, 2.6, 4.1), 46, 62), 17, this.zoom); }
   wheel(d) { this.z = clamp(this.z - d * .0016); }
   /** What is on, or what comes next. */
-  hud() { const s = this.show, q = s.now, e = s.t - q.len; return { big: s.k + 1, unit: 'of ' + BILL.length, word: s.t < 0 ? 'Next: ' + name(q.t) : e > .6 ? 'Applause!' : `${name(q.t)}. ${q.by}.`, act: 'to clap' }; }
+  hud() { const s = this.show, q = s.now, e = s.t - q.len; return { big: s.k + 1, unit: 'of ' + BILL.length, word: s.t < 0 ? 'Next: ' + name(q.t) : e > .6 ? 'Applause!' : `${name(q.t)}. ${q.by}.`, act: 'to clap', hush: true }; }
   press() { this.P.me.joy = Math.min(1.4, this.P.me.joy + .7); }
   update(dt, t) {
     const { P } = this, { me } = P, s = this.show; me.pose(t, dt); this.zoom += (this.z - this.zoom) * (1 - Math.exp(-dt * 6)); this.turn[0] = lerp(1.2, .45, this.zoom); this.turn[1] = lerp(.45, .22, this.zoom);
